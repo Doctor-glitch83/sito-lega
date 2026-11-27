@@ -1,6 +1,6 @@
-# Sbummetex League
+# Katanè Titans · Club Beyblade Catania
 
-Sito della lega: classifica, tornei con turni alla svizzera, club, live match e area organizzatori.
+Sito del club: classifica, tornei con turni alla svizzera, club, live match e area organizzatori.
 
 - Pubblicato con GitHub Pages da `main`, cartella principale.
 - Dati e accessi su Supabase: lo schema del database è in `supabase/schema.sql`.
