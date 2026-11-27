@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Katanè Titans</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Graduate&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: energico, da arena, ma chiaro e leggibile per tutte le età (palette del logo Katanè Titans: viola e lime)
    IDEA: il pannello di un torneo appeso al negozio, con lo stadio al centro
@@ -20,6 +20,7 @@
 html{scroll-padding-top:calc(var(--hh,220px) + 8px)}body{padding-top:var(--hh,220px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.disp{font-family:"Chakra Petch",sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h1,h2{font-family:Graduate,"Chakra Petch",serif;font-weight:400;letter-spacing:.01em;line-height:1.1}
 h1{font-size:clamp(36px,6vw,58px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:20px}
 a{color:inherit}
 .band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
@@ -44,9 +45,13 @@ header{position:fixed;top:0;left:0;right:0;z-index:20;background:color-mix(in sr
 #burger{display:none;background:var(--line);color:var(--ink);margin-left:auto}
 @media(max-width:1280px){.nav{justify-content:flex-start;gap:12px}#burger{display:inline-flex}.menu{display:none;border:0;position:absolute;top:100%;left:0;right:0;background:var(--bg);flex-direction:column;padding:8px 16px 16px;border-bottom:1px solid var(--line)}.menu.open{display:flex}.menu a{padding:12px}}
 /* hero */
-.hero{background:radial-gradient(120% 90% at 80% 40%,#fff 0,color-mix(in srgb,var(--brand) 9%,#fff) 45%,color-mix(in srgb,var(--brand) 24%,#fff) 100%);color:var(--brown);position:relative;overflow:hidden}
-:root[data-theme=dark] .hero{background:radial-gradient(120% 90% at 80% 40%,color-mix(in srgb,var(--brand) 62%,#000) 0,color-mix(in srgb,var(--brand) 34%,#000) 55%,var(--black) 100%);color:var(--cream)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hero{background:radial-gradient(120% 90% at 80% 40%,color-mix(in srgb,var(--brand) 62%,#000) 0,color-mix(in srgb,var(--brand) 34%,#000) 55%,var(--black) 100%);color:var(--cream)}}
+.hero,:root[data-theme=dark] .hero{background:radial-gradient(70% 80% at 72% 45%,color-mix(in srgb,var(--gold) 22%,transparent) 0,transparent 60%),radial-gradient(120% 100% at 30% 0%,color-mix(in srgb,var(--brand) 70%,#000) 0,color-mix(in srgb,var(--brand) 30%,#000) 55%,var(--black) 100%);color:#f3eefb;position:relative;overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.09;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0l28 16v32L28 64 0 48V16zM28 64v33' fill='none' stroke='%23ffffff' stroke-width='1.4'/%3E%3C/svg%3E");background-size:56px 97px;mask-image:radial-gradient(90% 90% at 70% 50%,#000,transparent)}
+.hero canvas.sparks{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.hero h1{color:#fff;text-shadow:0 0 28px color-mix(in srgb,var(--gold) 45%,transparent)}.hero .tag{box-shadow:0 0 18px color-mix(in srgb,var(--gold) 60%,transparent)}
+.hero .btn.dark{background:var(--gold);color:var(--black)}.hero .btn.ghost{color:#fff}
+.hero .art{box-shadow:0 0 0 1px color-mix(in srgb,var(--gold) 50%,transparent),0 24px 60px -18px color-mix(in srgb,var(--gold) 55%,transparent)}
+.hero .cd div{background:#ffffff12;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);backdrop-filter:blur(4px)}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;align-items:center}
 .hero p.lead{font-size:19px;max-width:30em;margin:16px 0 24px}
 .cd{display:flex;gap:10px;margin:20px 0}
@@ -67,11 +72,17 @@ header{position:fixed;top:0;left:0;right:0;z-index:20;background:color-mix(in sr
 .stats b{font:700 clamp(32px,5vw,48px) "Chakra Petch";color:var(--gold);display:block}
 @media(max-width:600px){.brand{font-size:15px;gap:4px}.brand img{width:84px}.nav{gap:8px}.brand small{display:none}#burger,#loginBtn{padding:0 12px}.stats .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .wrap{grid-template-columns:1fr}.art{order:-1}}
 .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+a.card:hover,.tour:hover,.grid>.card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--gold) 70%,var(--line));box-shadow:0 14px 30px -14px color-mix(in srgb,var(--brand) 55%,transparent),0 0 0 3px color-mix(in srgb,var(--gold) 22%,transparent)}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.card,.rv{transition:none}.rv{opacity:1;transform:none}a.card:hover,.tour:hover,.grid>.card:hover{transform:none}}
 .feat .card h3{margin-bottom:6px}.feat svg{width:44px;height:44px;margin-bottom:10px}
 .head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:20px}
 .sub{color:var(--soft);margin:8px 0 0}
-.tour{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:16px;align-items:center}
+.tour{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:16px;align-items:center;border-left:6px solid var(--line)}
+.tour.t-Ranked{border-left-color:var(--gold)}.tour.t-Masters{border-left-color:var(--brand)}.tour.t-Amichevole{border-left-color:color-mix(in srgb,var(--brand) 35%,#fff)}.tour[class*="t-Sfida"]{border-left-color:var(--red)}
+.tag.hot{background:var(--red);color:#fff;animation:pulse 1.6s ease-in-out infinite}.tag.today{background:var(--black);color:var(--gold)}
+@keyframes pulse{50%{opacity:.6}}@media(prefers-reduced-motion:reduce){.tag.hot{animation:none}}
 .date{background:var(--black);color:var(--cream);border-radius:14px;text-align:center;padding:8px 0}
 .date b{font:700 30px "Chakra Petch";color:var(--gold);display:block;line-height:1}.date span{font-size:13px;text-transform:uppercase}
 .meta{color:var(--soft);font-size:15px;margin-top:4px}
@@ -132,6 +143,14 @@ footer a{color:var(--gold);margin-right:14px}
 .thumb{width:72px;height:48px;object-fit:cover;border-radius:8px;background:var(--line)}
 .flinks{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .toggle{display:flex;align-items:center;gap:10px;font-weight:700}.toggle input{width:22px;height:22px;min-height:0}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end;margin:6px 0 24px;max-width:760px;margin-inline:auto}
+.podium div{background:var(--card);border:1px solid var(--line);border-radius:18px 18px 0 0;text-align:center;padding:16px 10px 0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.podium .av{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:700 24px "Chakra Petch";color:#fff}
+.podium b{font-size:17px;overflow-wrap:anywhere}.podium .pts{color:var(--soft);font-size:14px}
+.podium .step{width:100%;margin-top:10px;border-radius:12px 12px 0 0;display:grid;place-items:center;font:400 34px Graduate,serif;color:var(--black)}
+.podium .p1 .step{height:110px;background:linear-gradient(#f7d774,#d9a62e)}.podium .p2 .step{height:80px;background:linear-gradient(#eef0f4,#b8bfca)}.podium .p3 .step{height:60px;background:linear-gradient(#f0b98a,#b8743f)}
+.podium .p1 .av{box-shadow:0 0 0 4px #f7d774}.podium .p2 .av{box-shadow:0 0 0 4px #cfd5de}.podium .p3 .av{box-shadow:0 0 0 4px #e0a274}
+@media(max-width:600px){.podium .av{width:48px;height:48px;font-size:18px}.podium .step{font-size:24px}.podium .p1 .step{height:80px}.podium .p2 .step{height:58px}.podium .p3 .step{height:44px}}
 [data-view]{display:none}[data-view].show{display:block}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 14px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft)}.stack td:empty{display:none}.bar{grid-template-columns:6.5em minmax(0,1fr) 3em}}
 </style>
@@ -150,7 +169,7 @@ footer a{color:var(--gold);margin-right:14px}
 <main>
 <!-- HOME -->
 <section data-view="home">
- <div class="band hero"><div class="wrap">
+ <div class="band hero"><canvas class="sparks" aria-hidden="true"></canvas><div class="wrap">
   <div>
    <h1 data-s="hero_title">Lancia. Gira. Vinci.</h1>
    <p class="lead" data-s="hero_text">Il club Beyblade X di Catania: tornei ranked, sfide libere e una community che si ritrova ogni settimana attorno allo stadio.</p>
@@ -192,6 +211,7 @@ footer a{color:var(--gold);margin-right:14px}
 <section data-view="classifica" class="band"><div class="wrap">
  <div class="head"><div><h1>Classifica generale</h1><p class="sub">Stagione 2026-27 · tocca un'intestazione per ordinare</p></div></div>
  <div class="tools"><input id="q" placeholder="Cerca un blader o una città" aria-label="Cerca"><select id="clubF" aria-label="Filtra per club"></select></div>
+ <div class="podium" id="podium"></div>
  <div class="scroll"><table class="stack" id="rank"><thead><tr><th data-k="pos">Pos.</th><th data-k="name">Giocatore</th><th data-k="club">Club</th><th class="n" data-k="t">Tornei</th><th class="n" data-k="w">Vittorie</th><th class="n" data-k="p">Podi</th><th class="n" data-k="wr">Win rate</th><th class="n" data-k="pts">Punti</th></tr></thead><tbody></tbody></table></div>
  <div class="pager"><span id="pinfo" class="note"></span><button class="chip" id="prev">Precedenti</button><button class="chip" id="next">Successivi</button></div>
  <p class="note demoNote">Dati di esempio: la classifica si calcola dai tornei Ranked e Masters conclusi.</p>
@@ -549,8 +569,12 @@ $('#burger').onclick=()=>{const o=$('#menu').classList.toggle('open');$('#burger
 const upcoming=()=>T().filter(t=>t.status!=='closed').sort((a,b)=>dt(a.date)-dt(b.date));
 const stTag=t=>t.status==='closed'?'<span class="tag f">Concluso</span>':t.status==='running'?'<span class="tag u">In corso</span>':'<span class="tag f">Iscrizioni aperte</span>';
 const tCls=t=>t==='Ranked'||t==='Masters'?'':t==='Sfida libera'?'u':'f';
-const tourRow=t=>{const d=dt(t.date);return`<article class="card tour"><div class="date"><b>${d.getDate()||'–'}</b><span>${MESI[d.getMonth()]||''}</span></div>
- <div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span class="tag ${tCls(t.type)}">${esc(t.type)}</span><span class="tag f">${+t.fee?'€'+(+t.fee).toFixed(2):'Gratis'}</span>${stTag(t)}</div>
+const sameDay=(a,b)=>a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();
+const alerts=t=>{if(t.status==='closed')return'';const n=(t.entrants||[]).length,m=+t.max||0,free=m-n;let h='';
+ if(sameDay(dt(t.date),new Date()))h+='<span class="tag today">Oggi!</span>';
+ if(t.status==='open'){if(m&&free<=0)h+='<span class="tag f">Completo</span>';else if(m&&free<=Math.max(2,Math.round(m*.15)))h+=`<span class="tag hot">Ultimi ${free} posti!</span>`}return h};
+const tourRow=t=>{const d=dt(t.date);return`<article class="card tour t-${esc(String(t.type).replace(/\s+/g,''))}"><div class="date"><b>${d.getDate()||'–'}</b><span>${MESI[d.getMonth()]||''}</span></div>
+ <div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span class="tag ${tCls(t.type)}">${esc(t.type)}</span><span class="tag f">${+t.fee?'€'+(+t.fee).toFixed(2):'Gratis'}</span>${stTag(t)}${alerts(t)}</div>
  <h3>${esc(t.name)}</h3><div class="meta">${fmtT(d)} · ${esc(t.where)} · ${esc(cn(t.club))}</div><div class="meta"><b>${(t.entrants||[]).length}</b> iscritti su ${esc(t.max)}</div></div>
  <button class="btn" data-tid="${esc(t.id)}">Dettagli</button></article>`};
 let nextT=null;
@@ -587,7 +611,12 @@ function openT(id){const t=T().find(x=>x.id===id);if(!t)return;const d=dt(t.date
 
 /* ---------- classifica, club, statistiche ---------- */
 let page=0,sk='pos',dir=1;const PER=12;
-function drawR(){const q=$('#q').value.toLowerCase(),cf=$('#clubF').value,R=ranking();
+const avCol=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))%360;return`hsl(${h} 55% 42%)`};
+const ini=n=>String(n||'?').replace(/[^\p{L}\p{N}]/gu,'').slice(0,2).toUpperCase()||'?';
+function drawPodium(R,show){const p=$('#podium');const top=R.filter(r=>r.pts>0).slice(0,3);if(!show||top.length<3){p.innerHTML='';p.hidden=true;return}p.hidden=false;
+ const cell=(r,k)=>`<div class="p${k}"><span class="av" style="background:${avCol(r.name)}">${esc(ini(r.name))}</span><b>${esc(r.name)}</b><span class="pts">${r.pts} punti · ${esc(cn(r.club))}</span><span class="step">${k}</span></div>`;
+ p.innerHTML=cell(top[1],2)+cell(top[0],1)+cell(top[2],3)}
+function drawR(){const q=$('#q').value.toLowerCase(),cf=$('#clubF').value,R=ranking();drawPodium(R,!q&&!cf&&page===0);
  let L=R.filter(p=>(!cf||p.club===cf)&&(p.name.toLowerCase().includes(q)||cn(p.club).toLowerCase().includes(q)));
  L.sort((a,b)=>(a[sk]>b[sk]?1:a[sk]<b[sk]?-1:0)*dir);const pages=Math.max(1,Math.ceil(L.length/PER));page=Math.min(page,pages-1);
  $('#rank tbody').innerHTML=L.slice(page*PER,page*PER+PER).map(p=>`<tr><td class="pos">${p.pos<=3?`<span class="medal">${p.pos}</span>`:'#'+p.pos}</td><td><b>${esc(p.name)}</b></td><td class="city">${esc(cn(p.club))}</td><td class="n">${p.t}</td><td class="n">${p.w||'—'}</td><td class="n">${p.p}</td><td class="n">${p.wr}%</td><td class="n"><b>${p.pts}</b></td></tr>`).join('')||'<tr><td colspan="8">Nessun blader trovato.</td></tr>';
@@ -799,8 +828,30 @@ async function loadContent(){if(!sb)return;const [s,a,g,l]=await Promise.all([sb
  if(s.data){SET={...DEF,...Object.fromEntries(Object.entries(s.data).filter(([,v])=>v!==null))};if(!s.data.logo_url)SET.logo_url=null;if(!s.data.hero_url)SET.hero_url=null;try{localStorage.setItem('kt_settings',JSON.stringify(SET))}catch{}}
  ARTS=a.data||[];GAL=g.data||[];LINKS=l.data||[];drawContent()}
 
+/* ---------- effetti: scintille, comparsa, contatori ---------- */
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+(()=>{const cv=$('canvas.sparks');if(!cv||RM)return;const ctx=cv.getContext('2d');let W=0,H=0,P=[],run=true;
+ const size=()=>{const r=cv.getBoundingClientRect(),k=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*k;cv.height=H*k;ctx.setTransform(k,0,0,k,0,0)};
+ const mk=()=>({x:Math.random()*W,y:H+Math.random()*H*.5,r:.6+Math.random()*2.2,v:.25+Math.random()*.9,d:(Math.random()-.5)*.4,a:.25+Math.random()*.6,w:Math.random()<.75});
+ new ResizeObserver(size).observe(cv);size();P=Array.from({length:46},()=>{const p=mk();p.y=Math.random()*H;return p});
+ const col=()=>getComputedStyle(document.documentElement).getPropertyValue('--gold').trim()||'#9bd94a';let C=col(),f=0;
+ new IntersectionObserver(e=>{run=e[0].isIntersecting;if(run)requestAnimationFrame(step)}).observe(cv);
+ function step(){if(!run||document.hidden){if(!document.hidden)return;setTimeout(()=>requestAnimationFrame(step),500);return}
+  if(++f%120===0)C=col();ctx.clearRect(0,0,W,H);
+  for(const p of P){p.y-=p.v;p.x+=p.d+Math.sin((p.y+p.r*40)/60)*.25;if(p.y<-10){Object.assign(p,mk())}
+   ctx.globalAlpha=p.a*Math.min(1,p.y/(H*.35));ctx.fillStyle=p.w?C:'#fff';ctx.shadowColor=C;ctx.shadowBlur=8;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}
+  requestAnimationFrame(step)}
+ requestAnimationFrame(step)})();
+const revealIO='IntersectionObserver' in window&&!RM?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');revealIO.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'}):null;
+let firstPass=true;setTimeout(()=>firstPass=false,4000);
+function reveal(){if(!revealIO)return;$$('.band:not(.hero):not(.stats) .head, .feat .grid>.card, .champ .wrap>div'+(firstPass?', #clubs>.card, .art-grid>.card, .tours>.card, .podium':'')).forEach(el=>{if(!el.dataset.rv){el.dataset.rv=1;el.classList.add('rv');revealIO.observe(el)}})}
+let counted=false;const countIO='IntersectionObserver' in window?new IntersectionObserver(es=>{if(es[0].isIntersecting){counted=true;countUp();countIO.disconnect()}},{threshold:.4}):null;
+function countUp(){if(RM)return;$$('#stats b').forEach(b=>{const end=parseInt(b.textContent,10);if(!(end>0))return;const t0=performance.now(),dur=1100;
+ const tk=n=>{const k=Math.min(1,(n-t0)/dur);b.textContent=Math.round(end*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(tk)};requestAnimationFrame(tk)})}
+if(countIO)countIO.observe($('#stats'));
+
 /* ---------- avvio ---------- */
-function renderAll(){drawClubs();drawHome();drawT();drawR();drawStats();drawG();drawAccount();drawContent();setAccess()}
+function renderAll(){drawClubs();drawHome();drawT();drawR();drawStats();drawG();drawAccount();drawContent();setAccess();reveal()}
 renderAll();route();
 if(sb){
  const h=location.hash;if(/error_description=/.test(h)){const m=decodeURIComponent((h.match(/error_description=([^&]*)/)||[])[1]||'').replace(/\+/g,' ');toast(/expired/i.test(m)?'Il link è scaduto o è già stato usato: richiedine uno nuovo.':'Errore: '+m)}
