@@ -260,7 +260,7 @@ footer a{color:var(--gold);margin-right:14px}
     <label class="full">Nome<input name="name" required></label>
     <label>Data<input type="date" name="date" required></label><label>Ora<input type="time" name="time" value="17:00" required></label>
     <label class="full">Luogo<input name="where" required placeholder="Locale, indirizzo, città"></label>
-    <label>Tipo<select name="type"><option>Ranked</option><option>Amichevole</option><option>Underground</option><option>Masters</option></select></label>
+    <label>Tipo<select name="type"><option>Ranked</option><option>Amichevole</option><option>Sfida libera</option><option>Masters</option></select></label>
     <label>Quota €<input type="number" name="fee" min="0" step="0.5" value="5"></label>
     <label>Posti<input type="number" name="max" min="2" value="32"></label>
     <label>Turni svizzera<input type="number" name="rounds" min="1" max="12" placeholder="Automatico"></label>
@@ -469,7 +469,7 @@ $('#burger').onclick=()=>{const o=$('#menu').classList.toggle('open');$('#burger
 /* ---------- home e tornei ---------- */
 const upcoming=()=>T().filter(t=>t.status!=='closed').sort((a,b)=>dt(a.date)-dt(b.date));
 const stTag=t=>t.status==='closed'?'<span class="tag f">Concluso</span>':t.status==='running'?'<span class="tag u">In corso</span>':'<span class="tag f">Iscrizioni aperte</span>';
-const tCls=t=>t==='Ranked'||t==='Masters'?'':t==='Underground'?'u':'f';
+const tCls=t=>t==='Ranked'||t==='Masters'?'':t==='Sfida libera'?'u':'f';
 const tourRow=t=>{const d=dt(t.date);return`<article class="card tour"><div class="date"><b>${d.getDate()||'–'}</b><span>${MESI[d.getMonth()]||''}</span></div>
  <div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span class="tag ${tCls(t.type)}">${esc(t.type)}</span><span class="tag f">${+t.fee?'€'+(+t.fee).toFixed(2):'Gratis'}</span>${stTag(t)}</div>
  <h3>${esc(t.name)}</h3><div class="meta">${fmtT(d)} · ${esc(t.where)} · ${esc(cn(t.club))}</div><div class="meta"><b>${(t.entrants||[]).length}</b> iscritti su ${esc(t.max)}</div></div>
@@ -478,7 +478,7 @@ let nextT=null;
 function tick(){const el=$('#cd');if(!nextT){el.innerHTML='<div style="width:auto;padding:12px 16px">Nessun torneo in programma</div>';return}
  let s=Math.max(0,(dt(nextT.date)-new Date())/1000|0);el.innerHTML=[[86400,'Giorni'],[3600,'Ore'],[60,'Minuti'],[1,'Secondi']].map(([k,l])=>{const v=Math.floor(s/k);s-=v*k;return`<div><b>${String(v).padStart(2,'0')}</b><span>${l}</span></div>`}).join('')}
 setInterval(tick,1000);
-let tf='Tutti';const types=['Tutti','Ranked','Amichevole','Underground','Masters'];
+let tf='Tutti';const types=['Tutti','Ranked','Amichevole','Sfida libera','Masters'];
 function drawHome(){const up=upcoming();nextT=up.find(t=>dt(t.date)>new Date())||null;
  $('#nextName').textContent=nextT?nextT.name+' · '+dt(nextT.date).getDate()+' '+MESI[dt(nextT.date).getMonth()]:'In arrivo nuove date';tick();
  const closed=T().filter(t=>t.status==='closed').length;

@@ -50,7 +50,7 @@ create table if not exists public.tournaments (
   name        text not null check (char_length(name) between 3 and 100),
   starts_at   timestamptz not null,
   place       text not null check (char_length(place) <= 150),
-  type        text not null default 'Ranked' check (type in ('Ranked','Amichevole','Underground','Masters')),
+  type        text not null default 'Ranked' check (type in ('Ranked','Amichevole','Sfida libera','Masters')),
   fee         numeric(6,2) not null default 0 check (fee >= 0),
   max_players int not null default 32 check (max_players between 2 and 256),
   rounds      int not null default 0 check (rounds between 0 and 15),
@@ -156,6 +156,12 @@ grant insert, update, delete on public.clubs, public.players, public.tournaments
 grant select on public.organizers to authenticated;
 grant execute on function public.is_org() to anon, authenticated;
 grant execute on function public.can_self_register(uuid, uuid) to authenticated;
+
+-- Rinomina del tipo "Underground" in "Sfida libera" (per database creati prima della modifica)
+alter table public.tournaments drop constraint if exists tournaments_type_check;
+update public.tournaments set type = 'Sfida libera' where type = 'Underground';
+alter table public.tournaments add constraint tournaments_type_check
+  check (type in ('Ranked','Amichevole','Sfida libera','Masters'));
 
 -- =====================================================================
 -- DOPO esserti registrato sul sito, renditi organizzatore così
