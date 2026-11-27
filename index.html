@@ -170,6 +170,18 @@ table{box-shadow:0 12px 30px -22px color-mix(in srgb,var(--brand) 70%,transparen
 thead th{background:color-mix(in srgb,var(--brand) 7%,var(--card))}
 footer{background:radial-gradient(60% 120% at 50% 0,color-mix(in srgb,var(--brand) 45%,transparent),transparent 70%),var(--black)!important;border-top:3px solid var(--gold)}
 @media(max-width:600px){.stats,.champ{clip-path:none;padding-bottom:clamp(28px,4vw,64px)}.champ{padding-block:clamp(28px,4vw,64px)}}
+.mkph{display:grid;place-items:center;aspect-ratio:16/9;background:var(--line);color:var(--soft);font-size:14px}
+.mkrules summary{font:700 17px "Chakra Petch",sans-serif;cursor:pointer}.mkrules ul{margin:10px 0 0;padding-left:20px}.mkrules li{margin:6px 0}
+.mkdetail{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;margin-top:18px}@media(max-width:760px){.mkdetail{grid-template-columns:1fr}}
+.mkgal{display:grid;gap:10px}.mkgal img{width:100%;border-radius:16px;aspect-ratio:4/3;object-fit:cover;background:var(--line)}
+.mkthumbs{display:flex;gap:10px;flex-wrap:wrap}.mkth{position:relative}.mkth img{width:110px;height:82px;object-fit:cover;border-radius:10px}.mkth button{position:absolute;top:4px;right:4px;min-height:28px;padding:0 8px}
+.msgs{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:16px;align-items:start}@media(max-width:760px){.msgs{grid-template-columns:1fr}}
+.convs{display:grid;gap:8px}.conv.on{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 25%,transparent)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red);vertical-align:middle}
+#loginBtn{position:relative}#loginBtn.has-dot::after{content:"";position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--bg)}
+.msglist{max-height:420px;overflow:auto;display:grid;gap:10px;padding:6px 2px 12px}
+.msg{max-width:78%}.msg.me{justify-self:end;text-align:right}.bub{display:inline-block;padding:10px 14px;border-radius:16px;background:var(--line);text-align:left;overflow-wrap:anywhere}.msg.me .bub{background:color-mix(in srgb,var(--gold) 40%,var(--card))}
+.composer{display:flex;gap:10px;align-items:end}.composer textarea{flex:1}.tpls{display:flex;flex-wrap:wrap;gap:8px}.tpls .chip{min-height:40px;text-align:left}
 [data-view]{display:none}[data-view].show{display:block}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 14px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft)}.stack td:empty{display:none}.bar{grid-template-columns:6.5em minmax(0,1fr) 3em}}
 </style>
@@ -180,7 +192,7 @@ footer{background:radial-gradient(60% 120% at 50% 0,color-mix(in srgb,var(--bran
  <a class="brand" href="#home"><img class="logoImg" src="logo-titans.webp" alt="Logo del club"><span><span data-s="name">Katanè Titans</span><small data-s="subtitle">Club Beyblade Catania</small></span></a>
  <button id="burger" aria-label="Apri menu" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
  <div class="menu" id="menu">
-  <a href="#home">Home</a><a href="#classifica">Classifica</a><a href="#tornei">Tornei</a><a href="#club">Club</a><a href="#live">Live</a><a href="#statistiche">Statistiche</a><a href="#regolamento">Regolamento</a><a href="#sfide" class="ug">Sfide libere</a><a href="#supporto">Supporto</a><a href="#articoli" id="artLink" hidden>Articoli</a><a href="#gestione" id="gestLink" hidden>Gestione</a>
+  <a href="#home">Home</a><a href="#classifica">Classifica</a><a href="#tornei">Tornei</a><a href="#club">Club</a><a href="#live">Live</a><a href="#statistiche">Statistiche</a><a href="#regolamento">Regolamento</a><a href="#sfide" class="ug">Sfide libere</a><a href="#supporto">Supporto</a><a href="#articoli" id="artLink" hidden>Articoli</a><a href="#mercatino" id="mkLink" hidden>Mercatino</a><a href="#gestione" id="gestLink" hidden>Gestione</a>
  </div>
  <a class="btn" id="loginBtn" href="#account">Accedi</a>
 </nav></header>
@@ -304,7 +316,7 @@ footer{background:radial-gradient(60% 120% at 50% 0,color-mix(in srgb,var(--bran
 <section data-view="gestione" class="band"><div class="wrap">
  <div class="head"><div><h1>Area organizzatori</h1><p class="sub">Approva i club, iscrivi i giocatori senza account, crea tornei e gestiscili con i turni alla svizzera.</p></div></div>
  <p id="access" class="warn"></p>
- <div class="tools" id="gtabs"><button class="chip on" data-g="tornei" style="flex:0 0 auto">Tornei</button><button class="chip" data-g="giocatori" style="flex:0 0 auto">Giocatori</button><button class="chip" data-g="club" style="flex:0 0 auto">Club</button><button class="chip" data-g="sito" style="flex:0 0 auto">Sito</button><button class="chip" data-g="articoli" style="flex:0 0 auto">Articoli</button><button class="chip" data-g="galleria" style="flex:0 0 auto">Galleria</button></div>
+ <div class="tools" id="gtabs"><button class="chip on" data-g="tornei" style="flex:0 0 auto">Tornei</button><button class="chip" data-g="giocatori" style="flex:0 0 auto">Giocatori</button><button class="chip" data-g="club" style="flex:0 0 auto">Club</button><button class="chip" data-g="sito" style="flex:0 0 auto">Sito</button><button class="chip" data-g="articoli" style="flex:0 0 auto">Articoli</button><button class="chip" data-g="galleria" style="flex:0 0 auto">Galleria</button><button class="chip" data-g="mercatino" style="flex:0 0 auto">Mercatino</button></div>
  <div data-gp="tornei">
   <div id="tmgr"></div>
   <div class="two" id="tlistWrap">
@@ -355,6 +367,7 @@ footer{background:radial-gradient(60% 120% at 50% 0,color-mix(in srgb,var(--bran
    <h3 class="full" style="margin-top:8px">Sezioni</h3>
    <label class="toggle full"><input type="checkbox" name="articles_enabled"> Mostra la sezione Articoli</label>
    <label class="toggle full"><input type="checkbox" name="gallery_enabled"> Mostra la galleria in home</label>
+   <label class="toggle full"><input type="checkbox" name="market_enabled"> Attiva il Mercatino</label>
    <button class="btn full">Salva le impostazioni</button>
   </form>
   <div class="two" style="margin-top:20px">
@@ -378,6 +391,10 @@ footer{background:radial-gradient(60% 120% at 50% 0,color-mix(in srgb,var(--bran
    </form>
    <div><h3>Articoli</h3><p class="sub" id="artState"></p><div class="list" id="gArts"></div></div>
   </div>
+ </div>
+ <div data-gp="mercatino" hidden>
+  <div class="two"><div><h3>Segnalazioni aperte</h3><div class="list" id="gRep"></div><p class="note" style="margin-top:12px">Le conversazioni con un minorenne e quelle segnalate sono leggibili dagli organizzatori nella pagina <a href="#messaggi">Messaggi</a>.</p></div>
+  <div><h3>Tutti gli annunci</h3><div class="list" id="gMk"></div></div></div>
  </div>
  <div data-gp="galleria" hidden>
   <div class="two">
@@ -404,6 +421,44 @@ footer{background:radial-gradient(60% 120% at 50% 0,color-mix(in srgb,var(--bran
  <div class="art-grid" id="artList"></div>
 </div></section>
 <section data-view="articolo" class="band"><div class="wrap article" id="artView"></div></section>
+
+<!-- MERCATINO -->
+<section data-view="mercatino" class="band"><div class="wrap">
+ <div class="head"><div><h1>Mercatino</h1><p class="sub">Vendi e scambia le tue trottole con gli altri blader del club.</p></div><a class="btn" href="#vendi" id="mkNewBtn">Pubblica un annuncio</a></div>
+ <details class="card mkrules" id="mkRules"><summary>Regole del mercatino: leggile prima di pubblicare</summary>
+  <ul>
+   <li><b>Consegna solo agli eventi del club.</b> Scambi, vendite e pagamenti avvengono di persona durante tornei e serate, dove sono presenti gli organizzatori. Niente spedizioni né incontri in luoghi privati.</li>
+   <li><b>Sicurezza dei più giovani.</b> Se nella conversazione c'è un minorenne, si possono usare solo messaggi predefiniti: non si possono chiedere né scambiare numeri, indirizzi o profili social. Gli organizzatori possono leggere queste conversazioni.</li>
+   <li><b>Minorenni:</b> chiedi sempre il permesso a un genitore prima di vendere o scambiare, e vieni all'evento accompagnato.</li>
+   <li><b>Solo originali.</b> Vietati repliche, falsi e oggetti che non c'entrano con il gioco.</li>
+   <li><b>Segnala</b> annunci o messaggi strani: un organizzatore li controllerà.</li>
+   <li>Il club mette a disposizione lo spazio ma non partecipa alle trattative e non risponde di accordi tra privati.</li>
+  </ul>
+ </details>
+ <div class="tools" style="margin-top:16px"><input id="mkQ" placeholder="Cerca un annuncio" aria-label="Cerca un annuncio"><select id="mkKind" aria-label="Tipo"><option value="">Vendo e scambio</option><option value="vendo">Solo vendita</option><option value="scambio">Solo scambio</option></select><select id="mkCity" aria-label="Città"><option value="">Tutte le città</option></select></div>
+ <div class="art-grid" id="mkList"></div>
+</div></section>
+<section data-view="annuncio" class="band"><div class="wrap" id="mkView" style="max-width:980px"></div></section>
+<section data-view="vendi" class="band"><div class="wrap" style="max-width:760px">
+ <h1 id="mkFormTitle">Nuovo annuncio</h1>
+ <div id="mkGate"></div>
+ <form class="card form" id="fMk" style="margin-top:16px">
+  <label class="full">Titolo<input name="title" required minlength="3" maxlength="80" placeholder="Es. Trottola attacco con launcher"></label>
+  <label>Tipo<select name="kind"><option value="vendo">Vendo</option><option value="scambio">Scambio</option><option value="entrambi">Vendo o scambio</option></select></label>
+  <label>Prezzo €<input name="price" type="number" min="0" max="5000" step="0.5" placeholder="Solo per la vendita"></label>
+  <label>Condizioni<select name="condition"><option>usato</option><option>come nuovo</option><option>nuovo</option></select></label>
+  <label>Città<input name="city" maxlength="60"></label>
+  <label class="full">Descrizione<textarea name="descr" rows="5" maxlength="1500" placeholder="Cosa comprende, condizioni, cosa cerchi in cambio…"></textarea></label>
+  <label class="full">Foto (fino a 3)<input type="file" id="mkPh" accept="image/png,image/jpeg,image/webp" multiple></label>
+  <div class="full mkthumbs" id="mkThumbs"></div>
+  <p class="note full">Consegna solo di persona agli eventi del club. Pubblicando accetti le regole del mercatino.</p>
+  <button class="btn">Pubblica</button><a class="chip" href="#mercatino" style="display:inline-flex;align-items:center;text-decoration:none">Annulla</a>
+ </form>
+</div></section>
+<section data-view="messaggi" class="band"><div class="wrap">
+ <div class="head"><div><h1>Messaggi</h1><p class="sub">Le conversazioni sugli annunci del mercatino.</p></div></div>
+ <div class="msgs"><div class="convs" id="convList"></div><div class="card thread" id="thread"><p class="note">Scegli una conversazione.</p></div></div>
+</div></section>
 
 <!-- SUPPORTO -->
 <section data-view="supporto" class="band"><div class="wrap" style="max-width:680px">
@@ -520,6 +575,7 @@ function drawAccount(){const box=$('#accBox');if(!box)return;
  const myClubs=D.clubs.filter(c=>c.owner===me.id);
  let h=`<div class="card" style="margin-bottom:16px"><h3>Profilo blader</h3>${myPlayer?`<div class="avrow">${avatar(myPlayer.nick,myPlayer.avatar,96,'big')}<div style="display:grid;gap:8px"><label class="chip" style="display:inline-flex;align-items:center;cursor:pointer;justify-self:start">${myPlayer.avatar?'Cambia foto':'Carica una foto'}<input type="file" id="upAv" accept="image/png,image/jpeg,image/webp" hidden></label>${myPlayer.avatar?'<button type="button" class="chip" id="rmAv" style="justify-self:start">Rimuovi foto</button>':''}<span class="note">Viene ritagliata a quadrato e ridotta in automatico. Usa un'immagine adatta a tutti: gli organizzatori possono rimuoverla.</span></div></div>`:'<p class="note">Completa il profilo per iscriverti ai tornei e caricare la tua foto.</p>'}
   <form class="form" id="fProf" style="margin-top:10px"><label>Nickname<input name="nick" required minlength="2" maxlength="30" value="${esc(myPlayer?.nick||'')}"></label><label>Città<input name="city" maxlength="60" value="${esc(myPlayer?.city||'')}"></label><label class="full">Club<select name="club">${clubOpts}</select></label><button class="btn full">${myPlayer?'Salva profilo':'Crea profilo'}</button></form></div>`;
+ h+=ageCard()+`<div class="card" style="margin-bottom:16px"><h3>Messaggi</h3><p class="sub" style="margin:6px 0 12px">Le conversazioni del mercatino.</p><a class="btn ghost" href="#messaggi">Apri i messaggi</a></div>`;
  h+=`<div class="card" style="margin-bottom:16px"><h3>Verifica in due passaggi</h3>`;
  if(factors.length)h+=`<p class="ok" style="margin:10px 0">Attiva: a ogni accesso ti chiederemo il codice dell'app di autenticazione.</p><button class="btn del" id="mfaOff">Disattiva</button>`;
  else if(enrolling)h+=`<p style="margin:10px 0">1. Inquadra il QR code con Google Authenticator, Authy o un'app simile.<br>2. Scrivi il codice a 6 cifre che compare nell'app.</p>
@@ -535,6 +591,7 @@ function drawAccount(){const box=$('#accBox');if(!box)return;
   <button class="btn ghost" id="logout">Esci</button>`;
  box.innerHTML=h;
  const f=$('#fProf');f.club.value=myPlayer?.club||'';
+ const fa=$('#fAge');if(fa)fa.onsubmit=e=>{e.preventDefault();saveAge(fa)};
  const ua=$('#upAv');if(ua)ua.onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;toast('Caricamento della foto…');const u=await upload(file,'avatars/'+me.id,400,true);if(u)await W(sb.from('players').update({avatar_url:u}).eq('id',myPlayer.id),'Foto aggiornata');refreshAuth()};
  const ra=$('#rmAv');if(ra)ra.onclick=async()=>{await W(sb.from('players').update({avatar_url:null}).eq('id',myPlayer.id),'Foto rimossa');refreshAuth()};
  f.onsubmit=async e=>{e.preventDefault();const v={nick:f.nick.value.trim(),city:f.city.value.trim()||null,club_id:f.club.value||null};
@@ -574,9 +631,10 @@ function ranking(){if(demo())return demoRank;const R={};D.players.forEach(p=>R[p
 /* ---------- navigazione ---------- */
 const views=$$('[data-view]').map(v=>v.dataset.view);
 function route(){let h=location.hash.slice(1)||'home';if(h.includes('=')){h=/error/.test(h)?'account':'home'}
- let sec=h==='home-champ'?'home':h.startsWith('articolo-')?'articolo':h;if(!views.includes(sec))sec='home';if(sec==='articolo')drawArticle();
+ let sec=h==='home-champ'?'home':h.startsWith('articolo-')?'articolo':h.startsWith('annuncio-')?'annuncio':h.startsWith('chat-')?'messaggi':h;if(!views.includes(sec))sec='home';if(sec==='articolo')drawArticle();
+ if(sec==='annuncio')drawListing?.();if(sec==='vendi')drawEditor?.();if(h==='vendi'||h==='mercatino')mkEditReset?.(h);if(sec==='messaggi'){drawConvs?.();if(h.startsWith('chat-'))openConv?.(h.slice(5))}
  $$('[data-view]').forEach(v=>v.classList.toggle('show',v.dataset.view===sec));
- $$('.menu a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+(sec==='articolo'?'articoli':sec)));$('#loginBtn').classList.toggle('dark',sec==='account');
+ $$('.menu a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+(sec==='articolo'?'articoli':sec==='annuncio'||sec==='vendi'?'mercatino':sec)));$('#loginBtn').classList.toggle('dark',sec==='account');
  $('#menu').classList.remove('open');$('#burger').setAttribute('aria-expanded','false');
  if(h===sec)window.scrollTo(0,0);else document.getElementById(h)?.scrollIntoView()}
 addEventListener('hashchange',route);
@@ -753,7 +811,7 @@ $('#contact').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);con
 
 /* ---------- contenuti: impostazioni, articoli, galleria, link ---------- */
 const DEF={name:'Katanè Titans',subtitle:'Club Beyblade Catania',hero_title:'Lancia. Gira. Vinci.',hero_text:'Il club Beyblade X di Catania: tornei ranked, sfide libere e una community che si ritrova ogni settimana attorno allo stadio.',
- c_accent:'#9bd94a',c_brand:'#5b2a91',c_dark:'#160b24',c_second:'#a83bd1',logo_url:null,hero_url:null,articles_enabled:false,gallery_enabled:true,
+ c_accent:'#9bd94a',c_brand:'#5b2a91',c_dark:'#160b24',c_second:'#a83bd1',logo_url:null,hero_url:null,articles_enabled:false,gallery_enabled:true,market_enabled:false,
  footer_note:'Club amatoriale di Catania, non affiliato a Takara Tomy, Hasbro né ai titolari del marchio Beyblade.'};
 let SET={...DEF};try{const c=JSON.parse(localStorage.getItem('kt_settings')||'null');if(c)SET={...DEF,...c}}catch{}
 let ARTS=[],GAL=[],LINKS=[],editArt=null,coverUrl=null,preview=null;
@@ -801,17 +859,17 @@ async function upload(file,folder,max=1600,square=false){if(!file)return null;if
  const blob=await shrink(file,max,square);const ext=blob.type==='image/webp'?'webp':blob.type==='image/png'?'png':'jpg';
  const path=`${folder}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
  const {error}=await sb.storage.from('media').upload(path,blob,{contentType:blob.type,upsert:false});
- if(error){toast(/row-level|unauthorized|403/i.test(error.message)?(folder.startsWith('avatars/')?'Caricamento della foto non consentito: riprova dopo aver rifatto l\'accesso.':'Permesso negato: serve un organizzatore con la verifica in due passaggi.'):'Caricamento non riuscito: '+error.message);return null}
+ if(error){toast(/row-level|unauthorized|403/i.test(error.message)?((folder.startsWith('avatars/')||folder.startsWith('mercatino/'))?'Caricamento della foto non consentito: riprova dopo aver rifatto l\'accesso.':'Permesso negato: serve un organizzatore con la verifica in due passaggi.'):'Caricamento non riuscito: '+error.message);return null}
  return sb.storage.from('media').getPublicUrl(path).data.publicUrl}
 
 /* pannello Sito */
 function fillSite(){const f=$('#fSite');if(!f||f.dataset.dirty)return;for(const k of ['name','subtitle','hero_title','hero_text','footer_note','c_accent','c_brand','c_dark','c_second'])f.elements[k].value=SET[k]??'';
- f.articles_enabled.checked=!!SET.articles_enabled;f.gallery_enabled.checked=!!SET.gallery_enabled}
+ f.articles_enabled.checked=!!SET.articles_enabled;f.gallery_enabled.checked=!!SET.gallery_enabled;f.market_enabled.checked=!!SET.market_enabled}
 $('#fSite').oninput=e=>{const f=$('#fSite');f.dataset.dirty=1;if(e.target.type==='color')applySettings({...SET,c_accent:f.c_accent.value,c_brand:f.c_brand.value,c_dark:f.c_dark.value,c_second:f.c_second.value})};
 $('#resetColors').onclick=()=>{const f=$('#fSite');f.dataset.dirty=1;for(const k of ['c_accent','c_brand','c_dark','c_second'])f.elements[k].value=DEF[k];applySettings({...SET,c_accent:DEF.c_accent,c_brand:DEF.c_brand,c_dark:DEF.c_dark,c_second:DEF.c_second})};
 const saveSet=async(patch,ok)=>{const r=await sb.from('site_settings').update({...patch,updated_at:new Date().toISOString()}).eq('id',1);if(r.error){toast(errMsg(r.error));return false}toast(ok);await loadContent();return true};
 $('#fSite').onsubmit=async e=>{e.preventDefault();const f=e.target;const v={name:f.name.value.trim(),subtitle:f.subtitle.value.trim()||null,hero_title:f.hero_title.value.trim()||null,hero_text:f.hero_text.value.trim()||null,footer_note:f.footer_note.value.trim()||null,
- c_accent:f.c_accent.value,c_brand:f.c_brand.value,c_dark:f.c_dark.value,c_second:f.c_second.value,articles_enabled:f.articles_enabled.checked,gallery_enabled:f.gallery_enabled.checked};
+ c_accent:f.c_accent.value,c_brand:f.c_brand.value,c_dark:f.c_dark.value,c_second:f.c_second.value,articles_enabled:f.articles_enabled.checked,gallery_enabled:f.gallery_enabled.checked,market_enabled:f.market_enabled.checked};
  delete f.dataset.dirty;if(!await saveSet(v,'Impostazioni salvate'))f.dataset.dirty=1};
 $('#upLogo').onchange=async e=>{const u=await upload(e.target.files[0],'logo',600);e.target.value='';if(u)saveSet({logo_url:u},'Logo aggiornato')};
 $('#upHero').onchange=async e=>{const u=await upload(e.target.files[0],'hero',1800);e.target.value='';if(u)saveSet({hero_url:u},'Immagine della home aggiornata')};
@@ -851,6 +909,118 @@ async function loadContent(){if(!sb)return;const [s,a,g,l]=await Promise.all([sb
  if(s.data){SET={...DEF,...Object.fromEntries(Object.entries(s.data).filter(([,v])=>v!==null))};if(!s.data.logo_url)SET.logo_url=null;if(!s.data.hero_url)SET.hero_url=null;try{localStorage.setItem('kt_settings',JSON.stringify(SET))}catch{}}
  ARTS=a.data||[];GAL=g.data||[];LINKS=l.data||[];drawContent()}
 
+/* ---------- mercatino ---------- */
+const TPL=['','Mi interessa! Lo porti al prossimo evento del club?','Sì, lo porto al prossimo evento del club.','Ci vediamo al torneo: cercami vicino al tavolo degli organizzatori.','Preferisco fare uno scambio.','Preferisco la vendita.','Mi dispiace, non è più disponibile.','Va bene, grazie!'];
+const KIND={vendo:'Vendo',scambio:'Scambio',entrambi:'Vendo o scambio'},STAT={attivo:'',riservato:'Riservato',chiuso:'Chiuso'};
+let MK=[],MYAGE=null,CONVS=[],MSGS=[],curConv=null,freeText=false,mkEdit=null,mkPhotos=[],REPORTS=[];
+const nickOf=uid=>D.players.find(p=>p.user_id===uid)||null;
+const priceTxt=l=>l.kind==='scambio'?'Scambio':(l.price!=null&&l.price!==''?'€'+(+l.price).toFixed(2):'Prezzo da concordare');
+const mkCard=l=>{const ph=(l.photos||[]).map(safeUrl).find(Boolean);const st=STAT[l.status];return`<a class="card acard" href="#annuncio-${esc(l.id)}">${ph?`<img src="${esc(ph)}" alt="" loading="lazy">`:'<div class="mkph">Nessuna foto</div>'}<div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span class="tag ${l.kind==='scambio'?'f':''}">${esc(KIND[l.kind]||'')}</span>${st?`<span class="tag u">${st}</span>`:''}${l.hidden?'<span class="tag f">Nascosto</span>':''}</div><h3>${esc(l.title)}</h3><p class="meta">${esc(priceTxt(l))}${l.city?' · '+esc(l.city):''} · ${esc(l.condition)}</p></div></a>`};
+const mkOn=()=>!!SET.market_enabled;
+
+function drawMarket(){$('#mkLink').hidden=!mkOn();if(!$('#mkList'))return;
+ if(!mkOn()){$('#mkList').innerHTML='<p class="card">Il mercatino non è attivo.</p>';return}
+ const q=$('#mkQ').value.toLowerCase(),k=$('#mkKind').value,c=$('#mkCity').value;
+ const cities=[...new Set(MK.map(l=>l.city).filter(Boolean))].sort();const cv=$('#mkCity').value;$('#mkCity').innerHTML='<option value="">Tutte le città</option>'+cities.map(x=>`<option>${esc(x)}</option>`).join('');$('#mkCity').value=cv;
+ const L=MK.filter(l=>l.status!=='chiuso'&&!l.hidden&&(!k||l.kind===k||l.kind==='entrambi')&&(!c||l.city===c)&&(l.title+' '+(l.descr||'')).toLowerCase().includes(q)).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+ $('#mkList').innerHTML=L.map(mkCard).join('')||'<p class="card">Nessun annuncio. Sii il primo a pubblicarne uno!</p>';
+ try{if(!localStorage.getItem('kt_mkrules')){$('#mkRules').open=true;localStorage.setItem('kt_mkrules','1')}}catch{}}
+$('#mkQ').oninput=drawMarket;$('#mkKind').onchange=drawMarket;$('#mkCity').onchange=drawMarket;
+
+function drawListing(){const h=location.hash.slice(1);if(!h.startsWith('annuncio-'))return;const l=MK.find(x=>x.id===h.slice(9)),box=$('#mkView');
+ if(!l){box.innerHTML='<p class="card">Annuncio non trovato o rimosso.</p><a class="btn ghost" href="#mercatino">Torna al mercatino</a>';return}
+ const s=nickOf(l.owner),mine=me&&l.owner===me.id,phs=(l.photos||[]).map(safeUrl).filter(Boolean);
+ const myConv=me&&CONVS.find(c=>c.listing_id===l.id&&c.buyer===me.id);
+ let act='';
+ if(!me)act='<a class="btn" href="#account">Accedi per contattare il venditore</a>';
+ else if(mine)act=`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="mkEditBtn">Modifica</button><select id="mkStat" style="max-width:200px" aria-label="Stato dell'annuncio"><option value="attivo">Disponibile</option><option value="riservato">Riservato</option><option value="chiuso">Venduto / scambiato</option></select><button class="btn del" id="mkDel">Elimina</button></div>`;
+ else if(MYAGE==null)act='<a class="btn" href="#account">Dichiara la tua età nel profilo per scrivere</a>';
+ else if(l.status==='chiuso')act='<p class="note">Questo annuncio è chiuso.</p>';
+ else act=`<button class="btn" id="mkContact">${myConv?'Apri la conversazione':'Scrivi al venditore'}</button>`;
+ box.innerHTML=`<a class="chip" href="#mercatino" style="display:inline-flex;align-items:center;text-decoration:none">← Mercatino</a>
+ <div class="mkdetail"><div class="mkgal">${phs.length?phs.map(u=>`<img src="${esc(u)}" alt="Foto dell'annuncio">`).join(''):'<div class="mkph" style="aspect-ratio:4/3">Nessuna foto</div>'}</div>
+ <div><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag">${esc(KIND[l.kind])}</span>${STAT[l.status]?`<span class="tag u">${STAT[l.status]}</span>`:''}${l.hidden?'<span class="tag f">Nascosto dagli organizzatori</span>':''}</div>
+ <h1 style="margin:12px 0 6px;font-size:clamp(28px,4vw,40px)">${esc(l.title)}</h1><p style="font:700 24px 'Chakra Petch',sans-serif;margin:0 0 8px">${esc(priceTxt(l))}</p>
+ <p class="meta">${esc(l.condition)}${l.city?' · '+esc(l.city):''} · pubblicato il ${fmtD(l.created_at)}</p>
+ <div class="who" style="margin:14px 0">${avatar(s?.nick||'?',s?.avatar,40)}<div><b>${esc(s?.nick||'Blader')}</b><div class="meta">${esc(cn(s?.club))}</div></div></div>
+ <div class="body">${paras(l.descr)}</div>
+ <p class="warn" style="margin:14px 0">Consegna e pagamento solo di persona, agli eventi del club.</p>${act}
+ ${me&&!mine?'<p style="margin-top:14px"><button class="chip" id="mkReport">Segnala annuncio</button></p>':''}</div></div>`;
+ const st=$('#mkStat');if(st){st.value=l.status;st.onchange=()=>mkSave(l.id,{status:st.value},'Stato aggiornato')}
+ const ed=$('#mkEditBtn');if(ed)ed.onclick=()=>{mkEdit=l.id;location.hash='vendi'};
+ const dl=$('#mkDel');if(dl)dl.onclick=async()=>{if(dl.textContent!=='Conferma eliminazione'){dl.textContent='Conferma eliminazione';return}const r=await sb.from('listings').delete().eq('id',l.id);if(r.error)return toast(errMsg(r.error));toast('Annuncio eliminato');location.hash='mercatino';loadMarket()};
+ const ct=$('#mkContact');if(ct)ct.onclick=async()=>{let c=myConv;if(!c){const r=await sb.from('conversations').insert({listing_id:l.id,seller:l.owner,buyer:me.id}).select().single();if(r.error)return toast(errMsg(r.error));c=r.data;await loadConvs()}location.hash='chat-'+c.id};
+ const rp=$('#mkReport');if(rp)rp.onclick=()=>openReport({listing_id:l.id})}
+async function mkSave(id,patch,ok){const r=await sb.from('listings').update({...patch,updated_at:new Date().toISOString()}).eq('id',id);if(r.error){toast(errMsg(r.error));return false}toast(ok);await loadMarket();return true}
+
+function openReport(target){$('#dlgIn').innerHTML=`<h2>Segnala</h2><p class="sub">Spiega in breve cosa non va: un organizzatore controllerà al più presto.</p><form id="fRep" style="display:grid;gap:10px"><label>Motivo<textarea name="reason" rows="3" required minlength="3" maxlength="500"></textarea></label><button class="btn">Invia segnalazione</button></form>`;$('#dlg').showModal();
+ $('#fRep').onsubmit=async e=>{e.preventDefault();const r=await sb.from('reports').insert({...target,reason:e.target.reason.value.trim(),reporter:me.id});if(r.error)return toast(errMsg(r.error));$('#dlg').close();toast('Segnalazione inviata, grazie')}}
+
+/* editor annuncio */
+function drawEditor(){if(!$('#fMk'))return;const f=$('#fMk'),gate=$('#mkGate');let block='';
+ if(!mkOn())block='Il mercatino non è attivo.';else if(!me)block='<a href="#account">Accedi</a> per pubblicare un annuncio.';else if(!myPlayer)block='Completa prima il <a href="#account">profilo blader</a>.';else if(MYAGE==null)block='Dichiara la tua età nel <a href="#account">profilo</a> prima di pubblicare.';
+ gate.innerHTML=block?`<p class="warn">${block}</p>`:(MYAGE?'<p class="warn">Sei minorenne: chiedi il permesso a un genitore prima di vendere o scambiare, e vieni all\'evento accompagnato.</p>':'');
+ f.hidden=!!block;if(block||f.dataset.loaded===String(mkEdit))return;f.dataset.loaded=String(mkEdit);
+ const l=mkEdit&&MK.find(x=>x.id===mkEdit);$('#mkFormTitle').textContent=l?'Modifica annuncio':'Nuovo annuncio';f.reset();
+ if(l){f.title.value=l.title;f.kind.value=l.kind;f.price.value=l.price??'';f.condition.value=l.condition;f.city.value=l.city||'';f.descr.value=l.descr||'';mkPhotos=[...(l.photos||[])]}else{mkPhotos=[];f.city.value=myPlayer?.city||''}
+ drawThumbs()}
+function drawThumbs(){$('#mkThumbs').innerHTML=mkPhotos.map((u,i)=>`<span class="mkth"><img src="${esc(safeUrl(u))}" alt=""><button type="button" class="chip" data-rmph="${i}" aria-label="Rimuovi foto">✕</button></span>`).join('')}
+$('#mkThumbs').onclick=e=>{const b=e.target.closest('[data-rmph]');if(b){mkPhotos.splice(+b.dataset.rmph,1);drawThumbs()}};
+$('#mkPh').onchange=async e=>{const files=[...e.target.files].slice(0,3-mkPhotos.length);e.target.value='';for(const f of files){toast('Caricamento foto…');const u=await upload(f,'mercatino/'+me.id,1400);if(u){mkPhotos.push(u);drawThumbs()}}if(mkPhotos.length>=3)toast('Massimo 3 foto')};
+$('#fMk').onsubmit=async e=>{e.preventDefault();const f=e.target;const v={title:f.title.value.trim(),kind:f.kind.value,price:f.kind.value==='scambio'||f.price.value===''?null:+f.price.value,condition:f.condition.value,city:f.city.value.trim()||null,descr:f.descr.value.trim()||null,photos:mkPhotos.slice(0,3),updated_at:new Date().toISOString()};
+ const r=mkEdit?await sb.from('listings').update(v).eq('id',mkEdit).select().single():await sb.from('listings').insert({...v,owner:me.id}).select().single();
+ if(r.error)return toast(errMsg(r.error));toast(mkEdit?'Annuncio aggiornato':'Annuncio pubblicato');mkEdit=null;f.dataset.loaded='';await loadMarket();location.hash='annuncio-'+r.data.id};
+
+/* messaggi */
+const unread=c=>{const mineRead=c.buyer===me?.id?c.buyer_read_at:c.seller_read_at;return !mineRead||new Date(c.last_at)>new Date(mineRead)};
+function drawConvs(){const box=$('#convList');if(!box)return;if(!me){box.innerHTML='<p class="card"><a href="#account">Accedi</a> per vedere i tuoi messaggi.</p>';$('#thread').innerHTML='';return}
+ const L=[...CONVS].sort((a,b)=>new Date(b.last_at)-new Date(a.last_at));
+ box.innerHTML=L.map(c=>{const l=MK.find(x=>x.id===c.listing_id),part=me.id===c.buyer||me.id===c.seller,other=nickOf(me.id===c.buyer?c.seller:c.buyer);
+  const label=part?(other?.nick||'Blader'):`${nickOf(c.buyer)?.nick||'?'} ↔ ${nickOf(c.seller)?.nick||'?'}`;
+  return`<a class="li conv ${c.id===curConv?'on':''}" href="#chat-${esc(c.id)}" style="text-decoration:none"><div class="who">${avatar(label,part?other?.avatar:null,36)}<div><b>${esc(label)}</b>${part&&unread(c)?' <span class="dot" title="Nuovi messaggi"></span>':''}${part?'':' <span class="tag f">Moderazione</span>'}<div class="meta">${esc(l?.title||'Annuncio rimosso')}</div></div></div></a>`}).join('')||'<p class="note">Nessuna conversazione. Trova qualcosa che ti piace nel <a href="#mercatino">mercatino</a>.</p>';
+ const n=CONVS.filter(c=>(c.buyer===me.id||c.seller===me.id)&&unread(c)).length;$('#loginBtn').classList.toggle('has-dot',n>0)}
+async function openConv(id){curConv=id;const c=CONVS.find(x=>x.id===id);if(!c){$('#thread').innerHTML='<p class="note">Conversazione non trovata.</p>';return}
+ const [m,ft]=await Promise.all([sb.from('messages').select('*').eq('conversation_id',id).order('created_at'),sb.rpc('conv_free_text',{cid:id})]);
+ MSGS=m.data||[];freeText=ft.data===true;
+ const part=me.id===c.buyer||me.id===c.seller;
+ if(part){const col=me.id===c.buyer?'buyer_read_at':'seller_read_at';sb.from('conversations').update({[col]:new Date().toISOString()}).eq('id',id).then(()=>{c[col]=new Date().toISOString();drawConvs()})}
+ drawThread()}
+function drawThread(){const c=CONVS.find(x=>x.id===curConv),box=$('#thread');if(!c||!box)return;const l=MK.find(x=>x.id===c.listing_id),part=me.id===c.buyer||me.id===c.seller;
+ const msgs=MSGS.map(m=>{const mine=m.sender===me.id,who=nickOf(m.sender)?.nick||'Blader';return`<div class="msg ${mine?'me':''}"><div class="bub">${m.template?`<i>${esc(TPL[m.template]||'')}</i>`:esc(m.body).replace(/\n/g,'<br>')}</div><div class="meta">${mine?'Tu':esc(who)} · ${new Date(m.created_at).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div></div>`}).join('')||'<p class="note">Nessun messaggio: scrivi il primo.</p>';
+ let comp='';
+ if(!part)comp='<p class="note">Stai leggendo questa conversazione come organizzatore.</p>';
+ else if(freeText)comp=`<form id="fMsg" class="composer"><textarea name="body" rows="2" maxlength="1000" required placeholder="Scrivi un messaggio…" aria-label="Messaggio"></textarea><button class="btn">Invia</button></form><p class="note">Ricorda: consegna e pagamento solo di persona agli eventi del club.</p>`;
+ else comp=`<p class="warn" style="margin:0 0 10px">In questa conversazione c'è un blader minorenne: per sicurezza puoi usare solo i messaggi qui sotto. Ci si incontra agli eventi del club.</p><div class="tpls">${TPL.map((t,i)=>i?`<button class="chip" data-tpl="${i}">${esc(t)}</button>`:'').join('')}</div>`;
+ box.innerHTML=`<div class="head" style="margin-bottom:10px"><div><a href="#annuncio-${esc(c.listing_id)}"><b>${esc(l?.title||'Annuncio rimosso')}</b></a><div class="meta">${l?esc(priceTxt(l)):''}</div></div>${part?'<button class="chip" id="convRep">Segnala conversazione</button>':''}</div><div class="msglist" id="msgList">${msgs}</div>${comp}`;
+ const ml=$('#msgList');ml.scrollTop=ml.scrollHeight;
+ const f=$('#fMsg');if(f)f.onsubmit=async e=>{e.preventDefault();const b=f.body.value.trim();if(!b)return;const r=await sb.from('messages').insert({conversation_id:c.id,sender:me.id,body:b});if(r.error)return toast(errMsg(r.error));f.reset();openConv(c.id);loadConvs()};
+ box.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=async()=>{const r=await sb.from('messages').insert({conversation_id:c.id,sender:me.id,template:+b.dataset.tpl});if(r.error)return toast(errMsg(r.error));openConv(c.id);loadConvs()});
+ const cr=$('#convRep');if(cr)cr.onclick=()=>openReport({conversation_id:c.id})}
+
+/* dichiarazione età nel profilo */
+function ageCard(){if(!me)return'';return`<div class="card" style="margin-bottom:16px"><h3>Età</h3><p class="sub" style="margin:6px 0 10px">Serve per le regole di sicurezza del mercatino. Non è visibile agli altri utenti.</p>
+ <form id="fAge" style="display:grid;gap:8px"><label class="toggle"><input type="radio" name="age" value="adult" ${MYAGE===false?'checked':''}> Ho 18 anni o più</label><label class="toggle"><input type="radio" name="age" value="minor" ${MYAGE===true?'checked':''}> Ho meno di 18 anni</label>
+ <p class="note">Se hai meno di 14 anni, l'account deve essere gestito da un genitore.</p><button class="btn" style="justify-self:start">Salva</button></form></div>`}
+async function saveAge(f){const v=f.age.value;if(!v)return toast('Scegli una delle due opzioni');const r=await sb.from('user_private').upsert({user_id:me.id,is_minor:v==='minor',updated_at:new Date().toISOString()});if(r.error)return toast(errMsg(r.error));MYAGE=v==='minor';toast('Salvato');drawAccount()}
+
+/* moderazione */
+function drawGMarket(){const box=$('#gMk');if(!box)return;const ed=canW();
+ const open=REPORTS.filter(r=>!r.resolved);
+ $('#gRep').innerHTML=open.map(r=>{const l=r.listing_id&&MK.find(x=>x.id===r.listing_id);return`<div class="li"><div><b>${r.listing_id?'Annuncio: '+esc(l?.title||'rimosso'):'Conversazione'}</b><div class="meta">${fmtD(r.created_at)} · segnalato da ${esc(nickOf(r.reporter)?.nick||'utente')}</div><p style="margin:6px 0 0">${esc(r.reason)}</p></div><div style="display:flex;gap:6px;flex-wrap:wrap">${r.listing_id?`<a class="mini chip" href="#annuncio-${esc(r.listing_id)}" style="display:inline-flex;align-items:center;text-decoration:none">Apri</a>`:`<a class="mini chip" href="#chat-${esc(r.conversation_id)}" style="display:inline-flex;align-items:center;text-decoration:none">Leggi</a>`}${ed?`<button class="mini btn" data-resolve="${esc(r.id)}">Risolta</button>`:''}</div></div>`}).join('')||'<p class="note">Nessuna segnalazione aperta.</p>';
+ box.innerHTML=[...MK].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).map(l=>`<div class="li"><div><b>${esc(l.title)}</b> ${l.hidden?'<span class="tag f">Nascosto</span>':''}<div class="meta">${esc(nickOf(l.owner)?.nick||'?')} · ${esc(KIND[l.kind])} · ${esc(priceTxt(l))} · ${fmtD(l.created_at)}</div></div>${ed?`<div style="display:flex;gap:6px"><a class="mini chip" href="#annuncio-${esc(l.id)}" style="display:inline-flex;align-items:center;text-decoration:none">Apri</a><button class="mini chip" data-hide="${esc(l.id)}" data-v="${l.hidden?0:1}">${l.hidden?'Mostra':'Nascondi'}</button><button class="mini del" data-mkdel="${esc(l.id)}">Elimina</button></div>`:''}</div>`).join('')||'<p class="note">Nessun annuncio.</p>'}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-resolve],[data-hide],[data-mkdel]');if(!t)return;
+ if(t.dataset.resolve){const r=await sb.from('reports').update({resolved:true}).eq('id',t.dataset.resolve);if(r.error)return toast(errMsg(r.error));toast('Segnalazione chiusa');return loadMarket()}
+ if(t.dataset.hide)return mkSave(t.dataset.hide,{hidden:t.dataset.v==='1'},t.dataset.v==='1'?'Annuncio nascosto':'Annuncio visibile');
+ if(t.textContent!=='Conferma'){t.textContent='Conferma';return}const r=await sb.from('listings').delete().eq('id',t.dataset.mkdel);if(r.error)return toast(errMsg(r.error));toast('Annuncio eliminato');loadMarket()});
+
+async function loadConvs(){if(!sb||!me){CONVS=[];drawConvs();return}const r=await sb.from('conversations').select('*');CONVS=r.data||[];drawConvs();if(curConv&&location.hash==='#chat-'+curConv)drawThread()}
+async function loadMarket(){if(!sb)return;const l=await sb.from('listings').select('*');MK=l.data||[];
+ if(me){const a=await sb.from('user_private').select('is_minor').eq('user_id',me.id).maybeSingle();MYAGE=a.data?a.data.is_minor:null;await loadConvs()}else{MYAGE=null;CONVS=[]}
+ if(canW()){const r=await sb.from('reports').select('*');REPORTS=r.data||[]}else REPORTS=[];
+ drawMarket();drawListing();drawEditor();drawGMarket();drawConvs()}
+setInterval(()=>{if(document.hidden||!me)return;if(location.hash.startsWith('#chat-')&&curConv){openConv(curConv);loadConvs()}else loadConvs()},20000);
+
+function mkEditReset(h){if(h==='mercatino'){mkEdit=null;const f=$('#fMk');if(f)f.dataset.loaded=''}}
 /* ---------- effetti: scintille, comparsa, contatori ---------- */
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 (()=>{const cv=$('canvas.sparks');if(!cv||RM)return;const ctx=cv.getContext('2d');let W=0,H=0,P=[],run=true;
@@ -874,14 +1044,14 @@ function countUp(){if(RM)return;$$('#stats b').forEach(b=>{const end=parseInt(b.
 if(countIO)countIO.observe($('#stats'));
 
 /* ---------- avvio ---------- */
-function renderAll(){drawClubs();drawHome();drawT();drawR();drawStats();drawG();drawAccount();drawContent();setAccess();reveal()}
+function renderAll(){drawClubs();drawHome();drawT();drawR();drawStats();drawG();drawAccount();drawContent();drawMarket();drawListing();drawEditor();drawGMarket();drawConvs();setAccess();reveal()}
 renderAll();route();
 if(sb){
  const h=location.hash;if(/error_description=/.test(h)){const m=decodeURIComponent((h.match(/error_description=([^&]*)/)||[])[1]||'').replace(/\+/g,' ');toast(/expired/i.test(m)?'Il link è scaduto o è già stato usato: richiedine uno nuovo.':'Errore: '+m)}
  sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){recovery=true;location.hash='account'}
   if(ev==='SIGNED_IN'&&/access_token|code=/.test(location.href)){history.replaceState(null,'',location.pathname+'#account');route()}
-  setTimeout(()=>{refreshAuth();if(ev==='SIGNED_IN'||ev==='SIGNED_OUT'){load();loadContent()}},0)});
- load().then(refreshAuth);loadContent();
+  setTimeout(()=>{refreshAuth();if(ev==='SIGNED_IN'||ev==='SIGNED_OUT'){load();loadContent();setTimeout(loadMarket,600)}},0)});
+ load().then(refreshAuth).then(loadMarket);loadContent();
  setInterval(()=>{if(!document.hidden&&!$('#tmgr .sc[data-dirty]'))load()},60000);
 }
 
