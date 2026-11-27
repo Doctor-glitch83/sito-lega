@@ -67,7 +67,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:20;background:color-mix(in sr
 @keyframes sp{to{transform:rotate(360deg)}}@keyframes wb{50%{transform:translate(-14px,8px)}}@keyframes fl{50%{opacity:.2}}
 @media(prefers-reduced-motion:reduce){.spin,.wob,.spark{animation:none}}
 /* stats */
-.stats{background:var(--black);color:var(--cream)}
+.stats{background:var(--black);color:var(--cream);margin-top:-2px;position:relative}
 .stats .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;text-align:center}
 .stats b{font:700 clamp(32px,5vw,48px) "Chakra Petch";color:var(--gold);display:block}
 @media(max-width:600px){.brand{font-size:15px;gap:4px}.brand img{width:84px}.nav{gap:8px}.brand small{display:none}#burger,#loginBtn{padding:0 12px}.stats .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .wrap{grid-template-columns:1fr}.art{order:-1}}
