@@ -14,7 +14,7 @@
    LAYOUT: hero a tutta larghezza, fasce piene, viste per sezione dal menu */
 :root{color-scheme:light dark;
 --bg:light-dark(#f6f4fa,#120a1e);--card:light-dark(#ffffff,#1d1230);--ink:light-dark(#1e1030,#efeaf7);--soft:light-dark(#5f4f78,#b9a8d4);
---gold:#9bd94a;--gold2:light-dark(#5b2a91,#b6ee6b);--brown:#2a1145;--black:#160b24;--line:light-dark(#e4ddef,#33244a);--cream:#eef3dc;--red:#a83bd1}
+--brand:#5b2a91;--gold:#9bd94a;--gold2:light-dark(#5b2a91,#b6ee6b);--brown:#2a1145;--black:#160b24;--line:light-dark(#e4ddef,#33244a);--cream:#eef3dc;--red:#a83bd1}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:120px}
@@ -44,9 +44,9 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 8
 #burger{display:none;background:var(--line);color:var(--ink);margin-left:auto}
 @media(max-width:1280px){.nav{justify-content:flex-start;gap:12px}#burger{display:inline-flex}.menu{display:none;border:0;position:absolute;top:100%;left:0;right:0;background:var(--bg);flex-direction:column;padding:8px 16px 16px;border-bottom:1px solid var(--line)}.menu.open{display:flex}.menu a{padding:12px}}
 /* hero */
-.hero{background:radial-gradient(120% 90% at 80% 40%,#ffffff 0,#efe9f8 45%,#d6c8ee 100%);color:var(--brown);position:relative;overflow:hidden}
-:root[data-theme=dark] .hero{background:radial-gradient(120% 90% at 80% 40%,#3a1d5e 0,#1f0f36 55%,#0e0618 100%);color:var(--cream)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hero{background:radial-gradient(120% 90% at 80% 40%,#3a1d5e 0,#1f0f36 55%,#0e0618 100%);color:var(--cream)}}
+.hero{background:radial-gradient(120% 90% at 80% 40%,#fff 0,color-mix(in srgb,var(--brand) 9%,#fff) 45%,color-mix(in srgb,var(--brand) 24%,#fff) 100%);color:var(--brown);position:relative;overflow:hidden}
+:root[data-theme=dark] .hero{background:radial-gradient(120% 90% at 80% 40%,color-mix(in srgb,var(--brand) 62%,#000) 0,color-mix(in srgb,var(--brand) 34%,#000) 55%,var(--black) 100%);color:var(--cream)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hero{background:radial-gradient(120% 90% at 80% 40%,color-mix(in srgb,var(--brand) 62%,#000) 0,color-mix(in srgb,var(--brand) 34%,#000) 55%,var(--black) 100%);color:var(--cream)}}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;align-items:center}
 .hero p.lead{font-size:19px;max-width:30em;margin:16px 0 24px}
 .cd{display:flex;gap:10px;margin:20px 0}
@@ -124,6 +124,14 @@ footer a{color:var(--gold);margin-right:14px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--black);color:var(--cream);padding:12px 18px;border-radius:12px;z-index:50;display:none;max-width:90vw}
 .warn{background:#efe4fb;color:#3d1a63;padding:12px 14px;border-radius:12px;font-weight:600}
 [hidden]{display:none!important}
+.art-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.acard{display:flex;flex-direction:column;padding:0;overflow:hidden;text-decoration:none}.acard img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--line)}.acard div{padding:16px 18px 20px}
+.article{max-width:760px}.article img.cover{width:100%;border-radius:18px;margin:20px 0;aspect-ratio:16/9;object-fit:cover}.article .body p{margin:0 0 1em;font-size:17.5px}
+.gal img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:16px;display:block;background:var(--line)}
+.swatch{display:flex;align-items:center;gap:10px}.swatch input[type=color]{width:56px;min-height:44px;padding:4px;cursor:pointer}
+.thumb{width:72px;height:48px;object-fit:cover;border-radius:8px;background:var(--line)}
+.flinks{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.toggle{display:flex;align-items:center;gap:10px;font-weight:700}.toggle input{width:22px;height:22px;min-height:0}
 [data-view]{display:none}[data-view].show{display:block}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 14px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft)}.stack td:empty{display:none}.bar{grid-template-columns:6.5em minmax(0,1fr) 3em}}
 </style>
@@ -131,10 +139,10 @@ footer a{color:var(--gold);margin-right:14px}
 </head>
 <body>
 <header><nav class="nav">
- <a class="brand" href="#home"><img src="logo-titans.webp" alt="Logo Katanè Titans"><span>Katanè Titans<small>Club Beyblade Catania</small></span></a>
+ <a class="brand" href="#home"><img class="logoImg" src="logo-titans.webp" alt="Logo del club"><span><span data-s="name">Katanè Titans</span><small data-s="subtitle">Club Beyblade Catania</small></span></a>
  <button id="burger" aria-label="Apri menu" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
  <div class="menu" id="menu">
-  <a href="#home">Home</a><a href="#classifica">Classifica</a><a href="#tornei">Tornei</a><a href="#club">Club</a><a href="#live">Live</a><a href="#statistiche">Statistiche</a><a href="#regolamento">Regolamento</a><a href="#sfide" class="ug">Sfide libere</a><a href="#supporto">Supporto</a><a href="#gestione" id="gestLink" hidden>Gestione</a>
+  <a href="#home">Home</a><a href="#classifica">Classifica</a><a href="#tornei">Tornei</a><a href="#club">Club</a><a href="#live">Live</a><a href="#statistiche">Statistiche</a><a href="#regolamento">Regolamento</a><a href="#sfide" class="ug">Sfide libere</a><a href="#supporto">Supporto</a><a href="#articoli" id="artLink" hidden>Articoli</a><a href="#gestione" id="gestLink" hidden>Gestione</a>
  </div>
  <a class="btn" id="loginBtn" href="#account">Accedi</a>
 </nav></header>
@@ -144,22 +152,22 @@ footer a{color:var(--gold);margin-right:14px}
 <section data-view="home">
  <div class="band hero"><div class="wrap">
   <div>
-   <h1>Lancia. Gira. Vinci.</h1>
-   <p class="lead">Il club Beyblade X di Catania: tornei ranked, sfide libere e una community che si ritrova ogni settimana attorno allo stadio.</p>
+   <h1 data-s="hero_title">Lancia. Gira. Vinci.</h1>
+   <p class="lead" data-s="hero_text">Il club Beyblade X di Catania: tornei ranked, sfide libere e una community che si ritrova ogni settimana attorno allo stadio.</p>
    <div class="ev"><span class="tag">Prossimo evento</span><span id="nextName"></span></div>
    <div class="cd" id="cd" aria-live="polite"></div>
    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn dark" href="#tornei">Iscriviti a un torneo</a><a class="btn ghost" href="#classifica">Vedi la classifica</a></div>
   </div>
-  <img class="art" src="hero-titans.webp" width="1408" height="768" alt="Due trottole, una rossa e una blu, si scontrano in un'arena piena di pubblico tra scintille e luci">
+  <img class="art heroImg" src="hero-titans.webp" width="1408" height="768" alt="Due trottole, una rossa e una blu, si scontrano in un'arena piena di pubblico tra scintille e luci">
  </div></div>
  <div class="band stats"><div class="wrap" id="stats"></div></div>
  <div class="band feat"><div class="wrap">
   <div class="head"><div><h2>Come si gioca da noi</h2><p class="sub">Dalla serata tra amici alla finale di stagione: scegli il tuo modo di scendere in arena.</p></div></div>
   <div class="grid">
-   <a class="card" href="#tornei" style="text-decoration:none"><svg viewBox="0 0 44 44"><path d="M12 6h20v10a10 10 0 0 1-20 0z" fill="#9bd94a"/><path d="M16 32h12v6H16z" fill="#2a1145"/><path d="M20 26h4v6h-4z" fill="#2a1145"/></svg><h3>Tornei a punti</h3><p class="sub">Ogni torneo Ranked porta punti in classifica: più giochi, più sali.</p></a>
-   <a class="card" href="#live" style="text-decoration:none"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="#9bd94a" stroke-width="4"/><circle cx="22" cy="22" r="7" fill="#a83bd1"/></svg><h3>Arena live</h3><p class="sub">Il tabellone digitale da usare a bordo stadio: tocchi il finish e il punteggio si aggiorna.</p></a>
-   <a class="card" href="#sfide" style="text-decoration:none"><svg viewBox="0 0 44 44"><path d="M6 36L22 6l16 30z" fill="#2a1145"/><path d="M22 16v10" stroke="#9bd94a" stroke-width="4" stroke-linecap="round"/><circle cx="22" cy="31" r="2.5" fill="#9bd94a"/></svg><h3>Sfide libere</h3><p class="sub">Duelli improvvisati e serate organizzate da voi, senza pressione e senza classifica.</p></a>
-   <a class="card" href="#home-champ" style="text-decoration:none"><svg viewBox="0 0 44 44"><path d="M22 4l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#9bd94a"/></svg><h3>Titans Masters</h3><p class="sub">Gli appuntamenti più grandi dell'anno, dove si decide chi porta a casa il titolo.</p></a>
+   <a class="card" href="#tornei" style="text-decoration:none"><svg viewBox="0 0 44 44"><path d="M12 6h20v10a10 10 0 0 1-20 0z" style="fill:var(--gold)"/><path d="M16 32h12v6H16z" style="fill:var(--brown)"/><path d="M20 26h4v6h-4z" style="fill:var(--brown)"/></svg><h3>Tornei a punti</h3><p class="sub">Ogni torneo Ranked porta punti in classifica: più giochi, più sali.</p></a>
+   <a class="card" href="#live" style="text-decoration:none"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" style="stroke:var(--gold)" stroke-width="4"/><circle cx="22" cy="22" r="7" style="fill:var(--red)"/></svg><h3>Arena live</h3><p class="sub">Il tabellone digitale da usare a bordo stadio: tocchi il finish e il punteggio si aggiorna.</p></a>
+   <a class="card" href="#sfide" style="text-decoration:none"><svg viewBox="0 0 44 44"><path d="M6 36L22 6l16 30z" style="fill:var(--brown)"/><path d="M22 16v10" style="stroke:var(--gold)" stroke-width="4" stroke-linecap="round"/><circle cx="22" cy="31" r="2.5" style="fill:var(--gold)"/></svg><h3>Sfide libere</h3><p class="sub">Duelli improvvisati e serate organizzate da voi, senza pressione e senza classifica.</p></a>
+   <a class="card" href="#home-champ" style="text-decoration:none"><svg viewBox="0 0 44 44"><path d="M22 4l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" style="fill:var(--gold)"/></svg><h3>Titans Masters</h3><p class="sub">Gli appuntamenti più grandi dell'anno, dove si decide chi porta a casa il titolo.</p></a>
   </div>
  </div></div>
  <div class="band" style="padding-top:0"><div class="wrap">
@@ -170,8 +178,12 @@ footer a{color:var(--gold);margin-right:14px}
   <div><span class="tag">Finale di stagione 2026-27</span><h2 style="margin-top:14px">Titans Masters</h2><p style="font-size:18px;max-width:32em">A fine stagione i blader più forti della lega si ritrovano per una giornata di finali. In palio il titolo di campione dei Titans.</p><a class="btn" href="#regolamento">Leggi come si entra</a></div>
   <div class="qual"><div><b>8</b><span>Posti assegnati dalla classifica di fine stagione</span></div><div><b>4</b><span>Posti per chi vince una tappa Masters</span></div></div>
  </div></div>
- <div class="band"><div class="wrap">
-  <div class="head"><div><h2>Dalle nostre arene</h2><p class="sub">Qui arriveranno le foto delle vostre serate: per ora ci sono delle illustrazioni segnaposto.</p></div><div style="display:flex;gap:8px"><button class="chip" id="gPrev" aria-label="Foto precedente">‹</button><button class="chip" id="gNext" aria-label="Foto successiva">›</button></div></div>
+ <div class="band" id="newsBand" hidden style="padding-bottom:0"><div class="wrap">
+  <div class="head"><div><h2>Ultime notizie</h2></div><a class="btn ghost" href="#articoli">Tutti gli articoli</a></div>
+  <div class="art-grid" id="homeNews"></div>
+ </div></div>
+ <div class="band" id="galBand"><div class="wrap">
+  <div class="head"><div><h2>Dalle nostre arene</h2><p class="sub" id="galSub">Qui arriveranno le foto delle vostre serate: per ora ci sono delle illustrazioni segnaposto.</p></div><div style="display:flex;gap:8px"><button class="chip" id="gPrev" aria-label="Foto precedente">‹</button><button class="chip" id="gNext" aria-label="Foto successiva">›</button></div></div>
   <div class="gal" id="gal"></div>
  </div></div>
 </section>
@@ -253,7 +265,7 @@ footer a{color:var(--gold);margin-right:14px}
 <section data-view="gestione" class="band"><div class="wrap">
  <div class="head"><div><h1>Area organizzatori</h1><p class="sub">Approva i club, iscrivi i giocatori senza account, crea tornei e gestiscili con i turni alla svizzera.</p></div></div>
  <p id="access" class="warn"></p>
- <div class="tools" id="gtabs"><button class="chip on" data-g="tornei" style="flex:0 0 auto">Tornei</button><button class="chip" data-g="giocatori" style="flex:0 0 auto">Giocatori</button><button class="chip" data-g="club" style="flex:0 0 auto">Club</button></div>
+ <div class="tools" id="gtabs"><button class="chip on" data-g="tornei" style="flex:0 0 auto">Tornei</button><button class="chip" data-g="giocatori" style="flex:0 0 auto">Giocatori</button><button class="chip" data-g="club" style="flex:0 0 auto">Club</button><button class="chip" data-g="sito" style="flex:0 0 auto">Sito</button><button class="chip" data-g="articoli" style="flex:0 0 auto">Articoli</button><button class="chip" data-g="galleria" style="flex:0 0 auto">Galleria</button></div>
  <div data-gp="tornei">
   <div id="tmgr"></div>
   <div class="two" id="tlistWrap">
@@ -284,6 +296,60 @@ footer a{color:var(--gold);margin-right:14px}
    <label class="full">Descrizione<textarea name="desc" rows="2"></textarea></label><button class="btn full">Iscrivi club</button></form>
   <div><h3>Club iscritti</h3><div class="list" id="gClubs"></div></div>
  </div></div>
+ <div data-gp="sito" hidden>
+  <form class="card form w" id="fSite"><h3 class="full">Identità del sito</h3>
+   <label>Nome del club<input name="name" required minlength="2" maxlength="60"></label>
+   <label>Sottotitolo<input name="subtitle" maxlength="80"></label>
+   <label class="full">Titolo della home<input name="hero_title" maxlength="80"></label>
+   <label class="full">Testo della home<textarea name="hero_text" rows="2" maxlength="400"></textarea></label>
+   <label class="full">Nota a piè di pagina<textarea name="footer_note" rows="2" maxlength="300"></textarea></label>
+   <h3 class="full" style="margin-top:8px">Colori</h3>
+   <label class="swatch">Pulsanti ed evidenze<input type="color" name="c_accent"></label>
+   <label class="swatch">Colore del marchio<input type="color" name="c_brand"></label>
+   <label class="swatch">Fasce scure<input type="color" name="c_dark"></label>
+   <label class="swatch">Colore secondario<input type="color" name="c_second"></label>
+   <p class="note full">I colori cambiano subito in anteprima; diventano definitivi quando salvi. <button type="button" class="chip" id="resetColors">Ripristina i colori originali</button></p>
+   <h3 class="full" style="margin-top:8px">Immagini</h3>
+   <label>Logo (PNG o WebP con sfondo trasparente)<input type="file" accept="image/png,image/webp,image/jpeg" id="upLogo"></label>
+   <label>Immagine della home<input type="file" accept="image/png,image/webp,image/jpeg" id="upHero"></label>
+   <div class="full" style="display:flex;gap:16px;flex-wrap:wrap;align-items:center"><img class="thumb logoImg" alt="Logo attuale" style="width:72px;height:72px;object-fit:contain;background:none"><img class="thumb heroImg" alt="Immagine della home attuale" style="width:128px;height:72px"><button type="button" class="chip" id="resetImgs">Torna alle immagini originali</button></div>
+   <h3 class="full" style="margin-top:8px">Sezioni</h3>
+   <label class="toggle full"><input type="checkbox" name="articles_enabled"> Mostra la sezione Articoli</label>
+   <label class="toggle full"><input type="checkbox" name="gallery_enabled"> Mostra la galleria in home</label>
+   <button class="btn full">Salva le impostazioni</button>
+  </form>
+  <div class="two" style="margin-top:20px">
+   <form class="card form w" id="fLink"><h3 class="full">Nuovo collegamento</h3>
+    <label class="full">Testo<input name="label" required minlength="2" maxlength="40" placeholder="Instagram"></label>
+    <label class="full">Indirizzo<input name="url" type="url" required placeholder="https://www.instagram.com/nomeclub"></label>
+    <button class="btn full">Aggiungi</button></form>
+   <div><h3>Collegamenti e social</h3><p class="sub">Compaiono a piè di pagina, su tutte le pagine del sito.</p><div class="list" id="gLinks"></div></div>
+  </div>
+ </div>
+ <div data-gp="articoli" hidden>
+  <div class="two">
+   <form class="card form w" id="fArt"><h3 class="full" id="fArtTitle">Nuovo articolo</h3>
+    <label class="full">Titolo<input name="title" required minlength="3" maxlength="140"></label>
+    <label class="full">Sommario<textarea name="summary" rows="2" maxlength="300"></textarea></label>
+    <label class="full">Immagine di copertina<input type="file" accept="image/png,image/webp,image/jpeg" id="upCover"></label>
+    <img class="thumb full" id="coverPrev" alt="" hidden style="width:160px;height:90px">
+    <label class="full">Testo<textarea name="body" rows="12" maxlength="20000" placeholder="Lascia una riga vuota tra un paragrafo e l'altro. I link che iniziano con https:// diventano cliccabili."></textarea></label>
+    <label class="toggle full"><input type="checkbox" name="published"> Pubblicato</label>
+    <button class="btn">Salva articolo</button><button type="button" class="chip" id="artNew">Nuovo</button>
+   </form>
+   <div><h3>Articoli</h3><p class="sub" id="artState"></p><div class="list" id="gArts"></div></div>
+  </div>
+ </div>
+ <div data-gp="galleria" hidden>
+  <div class="two">
+   <form class="card form w" id="fGal"><h3 class="full">Aggiungi foto</h3>
+    <label class="full">Foto (puoi selezionarne più di una)<input type="file" accept="image/png,image/webp,image/jpeg" multiple id="upGal" required></label>
+    <label class="full">Didascalia<input name="caption" maxlength="140"></label>
+    <label class="full">Collegamento (facoltativo)<input name="link_url" type="url" placeholder="https://www.instagram.com/p/..."></label>
+    <button class="btn full">Carica</button><div class="full note" id="galProg"></div></form>
+   <div><h3>Foto in galleria</h3><div class="list" id="gGal"></div></div>
+  </div>
+ </div>
 </div></section>
 
 <!-- ACCOUNT -->
@@ -292,6 +358,13 @@ footer a{color:var(--gold);margin-right:14px}
  <p class="sub" id="accSub">Accedi o registrati per iscriverti ai tornei e seguire i tuoi risultati.</p>
  <div id="accBox" style="margin-top:20px"></div>
 </div></section>
+
+<!-- ARTICOLI -->
+<section data-view="articoli" class="band"><div class="wrap">
+ <div class="head"><div><h1>Articoli</h1><p class="sub">Notizie, resoconti dei tornei e novità dal club.</p></div></div>
+ <div class="art-grid" id="artList"></div>
+</div></section>
+<section data-view="articolo" class="band"><div class="wrap article" id="artView"></div></section>
 
 <!-- SUPPORTO -->
 <section data-view="supporto" class="band"><div class="wrap" style="max-width:680px">
@@ -306,9 +379,9 @@ footer a{color:var(--gold);margin-right:14px}
 </main>
 
 <footer class="band"><div class="wrap">
- <div class="brand"><img src="logo-titans.webp" alt="" style="width:165px">Katanè Titans</div>
- <div><a href="#supporto">Contattaci</a><a href="#regolamento">Regolamento</a><span class="note" style="color:#b9a8d4">Social e gruppo WhatsApp: da aggiungere</span></div>
- <p class="note" style="color:#b9a8d4;flex-basis:100%;margin:0">Club amatoriale di Catania, non affiliato a Takara Tomy, Hasbro né ai titolari del marchio Beyblade.</p>
+ <div class="brand"><img class="logoImg" src="logo-titans.webp" alt="" style="width:165px"><span data-s="name">Katanè Titans</span></div>
+ <div class="flinks"><a href="#supporto">Contattaci</a><a href="#regolamento">Regolamento</a><span id="footLinks" class="flinks"></span></div>
+ <p class="note" data-s="footer_note" style="color:#b9a8d4;flex-basis:100%;margin:0">Club amatoriale di Catania, non affiliato a Takara Tomy, Hasbro né ai titolari del marchio Beyblade.</p>
 </div></footer>
 
 <div id="toast" role="status"></div>
@@ -460,9 +533,9 @@ function ranking(){if(demo())return demoRank;const R={};D.players.forEach(p=>R[p
 /* ---------- navigazione ---------- */
 const views=$$('[data-view]').map(v=>v.dataset.view);
 function route(){let h=location.hash.slice(1)||'home';if(h.includes('=')){h=/error/.test(h)?'account':'home'}
- let sec=h==='home-champ'?'home':h;if(!views.includes(sec))sec='home';
+ let sec=h==='home-champ'?'home':h.startsWith('articolo-')?'articolo':h;if(!views.includes(sec))sec='home';if(sec==='articolo')drawArticle();
  $$('[data-view]').forEach(v=>v.classList.toggle('show',v.dataset.view===sec));
- $$('.menu a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+sec));$('#loginBtn').classList.toggle('dark',sec==='account');
+ $$('.menu a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+(sec==='articolo'?'articoli':sec)));$('#loginBtn').classList.toggle('dark',sec==='account');
  $('#menu').classList.remove('open');$('#burger').setAttribute('aria-expanded','false');
  if(h===sec)window.scrollTo(0,0);else document.getElementById(h)?.scrollIntoView()}
 addEventListener('hashchange',route);
@@ -618,22 +691,120 @@ const gradi=['Veterano','Lanciatore','Apprendista'];
 $('#ugT tbody').innerHTML=demoRank.slice().sort((a,b)=>b.wr-a.wr).slice(0,8).map((p,i)=>`<tr><td class="pos">${i<3?`<span class="medal">${i+1}</span>`:'#'+(i+1)}</td><td><b>${esc(p.name)}</b></td><td class="city">${gradi[Math.min(2,Math.floor(i/3))]}</td><td class="n"><b>${42-i*4}</b></td></tr>`).join('');
 const pal=[['#9bd94a','#2a1145'],['#2a1145','#eef3dc'],['#160b24','#9bd94a'],['#eef3dc','#2a1145'],['#a83bd1','#eef3dc']];
 const caps=['Finale Ranked di ottobre','Serata amichevole','Sfide libere in piazza','Premiazione di stagione','Allenamento aperto'];
-$('#gal').innerHTML=caps.map((c,i)=>`<figure><svg viewBox="0 0 300 200" role="img" aria-label="${c}"><rect width="300" height="200" fill="${pal[i][0]}"/><ellipse cx="150" cy="140" rx="${110-i*6}" ry="40" fill="${pal[i][1]}" opacity=".25"/><circle cx="${100+i*25}" cy="120" r="26" fill="${pal[i][1]}" opacity=".7"/><circle cx="${100+i*25}" cy="120" r="10" fill="${pal[i][0]}"/><path d="M${60+i*10} 70 q60 -30 140 0" stroke="${pal[i][1]}" stroke-width="4" fill="none" opacity=".5"/></svg><figcaption>${c}</figcaption></figure>`).join('');
 const gs=d=>{const g=$('#gal');g.scrollBy({left:d*g.clientWidth*.8,behavior:'smooth'})};$('#gPrev').onclick=()=>gs(-1);$('#gNext').onclick=()=>gs(1);
 $('#gal').tabIndex=0;$('#gal').onkeydown=e=>{if(e.key==='ArrowRight')gs(1);if(e.key==='ArrowLeft')gs(-1)};
 $('#contact').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const txt=`Argomento: ${f.get('a')}\nDa: ${f.get('n')} (${f.get('e')})\n\n${f.get('m')}`;
  $('#cOut').innerHTML=`<div class="ok">Messaggio pronto. Copialo e invialo sul nostro gruppo o via email.</div><pre style="white-space:pre-wrap;background:var(--bg);padding:12px;border-radius:10px">${esc(txt)}</pre><button type="button" class="btn ghost" id="cp">Copia</button>`;
  $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('#cp').textContent='Copiato'}catch{$('#cp').textContent='Seleziona e copia a mano'}}};
 
+/* ---------- contenuti: impostazioni, articoli, galleria, link ---------- */
+const DEF={name:'Katanè Titans',subtitle:'Club Beyblade Catania',hero_title:'Lancia. Gira. Vinci.',hero_text:'Il club Beyblade X di Catania: tornei ranked, sfide libere e una community che si ritrova ogni settimana attorno allo stadio.',
+ c_accent:'#9bd94a',c_brand:'#5b2a91',c_dark:'#160b24',c_second:'#a83bd1',logo_url:null,hero_url:null,articles_enabled:false,gallery_enabled:true,
+ footer_note:'Club amatoriale di Catania, non affiliato a Takara Tomy, Hasbro né ai titolari del marchio Beyblade.'};
+let SET={...DEF};try{const c=JSON.parse(localStorage.getItem('kt_settings')||'null');if(c)SET={...DEF,...c}}catch{}
+let ARTS=[],GAL=[],LINKS=[],editArt=null,coverUrl=null,preview=null;
+const safeUrl=u=>/^https:\/\/[^\s"'<>]+$/.test(u||'')?u:'';
+const hex=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:null;
+function applySettings(S=SET){const r=document.documentElement.style;
+ const acc=hex(S.c_accent)||DEF.c_accent,br=hex(S.c_brand)||DEF.c_brand,dk=hex(S.c_dark)||DEF.c_dark,sc=hex(S.c_second)||DEF.c_second;
+ r.setProperty('--gold',acc);r.setProperty('--brand',br);r.setProperty('--gold2',`light-dark(${br},${acc})`);
+ r.setProperty('--brown',`color-mix(in srgb,${br} 55%,#000)`);r.setProperty('--black',dk);r.setProperty('--red',sc);
+ $$('[data-s]').forEach(e=>{const v=S[e.dataset.s];if(v!=null&&v!=='')e.textContent=v});
+ document.title=S.name||DEF.name;
+ $$('img.logoImg').forEach(i=>{const u=safeUrl(S.logo_url)||'logo-titans.webp';if(i.getAttribute('src')!==u)i.src=u});
+ $$('img.heroImg').forEach(i=>{const u=safeUrl(S.hero_url)||'hero-titans.webp';if(i.getAttribute('src')!==u)i.src=u});
+ let fav=document.querySelector('link[rel=icon]');if(!fav){fav=document.createElement('link');fav.rel='icon';document.head.appendChild(fav)}fav.href=safeUrl(S.logo_url)||'logo-titans.webp';
+ $('#artLink').hidden=!S.articles_enabled;$('#galBand').hidden=!S.gallery_enabled}
+applySettings();
+
+const paras=t=>esc(t||'').split(/\n\s*\n/).map(p=>'<p>'+p.replace(/\n/g,'<br>').replace(/https:\/\/[^\s<&]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`)+'</p>').join('');
+const fmtD=s=>s?new Date(s).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}):'';
+const pubArts=()=>ARTS.filter(a=>a.published).sort((a,b)=>new Date(b.published_at||b.created_at)-new Date(a.published_at||a.created_at));
+const artCard=a=>`<a class="card acard" href="#articolo-${esc(a.id)}">${safeUrl(a.cover_url)?`<img src="${esc(a.cover_url)}" alt="" loading="lazy">`:''}<div><p class="meta">${fmtD(a.published_at||a.created_at)}</p><h3>${esc(a.title)}</h3>${a.summary?`<p class="sub">${esc(a.summary)}</p>`:''}</div></a>`;
+function drawContent(){applySettings();
+ const P=pubArts(),on=SET.articles_enabled;
+ $('#newsBand').hidden=!(on&&P.length);$('#homeNews').innerHTML=P.slice(0,3).map(artCard).join('');
+ $('#artList').innerHTML=on?(P.map(artCard).join('')||'<p class="card">Ancora nessun articolo pubblicato.</p>'):'<p class="card">La sezione articoli non è attiva.</p>';
+ const fl=LINKS.filter(l=>safeUrl(l.url)).sort((a,b)=>a.sort-b.sort||a.label.localeCompare(b.label)).map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('');
+ $('#footLinks').innerHTML=fl;
+ drawGallery();drawArticle();drawGContent()}
+function drawGallery(){const g=$('#gal');const real=GAL.filter(x=>safeUrl(x.image_url)).sort((a,b)=>a.sort-b.sort||new Date(b.created_at)-new Date(a.created_at));
+ if(real.length){$('#galSub').textContent='Le foto dalle nostre serate di gioco.';
+  g.innerHTML=real.map(x=>{const img=`<img src="${esc(x.image_url)}" alt="${esc(x.caption||'Foto del club')}" loading="lazy">`;const l=safeUrl(x.link_url);
+   return`<figure>${l?`<a href="${esc(l)}" target="_blank" rel="noopener">${img}</a>`:img}${x.caption||l?`<figcaption>${esc(x.caption||'')}${l?` · <a href="${esc(l)}" target="_blank" rel="noopener">Apri il collegamento</a>`:''}</figcaption>`:''}</figure>`}).join('');return}
+ $('#galSub').textContent='Qui arriveranno le foto delle vostre serate: per ora ci sono delle illustrazioni segnaposto.';
+ g.innerHTML=caps.map((c,i)=>`<figure><svg viewBox="0 0 300 200" role="img" aria-label="${c}"><rect width="300" height="200" fill="${pal[i][0]}"/><ellipse cx="150" cy="140" rx="${110-i*6}" ry="40" fill="${pal[i][1]}" opacity=".25"/><circle cx="${100+i*25}" cy="120" r="26" fill="${pal[i][1]}" opacity=".7"/><circle cx="${100+i*25}" cy="120" r="10" fill="${pal[i][0]}"/><path d="M${60+i*10} 70 q60 -30 140 0" stroke="${pal[i][1]}" stroke-width="4" fill="none" opacity=".5"/></svg><figcaption>${c}</figcaption></figure>`).join('')}
+function drawArticle(){const h=location.hash.slice(1);if(!h.startsWith('articolo-'))return;const id=h.slice(9),a=ARTS.find(x=>x.id===id);const box=$('#artView');
+ if(!a){box.innerHTML='<p class="card">Articolo non trovato.</p><a class="btn ghost" href="#articoli">Tutti gli articoli</a>';return}
+ box.innerHTML=`<a class="chip" href="#articoli" style="display:inline-flex;align-items:center;text-decoration:none">← Tutti gli articoli</a><p class="meta" style="margin-top:20px">${fmtD(a.published_at||a.created_at)}${a.published?'':' · <b>Bozza</b>'}</p><h1>${esc(a.title)}</h1>${a.summary?`<p class="lead" style="font-size:19px;color:var(--soft)">${esc(a.summary)}</p>`:''}${safeUrl(a.cover_url)?`<img class="cover" src="${esc(a.cover_url)}" alt="">`:''}<div class="body">${paras(a.body)}</div>`}
+
+/* immagini: ridimensionate nel browser prima del caricamento */
+async function shrink(file,max){if(!/^image\/(png|jpe?g|webp)$/.test(file.type))return file;
+ try{const bmp=await createImageBitmap(file);const k=Math.min(1,max/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),'image/webp',.86))}catch{return file}}
+async function upload(file,folder,max=1600){if(!file)return null;if(file.size>15e6){toast('Immagine troppo grande (massimo 15 MB)');return null}
+ const blob=await shrink(file,max);const ext=blob.type==='image/webp'?'webp':blob.type==='image/png'?'png':'jpg';
+ const path=`${folder}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
+ const {error}=await sb.storage.from('media').upload(path,blob,{contentType:blob.type,upsert:false});
+ if(error){toast(/row-level|unauthorized|403/i.test(error.message)?'Permesso negato: serve un organizzatore con la verifica in due passaggi.':'Caricamento non riuscito: '+error.message);return null}
+ return sb.storage.from('media').getPublicUrl(path).data.publicUrl}
+
+/* pannello Sito */
+function fillSite(){const f=$('#fSite');if(!f||f.dataset.dirty)return;for(const k of ['name','subtitle','hero_title','hero_text','footer_note','c_accent','c_brand','c_dark','c_second'])f.elements[k].value=SET[k]??'';
+ f.articles_enabled.checked=!!SET.articles_enabled;f.gallery_enabled.checked=!!SET.gallery_enabled}
+$('#fSite').oninput=e=>{const f=$('#fSite');f.dataset.dirty=1;if(e.target.type==='color')applySettings({...SET,c_accent:f.c_accent.value,c_brand:f.c_brand.value,c_dark:f.c_dark.value,c_second:f.c_second.value})};
+$('#resetColors').onclick=()=>{const f=$('#fSite');f.dataset.dirty=1;for(const k of ['c_accent','c_brand','c_dark','c_second'])f.elements[k].value=DEF[k];applySettings({...SET,c_accent:DEF.c_accent,c_brand:DEF.c_brand,c_dark:DEF.c_dark,c_second:DEF.c_second})};
+const saveSet=async(patch,ok)=>{const r=await sb.from('site_settings').update({...patch,updated_at:new Date().toISOString()}).eq('id',1);if(r.error){toast(errMsg(r.error));return false}toast(ok);await loadContent();return true};
+$('#fSite').onsubmit=async e=>{e.preventDefault();const f=e.target;const v={name:f.name.value.trim(),subtitle:f.subtitle.value.trim()||null,hero_title:f.hero_title.value.trim()||null,hero_text:f.hero_text.value.trim()||null,footer_note:f.footer_note.value.trim()||null,
+ c_accent:f.c_accent.value,c_brand:f.c_brand.value,c_dark:f.c_dark.value,c_second:f.c_second.value,articles_enabled:f.articles_enabled.checked,gallery_enabled:f.gallery_enabled.checked};
+ delete f.dataset.dirty;if(!await saveSet(v,'Impostazioni salvate'))f.dataset.dirty=1};
+$('#upLogo').onchange=async e=>{const u=await upload(e.target.files[0],'logo',600);e.target.value='';if(u)saveSet({logo_url:u},'Logo aggiornato')};
+$('#upHero').onchange=async e=>{const u=await upload(e.target.files[0],'hero',1800);e.target.value='';if(u)saveSet({hero_url:u},'Immagine della home aggiornata')};
+$('#resetImgs').onclick=()=>saveSet({logo_url:null,hero_url:null},'Immagini originali ripristinate');
+$('#fLink').onsubmit=async e=>{e.preventDefault();const f=e.target,u=f.url.value.trim();if(!safeUrl(u))return toast("L'indirizzo deve iniziare con https://");
+ if(await W(sb.from('links').insert({label:f.label.value.trim(),url:u,sort:LINKS.length}),'Collegamento aggiunto')){f.reset();loadContent()}};
+
+/* pannello Articoli */
+function resetArt(){editArt=null;coverUrl=null;const f=$('#fArt');f.reset();$('#fArtTitle').textContent='Nuovo articolo';$('#coverPrev').hidden=true}
+$('#artNew').onclick=resetArt;
+$('#upCover').onchange=async e=>{const u=await upload(e.target.files[0],'articoli',1600);e.target.value='';if(u){coverUrl=u;const p=$('#coverPrev');p.src=u;p.hidden=false}};
+$('#fArt').onsubmit=async e=>{e.preventDefault();const f=e.target;const old=ARTS.find(a=>a.id===editArt);
+ const v={title:f.title.value.trim(),summary:f.summary.value.trim()||null,body:f.body.value,cover_url:coverUrl,published:f.published.checked,updated_at:new Date().toISOString()};
+ if(v.published&&!old?.published_at)v.published_at=new Date().toISOString();
+ const r=editArt?await sb.from('articles').update(v).eq('id',editArt):await sb.from('articles').insert(v);
+ if(r.error)return toast(errMsg(r.error));toast(v.published?'Articolo pubblicato':'Bozza salvata');resetArt();loadContent()};
+/* pannello Galleria */
+$('#fGal').onsubmit=async e=>{e.preventDefault();const f=e.target,files=[...$('#upGal').files],l=f.link_url.value.trim();if(l&&!safeUrl(l))return toast("Il collegamento deve iniziare con https://");
+ let n=0;for(const file of files){$('#galProg').textContent=`Caricamento ${++n} di ${files.length}…`;const u=await upload(file,'galleria',1600);if(!u)break;
+  const r=await sb.from('gallery').insert({image_url:u,caption:f.caption.value.trim()||null,link_url:l||null,sort:0});if(r.error){toast(errMsg(r.error));break}}
+ $('#galProg').textContent='';f.reset();toast('Foto caricate');loadContent()};
+
+function drawGContent(){fillSite();if(!$('#gArts'))return;const ed=canW();
+ $('#gLinks').innerHTML=LINKS.map(l=>`<div class="li"><div><b>${esc(l.label)}</b><div class="meta" style="overflow-wrap:anywhere">${esc(l.url)}</div></div>${ed?`<button class="mini del" data-dellink="${esc(l.id)}">Elimina</button>`:''}</div>`).join('')||'<p class="note">Nessun collegamento.</p>';
+ $('#artState').textContent=SET.articles_enabled?'La sezione Articoli è visibile sul sito.':'La sezione Articoli è nascosta: attivala dalla scheda Sito.';
+ $('#gArts').innerHTML=[...ARTS].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).map(a=>`<div class="li"><div style="display:flex;gap:10px;align-items:center">${safeUrl(a.cover_url)?`<img class="thumb" src="${esc(a.cover_url)}" alt="">`:''}<div><b>${esc(a.title)}</b><div class="meta">${fmtD(a.published_at||a.created_at)}</div></div></div><div style="display:flex;gap:6px;align-items:center"><span class="tag ${a.published?'':'f'}">${a.published?'Pubblicato':'Bozza'}</span><a class="mini chip" href="#articolo-${esc(a.id)}" style="display:inline-flex;align-items:center;text-decoration:none">Apri</a>${ed?`<button class="mini btn" data-editart="${esc(a.id)}">Modifica</button><button class="mini del" data-delart="${esc(a.id)}">Elimina</button>`:''}</div></div>`).join('')||'<p class="note">Nessun articolo.</p>';
+ $('#gGal').innerHTML=GAL.map(x=>`<div class="li"><div style="display:flex;gap:10px;align-items:center"><img class="thumb" src="${esc(safeUrl(x.image_url))}" alt=""><div><b>${esc(x.caption||'Senza didascalia')}</b>${safeUrl(x.link_url)?`<div class="meta" style="overflow-wrap:anywhere">${esc(x.link_url)}</div>`:''}</div></div>${ed?`<button class="mini del" data-delgal="${esc(x.id)}">Elimina</button>`:''}</div>`).join('')||'<p class="note">Nessuna foto: in home compaiono le illustrazioni segnaposto.</p>'}
+let confirmC=null;
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-dellink],[data-delart],[data-delgal],[data-editart]');if(!t)return;
+ if(t.dataset.editart){const a=ARTS.find(x=>x.id===t.dataset.editart);if(!a)return;editArt=a.id;coverUrl=a.cover_url||null;const f=$('#fArt');f.title.value=a.title;f.summary.value=a.summary||'';f.body.value=a.body||'';f.published.checked=a.published;
+  $('#fArtTitle').textContent='Modifica articolo';const p=$('#coverPrev');p.hidden=!coverUrl;if(coverUrl)p.src=coverUrl;f.scrollIntoView({behavior:'smooth'});return}
+ const key=Object.keys(t.dataset).join()+Object.values(t.dataset).join();if(confirmC!==key){confirmC=key;t.textContent='Conferma';return}confirmC=null;
+ const [tb,id]=t.dataset.dellink?['links',t.dataset.dellink]:t.dataset.delart?['articles',t.dataset.delart]:['gallery',t.dataset.delgal];
+ const r=await sb.from(tb).delete().eq('id',id);if(r.error)return toast(errMsg(r.error));toast('Eliminato');loadContent()});
+
+async function loadContent(){if(!sb)return;const [s,a,g,l]=await Promise.all([sb.from('site_settings').select('*').eq('id',1).maybeSingle(),sb.from('articles').select('*'),sb.from('gallery').select('*'),sb.from('links').select('*')]);
+ if(s.data){SET={...DEF,...Object.fromEntries(Object.entries(s.data).filter(([,v])=>v!==null))};if(!s.data.logo_url)SET.logo_url=null;if(!s.data.hero_url)SET.hero_url=null;try{localStorage.setItem('kt_settings',JSON.stringify(SET))}catch{}}
+ ARTS=a.data||[];GAL=g.data||[];LINKS=l.data||[];drawContent()}
+
 /* ---------- avvio ---------- */
-function renderAll(){drawClubs();drawHome();drawT();drawR();drawStats();drawG();drawAccount();setAccess()}
+function renderAll(){drawClubs();drawHome();drawT();drawR();drawStats();drawG();drawAccount();drawContent();setAccess()}
 renderAll();route();
 if(sb){
  const h=location.hash;if(/error_description=/.test(h)){const m=decodeURIComponent((h.match(/error_description=([^&]*)/)||[])[1]||'').replace(/\+/g,' ');toast(/expired/i.test(m)?'Il link è scaduto o è già stato usato: richiedine uno nuovo.':'Errore: '+m)}
  sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){recovery=true;location.hash='account'}
   if(ev==='SIGNED_IN'&&/access_token|code=/.test(location.href)){history.replaceState(null,'',location.pathname+'#account');route()}
-  setTimeout(()=>{refreshAuth();if(ev==='SIGNED_IN'||ev==='SIGNED_OUT')load()},0)});
- load().then(refreshAuth);
+  setTimeout(()=>{refreshAuth();if(ev==='SIGNED_IN'||ev==='SIGNED_OUT'){load();loadContent()}},0)});
+ load().then(refreshAuth);loadContent();
  setInterval(()=>{if(!document.hidden&&!$('#tmgr .sc[data-dirty]'))load()},60000);
 }
 
