@@ -133,9 +133,9 @@ footer a{color:var(--gold);margin-right:14px}
  <a class="brand" href="#home"><img src="logo.webp" alt="Logo Sbummetex League"><span>Sbummetex League<small>Beyblade X club</small></span></a>
  <button id="burger" aria-label="Apri menu" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
  <div class="menu" id="menu">
-  <a href="#home">Home</a><a href="#classifica">Classifica</a><a href="#tornei">Tornei</a><a href="#club">Club</a><a href="#live">Live</a><a href="#statistiche">Statistiche</a><a href="#regolamento">Regolamento</a><a href="#underground" class="ug">Underground</a><a href="#supporto">Supporto</a>
+  <a href="#home">Home</a><a href="#classifica">Classifica</a><a href="#tornei">Tornei</a><a href="#club">Club</a><a href="#live">Live</a><a href="#statistiche">Statistiche</a><a href="#regolamento">Regolamento</a><a href="#underground" class="ug">Underground</a><a href="#supporto">Supporto</a><a href="#gestione" id="gestLink" hidden>Gestione</a>
  </div>
- <a class="btn" id="loginBtn" href="#gestione">Organizzatori</a>
+ <a class="btn" id="loginBtn" href="#account">Accedi</a>
 </nav></header>
 
 <main>
@@ -189,12 +189,12 @@ footer a{color:var(--gold);margin-right:14px}
  <div class="head"><div><h1>Tornei e calendario</h1><p class="sub">Scegli una tappa e iscriviti in pochi secondi.</p></div></div>
  <div class="tools" style="flex-wrap:wrap" id="tf"></div>
  <div class="tours" id="allTours"></div>
- <p class="note demoNote">Calendario di esempio, finché non create il primo torneo.</p>
+ <p class="note demoNote">Calendario di esempio, finché non viene creato il primo torneo.</p>
 </div></section>
 
 <!-- CLUB -->
 <section data-view="club" class="band"><div class="wrap">
- <div class="head"><div><h1>I club della lega</h1><p class="sub">Trova il club più vicino e vieni a giocare.</p></div><a class="btn ghost" href="#gestione">Iscrivi un club</a></div>
+ <div class="head"><div><h1>I club della lega</h1><p class="sub">Trova il club più vicino e vieni a giocare.</p></div><a class="btn ghost" href="#account">Iscrivi il tuo club</a></div>
  <div class="grid" id="clubs"></div>
 </div></section>
 
@@ -250,7 +250,7 @@ footer a{color:var(--gold);margin-right:14px}
 
 <!-- GESTIONE -->
 <section data-view="gestione" class="band"><div class="wrap">
- <div class="head"><div><h1>Area organizzatori</h1><p class="sub">Iscrivi club e giocatori, crea tornei e gestiscili con i turni alla svizzera.</p></div></div>
+ <div class="head"><div><h1>Area organizzatori</h1><p class="sub">Approva i club, iscrivi i giocatori senza account, crea tornei e gestiscili con i turni alla svizzera.</p></div></div>
  <p id="access" class="warn"></p>
  <div class="tools" id="gtabs"><button class="chip on" data-g="tornei" style="flex:0 0 auto">Tornei</button><button class="chip" data-g="giocatori" style="flex:0 0 auto">Giocatori</button><button class="chip" data-g="club" style="flex:0 0 auto">Club</button></div>
  <div data-gp="tornei">
@@ -270,8 +270,8 @@ footer a{color:var(--gold);margin-right:14px}
   </div>
  </div>
  <div data-gp="giocatori" hidden><div class="two">
-  <form class="card form w" id="fPlayer"><h3 class="full">Iscrivi un giocatore</h3>
-   <label class="full">Nickname<input name="nick" required></label><label>Nome e cognome<input name="name"></label><label>Città<input name="city"></label>
+  <form class="card form w" id="fPlayer"><h3 class="full">Iscrivi un giocatore senza account</h3>
+   <label class="full">Nickname<input name="nick" required minlength="2" maxlength="30"></label><label class="full">Città<input name="city" maxlength="60"></label>
    <label class="full">Club<select name="club" class="clubSel"></select></label><button class="btn full">Iscrivi giocatore</button></form>
   <div><h3>Giocatori iscritti</h3><input id="gpq" placeholder="Cerca un giocatore" aria-label="Cerca giocatore" style="margin-top:10px"><div class="list" id="gPlayers"></div></div>
  </div></div>
@@ -283,6 +283,13 @@ footer a{color:var(--gold);margin-right:14px}
    <label class="full">Descrizione<textarea name="desc" rows="2"></textarea></label><button class="btn full">Iscrivi club</button></form>
   <div><h3>Club iscritti</h3><div class="list" id="gClubs"></div></div>
  </div></div>
+</div></section>
+
+<!-- ACCOUNT -->
+<section data-view="account" class="band"><div class="wrap" style="max-width:760px">
+ <h1 style="margin-bottom:8px">Il tuo account</h1>
+ <p class="sub" id="accSub">Accedi o registrati per iscriverti ai tornei e seguire i tuoi risultati.</p>
+ <div id="accBox" style="margin-top:20px"></div>
 </div></section>
 
 <!-- SUPPORTO -->
@@ -305,37 +312,124 @@ footer a{color:var(--gold);margin-right:14px}
 <div id="toast" role="status"></div>
 <dialog id="dlg"><button class="x" onclick="this.closest('dialog').close()" aria-label="Chiudi">✕</button><div class="in" id="dlgIn"></div></dialog>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 {
+const SB_URL='https://jkxptugnxarphsyzlske.supabase.co',SB_KEY='sb_publishable_KNHUylIn0od5hU_oo0ACHg_UQVlQdU0';
+const SITE=location.origin+location.pathname;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MESI=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+const PROV=['Agrigento','Caltanissetta','Catania','Enna','Messina','Palermo','Ragusa','Siracusa','Trapani'];
 const PTS=pl=>pl===1?20:pl===2?15:pl<=4?10:pl<=8?6:2;
 const COUNTS=t=>t==='Ranked'||t==='Masters';
-const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3500)};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',4000)};
+const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,detectSessionInUrl:true}}):null;
 
-/* ---------- dati di esempio (usati finché il database è vuoto) ---------- */
+/* ---------- dati di esempio (finché il database è vuoto) ---------- */
 const demoClubs=[{id:'sbum',name:'Sbummetex HQ',city:'Catania',prov:'Catania',desc:'Il club fondatore della lega. Ritrovo ogni venerdì sera.'},{id:'vor',name:'Vortex Crew',city:'Palermo',prov:'Palermo',desc:'Allenamenti aperti a tutti il martedì.'},{id:'gal',name:'Galassia Bladers',city:'Messina',prov:'Messina',desc:'Club giovane, molto attivo nei tornei amichevoli.'},{id:'fen',name:'Fenice Rotante',city:'Siracusa',prov:'Siracusa',desc:'Specialisti di resistenza e difesa.'},{id:'tor',name:'Tornado Team',city:'Trapani',prov:'Trapani',desc:'Organizza le serate Underground del mese.'}];
 const demoTours=[
- {id:'d1',date:'2026-11-28T18:00',name:'Torneo Ranked di fine novembre',type:'Ranked',club:'sbum',fee:6,where:'Sede Sbummetex, sala grande',entrants:Array(18),max:32,status:'open'},
- {id:'d2',date:'2026-12-04T20:30',name:'Serata amichevole Vortex',type:'Amichevole',club:'vor',fee:5,where:'Fumetteria Vortex',entrants:Array(9),max:24,status:'open'},
- {id:'d3',date:'2026-12-12T15:00',name:"Re della strada: edizione d'inverno",type:'Underground',club:'tor',fee:0,where:'Spot di piazza centrale',entrants:Array(14),max:40,status:'open'},
- {id:'d4',date:'2026-12-19T10:00',name:'Xmas Ranked Weekend',type:'Ranked',club:'sbum',fee:8,where:'Centro civico, palestra',entrants:Array(37),max:64,status:'open'},
- {id:'d5',date:'2027-01-16T16:00',name:'Prima tappa Masters',type:'Masters',club:'sbum',fee:10,where:'Auditorium comunale',entrants:Array(22),max:64,status:'open'}];
+ {id:'d1',date:'2026-12-04T18:00',name:'Torneo Ranked di dicembre',type:'Ranked',club:'sbum',fee:6,where:'Sede Sbummetex, sala grande',entrants:Array(18),max:32,status:'open'},
+ {id:'d2',date:'2026-12-11T20:30',name:'Serata amichevole Vortex',type:'Amichevole',club:'vor',fee:5,where:'Fumetteria Vortex',entrants:Array(9),max:24,status:'open'},
+ {id:'d3',date:'2026-12-19T10:00',name:'Xmas Ranked Weekend',type:'Ranked',club:'sbum',fee:8,where:'Centro civico, palestra',entrants:Array(37),max:64,status:'open'},
+ {id:'d4',date:'2027-01-16T16:00',name:'Prima tappa Masters',type:'Masters',club:'sbum',fee:10,where:'Auditorium comunale',entrants:Array(22),max:64,status:'open'}];
 const nick=['Vortice','LameDOro','Kaiten','ZeroSpin','Tempesta','Sbummo','Fulmine','RotaX','Ombra','Cometa','Granito','Saetta','Ninfa','Titanio','Bolide','Zefiro','Mistral','Nova','Orbita','Turbo','Scheggia','Gufo','Leone','Falco','Lince','Volpe','Orso','Squalo','Corvo','Brezza'];
 let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
 const demoRank=nick.map((n,i)=>{const t=2+Math.floor(rnd()*8),w=Math.floor(rnd()*3);return{id:'p'+i,name:n,club:demoClubs[i%5].id,t,w,p:w+Math.floor(rnd()*3),wr:Math.round(48+rnd()*40),pts:Math.round(18+rnd()*50+w*6)}}).sort((a,b)=>b.pts-a.pts).map((p,i)=>({...p,pos:i+1}));
 
 /* ---------- stato ---------- */
-let db=null,user=null,live=false,canW=false,D={clubs:[],players:[],tours:[]};
+let live=false,D={clubs:[],players:[],tours:[]};
+let me=null,myPlayer=null,isOrgUser=false,aal={cur:'aal1',next:'aal1'},factors=[],recovery=false,enrolling=null;
+const canW=()=>isOrgUser&&aal.cur==='aal2';
 const demo=()=>!live||(!D.clubs.length&&!D.players.length&&!D.tours.length);
-const C=()=>demo()?demoClubs:D.clubs,Pl=()=>live?D.players:[],T=()=>demo()?demoTours:D.tours;
-const cn=id=>C().find(c=>c.id===id)?.name||'Nessun club';
+const pubClubs=()=>D.clubs.filter(c=>c.approved);
+const C=()=>demo()?demoClubs:pubClubs(),T=()=>demo()?demoTours:D.tours;
+const cn=id=>(demo()?demoClubs:D.clubs).find(c=>c.id===id)?.name||'Nessun club';
 const pn=id=>D.players.find(p=>p.id===id)?.nick||'Blader rimosso';
 const dt=s=>new Date(s);
 const fmtT=d=>d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
-const tdoc=id=>db.doc('tournaments/'+id);
-async function W(p,ok){try{await p;if(ok)toast(ok)}catch(e){const c=e&&e.code;if(c==='invalid_argument'){canW=false;setAccess();toast('Non hai i permessi per modificare i dati.')}else if(c==='quota_exceeded')toast('Spazio del database esaurito: elimina dati vecchi.');else toast('Salvataggio non riuscito, riprova.')}}
+const errMsg=e=>{const c=e?.code||'';if(c==='42501'||/row-level security/i.test(e?.message||''))return'Permesso negato: serve un account organizzatore con la verifica in due passaggi.';if(c==='23505')return'Esiste già un elemento con questo nome.';return'Operazione non riuscita: '+(e?.message||'riprova')};
+async function W(q,ok){const r=await q;if(r.error){toast(errMsg(r.error));return false}if(ok)toast(ok);await load();return true}
+
+async function load(){if(!sb)return;
+ const [c,p,t,r,m]=await Promise.all([sb.from('clubs').select('*'),sb.from('players').select('*'),sb.from('tournaments').select('*'),sb.from('registrations').select('*').order('created_at'),sb.from('matches').select('*').order('created_at')]);
+ const err=[c,p,t,r,m].find(x=>x.error);if(err){toast('Non riesco a leggere i dati della lega.');return}
+ D.clubs=c.data.map(x=>({id:x.id,name:x.name,city:x.city,prov:x.prov,desc:x.descr,insta:x.insta,contact:x.contact,approved:x.approved,owner:x.owner}));
+ D.players=p.data.map(x=>({id:x.id,nick:x.nick,city:x.city,club:x.club_id,user_id:x.user_id}));
+ D.tours=t.data.map(x=>({id:x.id,name:x.name,date:x.starts_at,where:x.place,type:x.type,fee:+x.fee,max:x.max_players,rounds:x.rounds,club:x.club_id,status:x.status,round:x.round,final:x.final||[],
+  entrants:r.data.filter(y=>y.tournament_id===x.id).map(y=>y.player_id),
+  matches:m.data.filter(y=>y.tournament_id===x.id).map(y=>({id:y.id,r:y.round,a:y.a,b:y.b,sa:y.sa,sb:y.sb}))}));
+ live=true;myPlayer=me?D.players.find(p=>p.user_id===me.id)||null:null;renderAll()}
+
+/* ---------- autenticazione ---------- */
+async function refreshAuth(){if(!sb)return;const {data}=await sb.auth.getSession();me=data.session?.user||null;
+ if(me){const a=await sb.auth.mfa.getAuthenticatorAssuranceLevel();aal={cur:a.data?.currentLevel||'aal1',next:a.data?.nextLevel||'aal1'};
+  const f=await sb.auth.mfa.listFactors();factors=(f.data?.totp||[]).filter(x=>x.status==='verified');
+  const o=await sb.from('organizers').select('user_id').eq('user_id',me.id).maybeSingle();isOrgUser=!!o.data}
+ else{aal={cur:'aal1',next:'aal1'};factors=[];isOrgUser=false}
+ myPlayer=me?D.players.find(p=>p.user_id===me.id)||null:null;
+ const b=$('#loginBtn');b.textContent=me?(myPlayer?.nick||'Il mio profilo'):'Accedi';
+ $('#gestLink').hidden=!isOrgUser;renderAll()}
+const needMfa=()=>me&&aal.next==='aal2'&&aal.cur!=='aal2';
+
+function drawAccount(){const box=$('#accBox');if(!box)return;
+ if(!sb){box.innerHTML='<p class="warn">Il collegamento al database non è disponibile in questa anteprima.</p>';return}
+ if(recovery){$('#accSub').textContent='Scegli una nuova password.';
+  box.innerHTML=`<form class="card form" id="fNewPw"><label class="full">Nuova password<input type="password" name="pw" minlength="8" required autocomplete="new-password"></label><button class="btn full">Salva la nuova password</button></form>`;
+  $('#fNewPw').onsubmit=async e=>{e.preventDefault();const {error}=await sb.auth.updateUser({password:e.target.pw.value});if(error)return toast(errMsg(error));recovery=false;toast('Password aggiornata');drawAccount()};return}
+ if(!me){$('#accSub').textContent='Accedi o registrati per iscriverti ai tornei e seguire i tuoi risultati.';
+  box.innerHTML=`<div class="tools" id="accTabs"><button class="chip on" data-at="in" style="flex:0 0 auto">Accedi</button><button class="chip" data-at="up" style="flex:0 0 auto">Registrati</button></div>
+  <div class="card" style="display:grid;gap:14px">
+   <button class="btn ghost" id="gBtn" style="justify-content:center"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continua con Google</button>
+   <div class="note" style="text-align:center">oppure con email e password</div>
+   <form id="fIn" style="display:grid;gap:10px"><label>Email<input type="email" name="email" required autocomplete="email"></label><label>Password<input type="password" name="pw" required autocomplete="current-password"></label><button class="btn">Accedi</button><button type="button" class="chip" id="forgot" style="justify-self:start">Password dimenticata?</button></form>
+   <form id="fUp" hidden style="display:grid;gap:10px"><label>Email<input type="email" name="email" required autocomplete="email"></label><label>Password (almeno 8 caratteri)<input type="password" name="pw" minlength="8" required autocomplete="new-password"></label><label>Ripeti la password<input type="password" name="pw2" minlength="8" required autocomplete="new-password"></label><button class="btn">Crea account</button><p class="note">Ti manderemo un'email con il link per confermare l'indirizzo: l'account si attiva solo dopo la conferma.</p></form>
+   <div id="accOut"></div></div>`;
+  $('#accTabs').onclick=e=>{const b=e.target.closest('[data-at]');if(!b)return;$$('#accTabs .chip').forEach(c=>c.classList.toggle('on',c===b));$('#fIn').hidden=b.dataset.at!=='in';$('#fUp').hidden=b.dataset.at!=='up'};
+  $('#gBtn').onclick=async()=>{const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:SITE}});if(error)toast(/provider is not enabled/i.test(error.message)?'Accesso con Google non ancora attivo.':errMsg(error))};
+  $('#fIn').onsubmit=async e=>{e.preventDefault();const f=e.target;const {error}=await sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.pw.value});
+   if(error){toast(/confirm/i.test(error.message)?'Conferma prima la tua email: controlla la posta (anche lo spam).':/invalid/i.test(error.message)?'Email o password non corretti.':errMsg(error));return}await refreshAuth()};
+  $('#fUp').onsubmit=async e=>{e.preventDefault();const f=e.target;if(f.pw.value!==f.pw2.value)return toast('Le due password non coincidono');
+   const {error}=await sb.auth.signUp({email:f.email.value.trim(),password:f.pw.value,options:{emailRedirectTo:SITE}});
+   if(error)return toast(errMsg(error));$('#accOut').innerHTML='<div class="ok">Quasi fatto! Ti abbiamo mandato un\'email: apri il link per confermare l\'indirizzo, poi torna qui e accedi.</div>';f.reset()};
+  $('#forgot').onclick=async()=>{const em=$('#fIn').email.value.trim();if(!em)return toast('Scrivi prima la tua email');const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:SITE});if(error)return toast(errMsg(error));toast('Ti abbiamo mandato un link per reimpostare la password')};
+  return}
+ if(needMfa()){$('#accSub').textContent='Verifica in due passaggi';
+  box.innerHTML=`<form class="card form" id="fMfa"><p class="full">Apri la tua app di autenticazione e scrivi il codice a 6 cifre per Sbummetex League.</p><label class="full">Codice<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><button class="btn full">Verifica</button><button type="button" class="chip full" id="mfaOut">Esci</button></form>`;
+  $('#fMfa').onsubmit=async e=>{e.preventDefault();const fac=factors[0];if(!fac)return;const {error}=await sb.auth.mfa.challengeAndVerify({factorId:fac.id,code:e.target.code.value.trim()});if(error)return toast('Codice non valido, riprova');await refreshAuth();toast('Accesso verificato')};
+  $('#mfaOut').onclick=()=>sb.auth.signOut();return}
+ $('#accSub').textContent='Accesso effettuato come '+me.email;
+ const clubOpts='<option value="">Nessun club</option>'+pubClubs().map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+ const myRegs=myPlayer?D.tours.filter(t=>t.entrants.includes(myPlayer.id)).sort((a,b)=>dt(b.date)-dt(a.date)):[];
+ const myClubs=D.clubs.filter(c=>c.owner===me.id);
+ let h=`<div class="card" style="margin-bottom:16px"><h3>Profilo blader</h3>${myPlayer?'':'<p class="note">Completa il profilo per iscriverti ai tornei.</p>'}
+  <form class="form" id="fProf" style="margin-top:10px"><label>Nickname<input name="nick" required minlength="2" maxlength="30" value="${esc(myPlayer?.nick||'')}"></label><label>Città<input name="city" maxlength="60" value="${esc(myPlayer?.city||'')}"></label><label class="full">Club<select name="club">${clubOpts}</select></label><button class="btn full">${myPlayer?'Salva profilo':'Crea profilo'}</button></form></div>`;
+ h+=`<div class="card" style="margin-bottom:16px"><h3>Verifica in due passaggi</h3>`;
+ if(factors.length)h+=`<p class="ok" style="margin:10px 0">Attiva: a ogni accesso ti chiederemo il codice dell'app di autenticazione.</p><button class="btn del" id="mfaOff">Disattiva</button>`;
+ else if(enrolling)h+=`<p style="margin:10px 0">1. Inquadra il QR code con Google Authenticator, Authy o un'app simile.<br>2. Scrivi il codice a 6 cifre che compare nell'app.</p>
+  <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center"><img id="qr" alt="QR code per l'app di autenticazione" width="180" height="180" style="background:#fff;border-radius:12px;padding:8px"><div><p class="note">Non riesci a inquadrarlo? Inserisci questa chiave a mano:</p><code id="secret" style="font-size:15px"></code></div></div>
+  <form class="form" id="fEnroll" style="margin-top:12px"><label>Codice<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><button class="btn">Conferma e attiva</button><button type="button" class="chip" id="enrollCancel">Annulla</button></form>`;
+ else h+=`<p class="sub" style="margin:8px 0 12px">Protegge il tuo account con un codice dall'app di autenticazione a ogni accesso.${isOrgUser?' <b>Obbligatoria per gli organizzatori.</b>':''}</p><button class="btn" id="mfaOn">Attiva la verifica in due passaggi</button>`;
+ h+='</div>';
+ if(isOrgUser)h+=`<div class="card" style="margin-bottom:16px"><h3>Organizzatore</h3>${canW()?'<p class="ok" style="margin:10px 0">Accesso completo all\'area organizzatori.</p><a class="btn" href="#gestione">Vai all\'area organizzatori</a>':'<p class="warn" style="margin:10px 0">Per gestire tornei e risultati attiva la verifica in due passaggi qui sopra (o, se è già attiva, esci e rientra con il codice).</p>'}</div>`;
+ h+=`<div class="card" style="margin-bottom:16px"><h3>I miei tornei</h3>${myRegs.length?`<div class="list">${myRegs.map(t=>`<div class="li"><div><b>${esc(t.name)}</b><div class="meta">${dt(t.date).toLocaleDateString('it-IT')} · ${esc(t.where)}</div></div>${stTag(t)}</div>`).join('')}</div>`:'<p class="note">Non sei iscritto a nessun torneo. <a href="#tornei">Guarda il calendario</a>.</p>'}</div>`;
+ h+=`<div class="card" style="margin-bottom:16px"><h3>Iscrivi il tuo club</h3><p class="sub" style="margin:6px 0 12px">Sei il referente di un club siciliano? Mandaci i dati: il club comparirà dopo l'approvazione di un organizzatore.</p>
+  ${myClubs.length?`<div class="list" style="margin-bottom:12px">${myClubs.map(c=>`<div class="li"><b>${esc(c.name)}</b><span class="tag ${c.approved?'':'f'}">${c.approved?'Approvato':'In attesa di approvazione'}</span></div>`).join('')}</div>`:''}
+  <form class="form" id="fMyClub"><label class="full">Nome del club<input name="name" required minlength="2" maxlength="80"></label><label>Città<input name="city" required maxlength="60"></label><label>Provincia<select name="prov">${PROV.map(p=>`<option${p==='Catania'?' selected':''}>${p}</option>`).join('')}</select></label><label>Referente<input name="contact" maxlength="80"></label><label>Instagram<input name="insta" maxlength="60" placeholder="@nomeclub"></label><label class="full">Descrizione<textarea name="desc" rows="2" maxlength="500"></textarea></label><button class="btn full">Invia richiesta</button></form></div>
+  <button class="btn ghost" id="logout">Esci</button>`;
+ box.innerHTML=h;
+ const f=$('#fProf');f.club.value=myPlayer?.club||'';
+ f.onsubmit=async e=>{e.preventDefault();const v={nick:f.nick.value.trim(),city:f.city.value.trim()||null,club_id:f.club.value||null};
+  if(myPlayer)await W(sb.from('players').update(v).eq('id',myPlayer.id),'Profilo aggiornato');else await W(sb.from('players').insert({...v,user_id:me.id}),'Profilo creato');refreshAuth()};
+ $('#fMyClub').onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));
+  if(await W(sb.from('clubs').insert({name:v.name.trim(),city:v.city.trim(),prov:v.prov,contact:v.contact.trim()||null,insta:v.insta.trim()||null,descr:v.desc.trim()||null,owner:me.id,approved:false}),'Richiesta inviata: un organizzatore la approverà a breve'))e.target.reset()};
+ $('#logout').onclick=async()=>{await sb.auth.signOut();location.hash='home'};
+ const on=$('#mfaOn');if(on)on.onclick=async()=>{const old=await sb.auth.mfa.listFactors();for(const x of (old.data?.totp||[]).filter(x=>x.status!=='verified'))await sb.auth.mfa.unenroll({factorId:x.id});
+  const {data,error}=await sb.auth.mfa.enroll({factorType:'totp',friendlyName:'Sbummetex League'});if(error)return toast(errMsg(error));enrolling=data;drawAccount()};
+ if(enrolling&&$('#qr')){$('#qr').src=enrolling.totp.qr_code;$('#secret').textContent=enrolling.totp.secret;
+  $('#enrollCancel').onclick=async()=>{await sb.auth.mfa.unenroll({factorId:enrolling.id});enrolling=null;drawAccount()};
+  $('#fEnroll').onsubmit=async e=>{e.preventDefault();const {error}=await sb.auth.mfa.challengeAndVerify({factorId:enrolling.id,code:e.target.code.value.trim()});if(error)return toast('Codice non valido, riprova');enrolling=null;toast('Verifica in due passaggi attivata');await refreshAuth()}}
+ const off=$('#mfaOff');if(off)off.onclick=async()=>{if(off.textContent!=='Conferma disattivazione'){off.textContent='Conferma disattivazione';return}const {error}=await sb.auth.mfa.unenroll({factorId:factors[0].id});if(error)return toast(aal.cur!=='aal2'?'Esci e rientra con il codice, poi riprova.':errMsg(error));await sb.auth.refreshSession();toast('Verifica in due passaggi disattivata');refreshAuth()}}
 
 /* ---------- svizzera ---------- */
 function standings(t){const S={};(t.entrants||[]).forEach(id=>S[id]={id,w:0,l:0,pd:0,opp:[],bye:false});
@@ -351,7 +445,7 @@ function pairRound(t){let st=standings(t);if(!t.round)st=st.map(v=>[Math.random(
  const go=(list,allow)=>{if(!list.length)return[];if(++steps>40000)return null;const[a,...rest]=list;
   for(let j=0;j<rest.length;j++){const b=rest[j];if(!allow&&played.has(key(a,b)))continue;const sub=go(rest.filter((_,k)=>k!==j),allow);if(sub)return[[a,b],...sub]}return null};
  let pairs=go(pool,false);if(!pairs){steps=0;pairs=go(pool,true)}
- const r=(t.round||0)+1;return[...pairs.map(([a,b])=>({r,a,b,sa:null,sb:null})),...(bye?[{r,a:bye,b:null,sa:4,sb:0}]:[])]}
+ const r=(t.round||0)+1;return[...pairs.map(([a,b])=>({tournament_id:t.id,round:r,a,b,sa:null,sb:null})),...(bye?[{tournament_id:t.id,round:r,a:bye,b:null,sa:4,sb:0}]:[])]}
 
 /* ---------- classifica ---------- */
 function ranking(){if(demo())return demoRank;const R={};D.players.forEach(p=>R[p.id]={id:p.id,name:p.nick,club:p.club,t:0,w:0,p:0,mw:0,ml:0,pts:0});
@@ -361,9 +455,10 @@ function ranking(){if(demo())return demoRank;const R={};D.players.forEach(p=>R[p
 
 /* ---------- navigazione ---------- */
 const views=$$('[data-view]').map(v=>v.dataset.view);
-function route(){let h=location.hash.slice(1)||'home',sec=h==='home-champ'?'home':h;if(!views.includes(sec))sec='home';
+function route(){let h=location.hash.slice(1)||'home';if(h.includes('=')){h=/error/.test(h)?'account':'home'}
+ let sec=h==='home-champ'?'home':h;if(!views.includes(sec))sec='home';
  $$('[data-view]').forEach(v=>v.classList.toggle('show',v.dataset.view===sec));
- $$('.menu a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+sec));$('#loginBtn').classList.toggle('dark',sec==='gestione');
+ $$('.menu a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+sec));$('#loginBtn').classList.toggle('dark',sec==='account');
  $('#menu').classList.remove('open');$('#burger').setAttribute('aria-expanded','false');
  if(h===sec)window.scrollTo(0,0);else document.getElementById(h)?.scrollIntoView()}
 addEventListener('hashchange',route);
@@ -386,26 +481,28 @@ function drawHome(){const up=upcoming();nextT=up.find(t=>dt(t.date)>new Date())|
  $('#nextName').textContent=nextT?nextT.name+' · '+dt(nextT.date).getDate()+' '+MESI[dt(nextT.date).getMonth()]:'In arrivo nuove date';tick();
  const closed=T().filter(t=>t.status==='closed').length;
  $('#stats').innerHTML=[[demo()?160:D.players.length,'Blader'],[C().length,'Club'],[demo()?38:closed,'Tornei svolti'],[up.length,'In arrivo']].map(([v,l])=>`<div><b>${v}</b>${l}</div>`).join('');
- $('#homeTours').innerHTML=up.slice(0,4).map(tourRow).join('')||'<p class="card">Nessun torneo in programma: creane uno dall\'area organizzatori.</p>'}
+ $('#homeTours').innerHTML=up.slice(0,4).map(tourRow).join('')||'<p class="card">Nessun torneo in programma al momento.</p>'}
 function drawT(){$('#tf').innerHTML=types.map(x=>`<button class="chip ${x===tf?'on':''}" data-tf="${x}" style="flex:0 0 auto">${x}</button>`).join('');
  const all=[...upcoming(),...T().filter(t=>t.status==='closed').sort((a,b)=>dt(b.date)-dt(a.date))];
  const L=all.filter(t=>tf==='Tutti'||t.type===tf);$('#allTours').innerHTML=L.length?L.map(tourRow).join(''):'<p class="card">Nessun torneo per questa categoria.</p>'}
 document.addEventListener('click',e=>{const f=e.target.closest('[data-tf]');if(f){tf=f.dataset.tf;drawT()}
  const b=e.target.closest('[data-tid]');if(b)openT(b.dataset.tid)});
 function openT(id){const t=T().find(x=>x.id===id);if(!t)return;const d=dt(t.date),n=(t.entrants||[]).length;
- let reg='';
- if(demo())reg='<p class="note">Torneo di esempio: le iscrizioni si attivano quando create i tornei veri.</p>';
+ const mine=myPlayer&&(t.entrants||[]).includes(myPlayer.id);let reg='';
+ if(demo())reg='<p class="note">Torneo di esempio: le iscrizioni si attivano con i tornei veri.</p>';
+ else if(!me)reg='<a class="btn" href="#account" onclick="this.closest(\'dialog\').close()">Accedi per iscriverti</a>';
+ else if(!myPlayer)reg='<a class="btn" href="#account" onclick="this.closest(\'dialog\').close()">Completa il profilo per iscriverti</a>';
+ else if(mine)reg=t.status==='open'?'<div class="ok">Sei iscritto a questo torneo.</div><button class="btn del" id="unreg">Annulla iscrizione</button>':'<div class="ok">Sei iscritto a questo torneo.</div>';
  else if(t.status!=='open')reg='<p class="note">Le iscrizioni sono chiuse.</p>';
- else if(!canW)reg='<p class="note">Per iscriverti contatta il club organizzatore o un organizzatore della lega.</p>';
- else{const free=D.players.filter(p=>!(t.entrants||[]).includes(p.id)).sort((a,b)=>a.nick.localeCompare(b.nick));
-  reg=n>=+t.max?'<p class="note">Torneo al completo.</p>':`<form id="reg" style="display:grid;gap:10px"><label>Giocatore<select id="rp">${free.map(p=>`<option value="${esc(p.id)}">${esc(p.nick)} · ${esc(cn(p.club))}</option>`).join('')}</select></label><button class="btn"${free.length?'':' disabled'}>Iscrivi al torneo</button><a href="#gestione" class="note" onclick="this.closest('dialog').close()">Il giocatore non c'è? Registralo nell'area organizzatori</a></form>`}
- const fin=t.status==='closed'&&t.final?`<h3>Classifica finale</h3><ol>${t.final.slice(0,8).map(id=>`<li>${esc(pn(id))}</li>`).join('')}</ol>`:'';
+ else if(n>=+t.max)reg='<p class="note">Torneo al completo.</p>';
+ else reg='<button class="btn" id="selfReg">Iscriviti come '+esc(myPlayer.nick)+'</button>';
+ const fin=t.status==='closed'&&t.final?.length?`<h3>Classifica finale</h3><ol>${t.final.slice(0,8).map(x=>`<li>${esc(pn(x))}</li>`).join('')}</ol>`:'';
  $('#dlgIn').innerHTML=`<div style="display:flex;gap:6px"><span class="tag ${tCls(t.type)}">${esc(t.type)}</span>${stTag(t)}</div><h2>${esc(t.name)}</h2>
- <p class="meta">${d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})}, ore ${fmtT(d)}<br>${esc(t.where)}<br>Organizza: ${esc(cn(t.club))} · Quota ${+t.fee?'€'+(+t.fee).toFixed(2):'gratuita'}</p>
+ <p class="meta">${d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})}, ore ${fmtT(d)}<br>${esc(t.where)}<br>Organizza: ${esc(cn(t.club))} · Quota ${+t.fee?'€'+(+t.fee).toFixed(2):'gratuita'} (si paga sul posto)</p>
  <div class="bar"><span>Posti occupati</span><span><i style="width:${Math.min(100,n/(+t.max||1)*100)}%"></i></span><span>${n}/${esc(t.max)}</span></div>${fin}${reg}`;
  $('#dlg').showModal();
- const f=$('#reg');if(f)f.onsubmit=async e=>{e.preventDefault();const pid=$('#rp').value;if(!pid)return;const cur=D.tours.find(x=>x.id===id);
-  if((cur.entrants||[]).length>=+cur.max){toast('Torneo al completo');return}await W(tdoc(id).update({entrants:[...(cur.entrants||[]),pid]}),'Iscrizione registrata');$('#dlg').close()}}
+ const s=$('#selfReg');if(s)s.onclick=async()=>{s.disabled=true;if(await W(sb.from('registrations').insert({tournament_id:id,player_id:myPlayer.id}),'Iscrizione confermata'))$('#dlg').close();else s.disabled=false};
+ const u=$('#unreg');if(u)u.onclick=async()=>{if(await W(sb.from('registrations').delete().eq('tournament_id',id).eq('player_id',myPlayer.id),'Iscrizione annullata'))$('#dlg').close()}}
 
 /* ---------- classifica, club, statistiche ---------- */
 let page=0,sk='pos',dir=1;const PER=12;
@@ -422,7 +519,7 @@ function drawClubs(){const R=ranking();
   return`<div class="card"><h3>${esc(c.name)}</h3><p class="meta">${esc(c.city)} (${esc(c.prov)}) · ${n} blader · ${clubPts(c.id)} punti stagione</p>${c.desc?`<p>${esc(c.desc)}</p>`:''}${c.insta?`<p class="meta">Instagram: ${esc(c.insta)}</p>`:''}<button class="btn ghost" data-club="${esc(c.id)}">Vedi i blader</button></div>`}).join('')||'<p class="card">Nessun club iscritto.</p>';
  const opts=C().map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
  const v=$('#clubF').value;$('#clubF').innerHTML='<option value="">Tutti i club</option>'+opts;$('#clubF').value=v;
- $$('.clubSel').forEach(s=>{const v=s.value;s.innerHTML='<option value="">Nessun club</option>'+(live?D.clubs:[]).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');s.value=v})}
+ $$('.clubSel').forEach(s=>{const v=s.value;s.innerHTML='<option value="">Nessun club</option>'+pubClubs().map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');s.value=v})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-club]');if(b){$('#clubF').value=b.dataset.club;page=0;drawR();location.hash='classifica'}});
 const bars=(el,rows)=>{const m=Math.max(1,...rows.map(r=>r[1]));$(el).innerHTML=rows.map(([l,v,s])=>`<div class="bar"><span>${esc(l)}</span><span><i style="width:${v/m*100}%"></i></span><span>${s??v}</span></div>`).join('')||'<p class="note">Ancora nessun dato.</p>'};
 function drawStats(){bars('#finStat',[['Xtreme',38,'38%'],['Over',27,'27%'],['Spin',21,'21%'],['Burst',14,'14%']]);
@@ -432,48 +529,53 @@ function drawStats(){bars('#finStat',[['Xtreme',38,'38%'],['Over',27,'27%'],['Sp
 /* ---------- area organizzatori ---------- */
 let selT=null,gtab='tornei';
 function setAccess(){const a=$('#access');
- if(!live){a.textContent='Per gestire club, giocatori e tornei apri il sito da claude.ai con un account invitato come editor. Ora stai vedendo i dati di esempio.';a.hidden=false}
- else if(!canW){a.textContent='Puoi consultare i dati ma non modificarli: chiedi al proprietario del sito di invitarti come editor.';a.hidden=false}
+ if(!sb){a.textContent='Database non raggiungibile in questa anteprima.';a.hidden=false}
+ else if(!me){a.innerHTML='Area riservata agli organizzatori: <a href="#account">accedi</a> con il tuo account.';a.hidden=false}
+ else if(!isOrgUser){a.textContent='Il tuo account non è abilitato come organizzatore.';a.hidden=false}
+ else if(!canW()){a.innerHTML='Per modificare i dati attiva e usa la verifica in due passaggi dal <a href="#account">tuo profilo</a>.';a.hidden=false}
  else a.hidden=true;
- $$('form.w button, form.w input, form.w select, form.w textarea').forEach(x=>x.disabled=!(live&&canW));
+ $$('form.w button, form.w input, form.w select, form.w textarea').forEach(x=>x.disabled=!canW());
  $$('.demoNote').forEach(n=>n.hidden=!demo())}
 $('#gtabs').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;gtab=b.dataset.g;$$('#gtabs .chip').forEach(c=>c.classList.toggle('on',c===b));$$('[data-gp]').forEach(p=>p.hidden=p.dataset.gp!==gtab)};
 const fdata=f=>Object.fromEntries(new FormData(f));
-$('#fClub').onsubmit=async e=>{e.preventDefault();const v=fdata(e.target);if(!v.name.trim())return;
- await W(db.collection('clubs').add({name:v.name.trim(),city:v.city.trim(),prov:v.prov,contact:v.contact.trim(),insta:v.insta.trim(),desc:v.desc.trim(),ts:Date.now()}),'Club iscritto');e.target.reset()};
-$('#fPlayer').onsubmit=async e=>{e.preventDefault();const v=fdata(e.target),nk=v.nick.trim();if(!nk)return;
- if(D.players.some(p=>p.nick.toLowerCase()===nk.toLowerCase())){toast('Esiste già un giocatore con questo nickname');return}
- await W(db.collection('players').add({nick:nk,name:v.name.trim(),city:v.city.trim(),club:v.club,ts:Date.now()}),'Giocatore iscritto');e.target.reset()};
+$('#fClub').onsubmit=async e=>{e.preventDefault();const v=fdata(e.target);
+ if(await W(sb.from('clubs').insert({name:v.name.trim(),city:v.city.trim(),prov:v.prov,contact:v.contact.trim()||null,insta:v.insta.trim()||null,descr:v.desc.trim()||null,approved:true}),'Club iscritto'))e.target.reset()};
+$('#fPlayer').onsubmit=async e=>{e.preventDefault();const v=fdata(e.target),nk=v.nick.trim();
+ if(D.players.some(p=>p.nick.toLowerCase()===nk.toLowerCase()))return toast('Esiste già un giocatore con questo nickname');
+ if(await W(sb.from('players').insert({nick:nk,city:v.city.trim()||null,club_id:v.club||null}),'Giocatore iscritto'))e.target.reset()};
 $('#fTour').onsubmit=async e=>{e.preventDefault();const v=fdata(e.target);
- await W(db.collection('tournaments').add({name:v.name.trim(),date:v.date+'T'+v.time,where:v.where.trim(),type:v.type,fee:+v.fee||0,max:+v.max||32,rounds:+v.rounds||0,club:v.club,status:'open',entrants:[],matches:[],round:0,final:[],ts:Date.now()}),'Torneo creato');e.target.reset()};
+ if(await W(sb.from('tournaments').insert({name:v.name.trim(),starts_at:new Date(v.date+'T'+v.time).toISOString(),place:v.where.trim(),type:v.type,fee:+v.fee||0,max_players:+v.max||32,rounds:+v.rounds||0,club_id:v.club||null}),'Torneo creato'))e.target.reset()};
 function drawG(){
- $('#gClubs').innerHTML=D.clubs.map(c=>`<div class="li"><div><b>${esc(c.name)}</b><div class="meta">${esc(c.city)} (${esc(c.prov)})${c.contact?' · '+esc(c.contact):''} · ${D.players.filter(p=>p.club===c.id).length} giocatori</div></div>${canW?`<button class="mini del" data-delc="${esc(c.id)}">Elimina</button>`:''}</div>`).join('')||'<p class="note">Nessun club iscritto.</p>';
+ const cl=[...D.clubs].sort((a,b)=>(a.approved-b.approved)||a.name.localeCompare(b.name));
+ $('#gClubs').innerHTML=cl.map(c=>`<div class="li"><div><b>${esc(c.name)}</b> ${c.approved?'':'<span class="tag">Da approvare</span>'}<div class="meta">${esc(c.city)} (${esc(c.prov)})${c.contact?' · '+esc(c.contact):''}${c.insta?' · '+esc(c.insta):''} · ${D.players.filter(p=>p.club===c.id).length} giocatori</div></div>${canW()?`<div style="display:flex;gap:6px">${c.approved?'':`<button class="mini btn" data-appc="${esc(c.id)}">Approva</button>`}<button class="mini del" data-delc="${esc(c.id)}">Elimina</button></div>`:''}</div>`).join('')||'<p class="note">Nessun club iscritto.</p>';
  const q=($('#gpq').value||'').toLowerCase();
- $('#gPlayers').innerHTML=D.players.filter(p=>(p.nick+' '+(p.name||'')+' '+(p.city||'')).toLowerCase().includes(q)).sort((a,b)=>a.nick.localeCompare(b.nick)).map(p=>`<div class="li"><div><b>${esc(p.nick)}</b><div class="meta">${esc(p.name||'')}${p.city?' · '+esc(p.city):''} · ${esc(cn(p.club))}</div></div>${canW?`<button class="mini del" data-delp="${esc(p.id)}">Elimina</button>`:''}</div>`).join('')||'<p class="note">Nessun giocatore.</p>';
+ $('#gPlayers').innerHTML=D.players.filter(p=>(p.nick+' '+(p.city||'')).toLowerCase().includes(q)).sort((a,b)=>a.nick.localeCompare(b.nick)).map(p=>`<div class="li"><div><b>${esc(p.nick)}</b> ${p.user_id?'<span class="tag f">Con account</span>':''}<div class="meta">${esc(p.city||'')} · ${esc(cn(p.club))}</div></div>${canW()?`<button class="mini del" data-delp="${esc(p.id)}">Elimina</button>`:''}</div>`).join('')||'<p class="note">Nessun giocatore.</p>';
  $('#gTours').innerHTML=[...D.tours].sort((a,b)=>dt(b.date)-dt(a.date)).map(t=>`<div class="li"><div><b>${esc(t.name)}</b><div class="meta">${dt(t.date).toLocaleDateString('it-IT')} · ${esc(t.type)} · ${(t.entrants||[]).length}/${esc(t.max)} iscritti</div></div><div style="display:flex;gap:8px;align-items:center">${stTag(t)}<button class="mini btn" data-man="${esc(t.id)}">Gestisci</button></div></div>`).join('')||'<p class="note">Nessun torneo creato.</p>';
  drawMgr()}
 $('#gpq').oninput=drawG;
 let confirmDel=null;
-document.addEventListener('click',async e=>{const t=e.target.closest('[data-delc],[data-delp],[data-man]');if(!t)return;
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-delc],[data-delp],[data-man],[data-appc]');if(!t)return;
  if(t.dataset.man){selT=t.dataset.man;drawMgr();$('#tmgr').scrollIntoView({behavior:'smooth'});return}
+ if(t.dataset.appc)return W(sb.from('clubs').update({approved:true}).eq('id',t.dataset.appc),'Club approvato');
  const key=t.dataset.delc?'c'+t.dataset.delc:'p'+t.dataset.delp;
  if(confirmDel!==key){confirmDel=key;t.textContent='Conferma';return}confirmDel=null;
- if(t.dataset.delc)await W(db.doc('clubs/'+t.dataset.delc).delete(),'Club eliminato');else await W(db.doc('players/'+t.dataset.delp).delete(),'Giocatore eliminato')});
+ if(t.dataset.delc)await W(sb.from('clubs').delete().eq('id',t.dataset.delc),'Club eliminato');else await W(sb.from('players').delete().eq('id',t.dataset.delp),'Giocatore eliminato')});
 
-function drawMgr(){const box=$('#tmgr'),t=D.tours.find(x=>x.id===selT);const keep={};box.querySelectorAll('.sc[data-dirty]').forEach(i=>keep[i.id]=i.value);$('#tlistWrap').hidden=!!t;if(!t){box.innerHTML='';return}
- const E=t.entrants||[],R=plannedRounds(t),cur=t.round||0,ms=t.matches||[],curDone=ms.filter(m=>m.r===cur).every(m=>m.sa!=null),dis=canW&&t.status!=='closed'?'':' disabled';
+function drawMgr(){const box=$('#tmgr'),t=D.tours.find(x=>x.id===selT);const keep={};box.querySelectorAll('.sc[data-dirty]').forEach(i=>keep[i.id]=i.value);
+ $('#tlistWrap').hidden=!!t;if(!t){box.innerHTML='';return}
+ const E=t.entrants||[],R=plannedRounds(t),cur=t.round||0,ms=t.matches||[],curDone=ms.filter(m=>m.r===cur).every(m=>m.sa!=null),dis=canW()&&t.status!=='closed'?'':' disabled';
  let h=`<div class="card" style="margin-bottom:20px"><div class="head" style="margin-bottom:8px"><div><div style="display:flex;gap:6px">${stTag(t)}<span class="tag ${tCls(t.type)}">${esc(t.type)}</span></div><h2 style="margin-top:10px">${esc(t.name)}</h2>
   <p class="meta">${dt(t.date).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})} · ${fmtT(dt(t.date))} · ${esc(t.where)} · ${E.length}/${esc(t.max)} iscritti · ${R} turni di svizzera${t.rounds?'':' (automatico)'}</p></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="mBack">Tutti i tornei</button>${canW?'<button class="btn del" id="mDel">Elimina torneo</button>':''}</div></div>`;
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="mBack">Tutti i tornei</button>${canW()?'<button class="btn del" id="mDel">Elimina torneo</button>':''}</div></div>`;
  if(t.status==='open'){const free=D.players.filter(p=>!E.includes(p.id)).sort((a,b)=>a.nick.localeCompare(b.nick));
-  h+=`<h3>Iscritti</h3><div class="chips">${E.map(id=>`<span>${esc(pn(id))}${canW?`<button data-unreg="${esc(id)}" aria-label="Rimuovi ${esc(pn(id))}">✕</button>`:''}</span>`).join('')||'<span class="note" style="background:none">Ancora nessun iscritto.</span>'}</div>`;
-  if(canW)h+=`<div class="tools"><select id="mAdd"><option value="">Aggiungi un giocatore…</option>${free.map(p=>`<option value="${esc(p.id)}">${esc(p.nick)} · ${esc(cn(p.club))}</option>`).join('')}</select><button class="btn" id="mAddBtn" style="flex:0 0 auto">Iscrivi</button><button class="btn dark" id="mStart" style="flex:0 0 auto"${E.length<2?' disabled':''}>Chiudi iscrizioni e genera turno 1</button></div>`}
+  h+=`<h3>Iscritti</h3><div class="chips">${E.map(id=>`<span>${esc(pn(id))}${canW()?`<button data-unreg="${esc(id)}" aria-label="Rimuovi ${esc(pn(id))}">✕</button>`:''}</span>`).join('')||'<span class="note" style="background:none">Ancora nessun iscritto.</span>'}</div>`;
+  if(canW())h+=`<div class="tools"><select id="mAdd"><option value="">Aggiungi un giocatore…</option>${free.map(p=>`<option value="${esc(p.id)}">${esc(p.nick)} · ${esc(cn(p.club))}</option>`).join('')}</select><button class="btn" id="mAddBtn" style="flex:0 0 auto">Iscrivi</button><button class="btn dark" id="mStart" style="flex:0 0 auto"${E.length<2?' disabled':''}>Chiudi iscrizioni e genera turno 1</button></div>`}
  else{
-  for(let r=cur;r>=1;r--){const rm=ms.map((m,i)=>({...m,i})).filter(m=>m.r===r);
+  for(let r=cur;r>=1;r--){const rm=ms.filter(m=>m.r===r);
    h+=`<h3 style="margin-top:18px">Turno ${r}${r===cur&&t.status==='running'?' (in corso)':''}</h3><div class="scroll"><table><thead><tr><th>Arena</th><th>Blader A</th><th class="n">Punti</th><th class="n">Punti</th><th>Blader B</th><th></th></tr></thead><tbody>`+
    rm.map((m,k)=>m.b==null?`<tr><td>—</td><td><b>${esc(pn(m.a))}</b></td><td colspan="4" class="meta">Turno di riposo: vittoria assegnata 4-0</td></tr>`:
-    `<tr><td>${k+1}</td><td${m.sa!=null&&m.sa>m.sb?' style="font-weight:700"':''}>${esc(pn(m.a))}</td><td class="n"><input class="sc" type="number" min="0" max="20" inputmode="numeric" id="sa${m.i}" value="${m.sa??''}" aria-label="Punti ${esc(pn(m.a))}"${dis}></td><td class="n"><input class="sc" type="number" min="0" max="20" inputmode="numeric" id="sb${m.i}" value="${m.sb??''}" aria-label="Punti ${esc(pn(m.b))}"${dis}></td><td${m.sb!=null&&m.sb>m.sa?' style="font-weight:700"':''}>${esc(pn(m.b))}</td><td>${dis?'':`<button class="mini btn" data-save="${m.i}">${m.sa==null?'Salva':'Aggiorna'}</button>`}</td></tr>`).join('')+'</tbody></table></div>'}
-  if(t.status==='running'&&canW){h+='<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">';
+    `<tr><td>${k+1}</td><td${m.sa!=null&&m.sa>m.sb?' style="font-weight:700"':''}>${esc(pn(m.a))}</td><td class="n"><input class="sc" type="number" min="0" max="20" inputmode="numeric" id="sa_${esc(m.id)}" value="${m.sa??''}" aria-label="Punti ${esc(pn(m.a))}"${dis}></td><td class="n"><input class="sc" type="number" min="0" max="20" inputmode="numeric" id="sb_${esc(m.id)}" value="${m.sb??''}" aria-label="Punti ${esc(pn(m.b))}"${dis}></td><td${m.sb!=null&&m.sb>m.sa?' style="font-weight:700"':''}>${esc(pn(m.b))}</td><td>${dis?'':`<button class="mini btn" data-save="${esc(m.id)}">${m.sa==null?'Salva':'Aggiorna'}</button>`}</td></tr>`).join('')+'</tbody></table></div>'}
+  if(t.status==='running'&&canW()){h+='<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">';
    if(!curDone)h+='<p class="note">Inserisci tutti i risultati del turno per andare avanti.</p>';
    else if(cur<R)h+=`<button class="btn dark" id="mNext">Genera turno ${cur+1}</button>`;
    if(curDone)h+=`<button class="btn" id="mClose">Chiudi torneo${COUNTS(t.type)?' e assegna i punti':''}</button>`;
@@ -481,17 +583,22 @@ function drawMgr(){const box=$('#tmgr'),t=D.tours.find(x=>x.id===selT);const kee
   const st=t.status==='closed'&&t.final?.length?t.final.map(id=>standings(t).find(s=>s.id===id)).filter(Boolean):standings(t);
   h+=`<h3 style="margin-top:22px">${t.status==='closed'?'Classifica finale':'Classifica provvisoria'}</h3><div class="scroll"><table class="stack"><thead><tr><th>Pos.</th><th>Blader</th><th class="n">V</th><th class="n">S</th><th class="n">Buchholz</th><th class="n">Diff.</th>${COUNTS(t.type)?'<th class="n">Punti lega</th>':''}</tr></thead><tbody>${st.map((s,i)=>`<tr><td class="pos">${i<3?`<span class="medal">${i+1}</span>`:'#'+(i+1)}</td><td><b>${esc(pn(s.id))}</b></td><td class="n">${s.w}</td><td class="n">${s.l}</td><td class="n">${s.bh}</td><td class="n">${s.pd>0?'+':''}${s.pd}</td>${COUNTS(t.type)?`<td class="n">${PTS(i+1)}</td>`:''}</tr>`).join('')}</tbody></table></div>
   <p class="note">Ordinamento: vittorie, poi Buchholz (somma delle vittorie degli avversari), poi differenza punti.</p>`}
- box.innerHTML=h+'</div>';for(const[k,v]of Object.entries(keep)){const i=document.getElementById(k);if(i&&String(i.value)!==v){i.value=v;i.dataset.dirty=1}}box.querySelectorAll('.sc').forEach(i=>i.oninput=()=>i.dataset.dirty=1);
+ box.innerHTML=h+'</div>';
+ for(const[k,v]of Object.entries(keep)){const i=document.getElementById(k);if(i&&String(i.value)!==v){i.value=v;i.dataset.dirty=1}}
+ box.querySelectorAll('.sc').forEach(i=>i.oninput=()=>i.dataset.dirty=1);
  $('#mBack').onclick=()=>{selT=null;drawMgr()};
- const del=$('#mDel');if(del)del.onclick=async()=>{if(del.textContent!=='Conferma eliminazione'){del.textContent='Conferma eliminazione';return}selT=null;await W(tdoc(t.id).delete(),'Torneo eliminato')};
- const ab=$('#mAddBtn');if(ab)ab.onclick=async()=>{const id=$('#mAdd').value;if(!id)return;if(E.length>=+t.max){toast('Torneo al completo');return}await W(tdoc(t.id).update({entrants:[...E,id]}))};
- box.querySelectorAll('[data-unreg]').forEach(b=>b.onclick=()=>W(tdoc(t.id).update({entrants:E.filter(x=>x!==b.dataset.unreg)})));
- const sb=$('#mStart');if(sb)sb.onclick=async()=>{const m=pairRound({...t,round:0,matches:[]});await W(tdoc(t.id).update({status:'running',round:1,matches:m}),'Turno 1 generato')};
- box.querySelectorAll('[data-save]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.save,a=$('#sa'+i).value,c=$('#sb'+i).value;
-  if(a===''||c===''){toast('Inserisci i punti di entrambi');return}if(+a===+c){toast('Il match non può finire in parità');return}
-  const m=ms.map((x,k)=>k===i?{...x,sa:+a,sb:+c}:x);await W(tdoc(t.id).update({matches:m}),'Risultato salvato')});
- const nb=$('#mNext');if(nb)nb.onclick=async()=>{nb.disabled=true;const m=pairRound(t);await W(tdoc(t.id).update({round:cur+1,matches:[...ms,...m]}),`Turno ${cur+1} generato`)};
- const cb=$('#mClose');if(cb)cb.onclick=async()=>{if(cb.textContent.indexOf('Conferma')<0){cb.textContent='Conferma chiusura';return}await W(tdoc(t.id).update({status:'closed',final:standings(t).map(s=>s.id)}),'Torneo chiuso: punti assegnati')}}
+ const del=$('#mDel');if(del)del.onclick=async()=>{if(del.textContent!=='Conferma eliminazione'){del.textContent='Conferma eliminazione';return}const id=t.id;selT=null;await W(sb.from('tournaments').delete().eq('id',id),'Torneo eliminato')};
+ const ab=$('#mAddBtn');if(ab)ab.onclick=async()=>{const id=$('#mAdd').value;if(!id)return;if(E.length>=+t.max)return toast('Torneo al completo');await W(sb.from('registrations').insert({tournament_id:t.id,player_id:id}))};
+ box.querySelectorAll('[data-unreg]').forEach(b=>b.onclick=()=>W(sb.from('registrations').delete().eq('tournament_id',t.id).eq('player_id',b.dataset.unreg)));
+ const sbtn=$('#mStart');if(sbtn)sbtn.onclick=async()=>{sbtn.disabled=true;const m=pairRound({...t,round:0,matches:[]});
+  const r1=await sb.from('matches').insert(m);if(r1.error){sbtn.disabled=false;return toast(errMsg(r1.error))}
+  await W(sb.from('tournaments').update({status:'running',round:1}).eq('id',t.id),'Turno 1 generato')};
+ box.querySelectorAll('[data-save]').forEach(b=>b.onclick=async()=>{const id=b.dataset.save,a=$('#sa_'+id).value,c=$('#sb_'+id).value;
+  if(a===''||c==='')return toast('Inserisci i punti di entrambi');if(+a===+c)return toast('Il match non può finire in parità');
+  b.disabled=true;$('#sa_'+id).removeAttribute('data-dirty');$('#sb_'+id).removeAttribute('data-dirty');await W(sb.from('matches').update({sa:+a,sb:+c}).eq('id',id),'Risultato salvato')});
+ const nb=$('#mNext');if(nb)nb.onclick=async()=>{nb.disabled=true;const m=pairRound(t);const r1=await sb.from('matches').insert(m);if(r1.error){nb.disabled=false;return toast(errMsg(r1.error))}
+  await W(sb.from('tournaments').update({round:cur+1}).eq('id',t.id),`Turno ${cur+1} generato`)};
+ const cb=$('#mClose');if(cb)cb.onclick=async()=>{if(cb.textContent.indexOf('Conferma')<0){cb.textContent='Conferma chiusura';return}await W(sb.from('tournaments').update({status:'closed',final:standings(t).map(s=>s.id)}).eq('id',t.id),'Torneo chiuso: punti assegnati')}}
 
 /* ---------- live ---------- */
 const F=[['Spin',1],['Over',2],['Burst',2],['Xtreme',3]];let S={A:0,B:0},hist=[],raw=[];
@@ -513,16 +620,17 @@ $('#contact').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);con
  $('#cOut').innerHTML=`<div class="ok">Messaggio pronto. Copialo e invialo sul nostro gruppo o via email.</div><pre style="white-space:pre-wrap;background:var(--bg);padding:12px;border-radius:10px">${esc(txt)}</pre><button type="button" class="btn ghost" id="cp">Copia</button>`;
  $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('#cp').textContent='Copiato'}catch{$('#cp').textContent='Seleziona e copia a mano'}}};
 
-/* ---------- render e database ---------- */
-function renderAll(){drawClubs();drawHome();drawT();drawR();drawStats();drawG();setAccess()}
+/* ---------- avvio ---------- */
+function renderAll(){drawClubs();drawHome();drawT();drawR();drawStats();drawG();drawAccount();setAccess()}
 renderAll();route();
-(async()=>{if(typeof claude==='undefined'||!claude.use)return;
- try{db=await claude.use('db');user=await claude.use('user')}catch{db=null}
- if(!db)return;live=true;
- try{const c=user?await user.can('data.write'):null;canW=c!==false}catch{canW=true}
- const timer=setTimeout(()=>toast('Non riesco a raggiungere i dati della lega: potrebbero non essere aggiornati.'),10000);
- const sub=(k,col)=>db.collection(col).onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(timer);D[k]=s.docs.map(d=>({id:d.id,...d.data()}));renderAll()},e=>{clearTimeout(timer);if(e.code==='revoked'){live=false;renderAll()}});
- sub('clubs','clubs');sub('players','players');sub('tours','tournaments');renderAll()})();
+if(sb){
+ const h=location.hash;if(/error_description=/.test(h)){const m=decodeURIComponent((h.match(/error_description=([^&]*)/)||[])[1]||'').replace(/\+/g,' ');toast(/expired/i.test(m)?'Il link è scaduto o è già stato usato: richiedine uno nuovo.':'Errore: '+m)}
+ sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){recovery=true;location.hash='account'}
+  if(ev==='SIGNED_IN'&&/access_token|code=/.test(location.href)){history.replaceState(null,'',location.pathname+'#account');route()}
+  setTimeout(()=>{refreshAuth();if(ev==='SIGNED_IN'||ev==='SIGNED_OUT')load()},0)});
+ load().then(refreshAuth);
+ setInterval(()=>{if(!document.hidden&&!$('#tmgr .sc[data-dirty]'))load()},60000);
+}
 
 }
 </script>
