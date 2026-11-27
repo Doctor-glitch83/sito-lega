@@ -145,12 +145,15 @@ footer a{color:var(--gold);margin-right:14px}
 .toggle{display:flex;align-items:center;gap:10px;font-weight:700}.toggle input{width:22px;height:22px;min-height:0}
 .podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end;margin:6px 0 24px;max-width:760px;margin-inline:auto}
 .podium div{background:var(--card);border:1px solid var(--line);border-radius:18px 18px 0 0;text-align:center;padding:16px 10px 0;display:flex;flex-direction:column;align-items:center;gap:6px}
-.podium .av{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:700 24px "Chakra Petch";color:#fff}
+.avi{border-radius:50%;object-fit:cover;display:inline-grid;place-items:center;font-family:"Chakra Petch",sans-serif;font-weight:700;color:#fff;flex:none;vertical-align:middle;background:var(--line)}
+.who{display:inline-flex;align-items:center;gap:10px}.avrow{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:12px 0 4px}
+.avi.big{box-shadow:0 0 0 4px var(--card),0 0 0 7px var(--gold)}#loginBtn{gap:8px}.mini-av{box-shadow:0 0 0 2px #fff}
+.podium .av{width:64px;height:64px;font-size:24px}
 .podium b{font-size:17px;overflow-wrap:anywhere}.podium .pts{color:var(--soft);font-size:14px}
 .podium .step{width:100%;margin-top:10px;border-radius:12px 12px 0 0;display:grid;place-items:center;font:400 34px Graduate,serif;color:var(--black)}
 .podium .p1 .step{height:110px;background:linear-gradient(#f7d774,#d9a62e)}.podium .p2 .step{height:80px;background:linear-gradient(#eef0f4,#b8bfca)}.podium .p3 .step{height:60px;background:linear-gradient(#f0b98a,#b8743f)}
 .podium .p1 .av{box-shadow:0 0 0 4px #f7d774}.podium .p2 .av{box-shadow:0 0 0 4px #cfd5de}.podium .p3 .av{box-shadow:0 0 0 4px #e0a274}
-@media(max-width:600px){.podium .av{width:48px;height:48px;font-size:18px}.podium .step{font-size:24px}.podium .p1 .step{height:80px}.podium .p2 .step{height:58px}.podium .p3 .step{height:44px}}
+@media(max-width:600px){.podium .av{width:48px!important;height:48px!important;font-size:18px!important}.podium .step{font-size:24px}.podium .p1 .step{height:80px}.podium .p2 .step{height:58px}.podium .p3 .step{height:44px}}
 
 /* --- profondità per le sezioni chiare --- */
 body{background:radial-gradient(1100px 620px at 8% 0%,color-mix(in srgb,var(--brand) 13%,transparent),transparent 70%),radial-gradient(900px 560px at 100% 35%,color-mix(in srgb,var(--gold) 13%,transparent),transparent 70%),radial-gradient(900px 600px at 20% 95%,color-mix(in srgb,var(--red) 9%,transparent),transparent 70%),var(--bg);background-attachment:fixed}
@@ -467,7 +470,7 @@ async function load(){if(!sb)return;
  const [c,p,t,r,m]=await Promise.all([sb.from('clubs').select('*'),sb.from('players').select('*'),sb.from('tournaments').select('*'),sb.from('registrations').select('*').order('created_at'),sb.from('matches').select('*').order('created_at')]);
  const err=[c,p,t,r,m].find(x=>x.error);if(err){toast('Non riesco a leggere i dati della lega.');return}
  D.clubs=c.data.map(x=>({id:x.id,name:x.name,city:x.city,prov:x.prov,desc:x.descr,insta:x.insta,contact:x.contact,approved:x.approved,owner:x.owner}));
- D.players=p.data.map(x=>({id:x.id,nick:x.nick,city:x.city,club:x.club_id,user_id:x.user_id}));
+ D.players=p.data.map(x=>({id:x.id,nick:x.nick,city:x.city,club:x.club_id,user_id:x.user_id,avatar:/^https:\/\//.test(x.avatar_url||'')?x.avatar_url:null}));
  D.tours=t.data.map(x=>({id:x.id,name:x.name,date:x.starts_at,where:x.place,type:x.type,fee:+x.fee,max:x.max_players,rounds:x.rounds,club:x.club_id,status:x.status,round:x.round,final:x.final||[],
   entrants:r.data.filter(y=>y.tournament_id===x.id).map(y=>y.player_id),
   matches:m.data.filter(y=>y.tournament_id===x.id).map(y=>({id:y.id,r:y.round,a:y.a,b:y.b,sa:y.sa,sb:y.sb}))}));
@@ -480,7 +483,7 @@ async function refreshAuth(){if(!sb)return;const {data}=await sb.auth.getSession
   const o=await sb.from('organizers').select('user_id').eq('user_id',me.id).maybeSingle();isOrgUser=!!o.data}
  else{aal={cur:'aal1',next:'aal1'};factors=[];isOrgUser=false}
  myPlayer=me?D.players.find(p=>p.user_id===me.id)||null:null;
- const b=$('#loginBtn');b.textContent=me?(myPlayer?.nick||'Il mio profilo'):'Accedi';
+ const b=$('#loginBtn');if(me&&myPlayer){b.innerHTML=avatar(myPlayer.nick,myPlayer.avatar,28,'mini-av')+'<span>'+esc(myPlayer.nick)+'</span>'}else b.textContent=me?'Il mio profilo':'Accedi';
  $('#gestLink').hidden=!isOrgUser;renderAll()}
 const needMfa=()=>me&&aal.next==='aal2'&&aal.cur!=='aal2';
 
@@ -515,7 +518,7 @@ function drawAccount(){const box=$('#accBox');if(!box)return;
  const clubOpts='<option value="">Nessun club</option>'+pubClubs().map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
  const myRegs=myPlayer?D.tours.filter(t=>t.entrants.includes(myPlayer.id)).sort((a,b)=>dt(b.date)-dt(a.date)):[];
  const myClubs=D.clubs.filter(c=>c.owner===me.id);
- let h=`<div class="card" style="margin-bottom:16px"><h3>Profilo blader</h3>${myPlayer?'':'<p class="note">Completa il profilo per iscriverti ai tornei.</p>'}
+ let h=`<div class="card" style="margin-bottom:16px"><h3>Profilo blader</h3>${myPlayer?`<div class="avrow">${avatar(myPlayer.nick,myPlayer.avatar,96,'big')}<div style="display:grid;gap:8px"><label class="chip" style="display:inline-flex;align-items:center;cursor:pointer;justify-self:start">${myPlayer.avatar?'Cambia foto':'Carica una foto'}<input type="file" id="upAv" accept="image/png,image/jpeg,image/webp" hidden></label>${myPlayer.avatar?'<button type="button" class="chip" id="rmAv" style="justify-self:start">Rimuovi foto</button>':''}<span class="note">Viene ritagliata a quadrato e ridotta in automatico. Usa un'immagine adatta a tutti: gli organizzatori possono rimuoverla.</span></div></div>`:'<p class="note">Completa il profilo per iscriverti ai tornei e caricare la tua foto.</p>'}
   <form class="form" id="fProf" style="margin-top:10px"><label>Nickname<input name="nick" required minlength="2" maxlength="30" value="${esc(myPlayer?.nick||'')}"></label><label>Città<input name="city" maxlength="60" value="${esc(myPlayer?.city||'')}"></label><label class="full">Club<select name="club">${clubOpts}</select></label><button class="btn full">${myPlayer?'Salva profilo':'Crea profilo'}</button></form></div>`;
  h+=`<div class="card" style="margin-bottom:16px"><h3>Verifica in due passaggi</h3>`;
  if(factors.length)h+=`<p class="ok" style="margin:10px 0">Attiva: a ogni accesso ti chiederemo il codice dell'app di autenticazione.</p><button class="btn del" id="mfaOff">Disattiva</button>`;
@@ -532,6 +535,8 @@ function drawAccount(){const box=$('#accBox');if(!box)return;
   <button class="btn ghost" id="logout">Esci</button>`;
  box.innerHTML=h;
  const f=$('#fProf');f.club.value=myPlayer?.club||'';
+ const ua=$('#upAv');if(ua)ua.onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;toast('Caricamento della foto…');const u=await upload(file,'avatars/'+me.id,400,true);if(u)await W(sb.from('players').update({avatar_url:u}).eq('id',myPlayer.id),'Foto aggiornata');refreshAuth()};
+ const ra=$('#rmAv');if(ra)ra.onclick=async()=>{await W(sb.from('players').update({avatar_url:null}).eq('id',myPlayer.id),'Foto rimossa');refreshAuth()};
  f.onsubmit=async e=>{e.preventDefault();const v={nick:f.nick.value.trim(),city:f.city.value.trim()||null,club_id:f.club.value||null};
   if(myPlayer)await W(sb.from('players').update(v).eq('id',myPlayer.id),'Profilo aggiornato');else await W(sb.from('players').insert({...v,user_id:me.id}),'Profilo creato');refreshAuth()};
  $('#fMyClub').onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));
@@ -561,7 +566,7 @@ function pairRound(t){let st=standings(t);if(!t.round)st=st.map(v=>[Math.random(
  const r=(t.round||0)+1;return[...pairs.map(([a,b])=>({tournament_id:t.id,round:r,a,b,sa:null,sb:null})),...(bye?[{tournament_id:t.id,round:r,a:bye,b:null,sa:4,sb:0}]:[])]}
 
 /* ---------- classifica ---------- */
-function ranking(){if(demo())return demoRank;const R={};D.players.forEach(p=>R[p.id]={id:p.id,name:p.nick,club:p.club,t:0,w:0,p:0,mw:0,ml:0,pts:0});
+function ranking(){if(demo())return demoRank;const R={};D.players.forEach(p=>R[p.id]={id:p.id,name:p.nick,avatar:p.avatar,club:p.club,t:0,w:0,p:0,mw:0,ml:0,pts:0});
  D.tours.filter(t=>t.status==='closed'&&COUNTS(t.type)).forEach(t=>{(t.final||[]).forEach((id,i)=>{const r=R[id];if(!r)return;r.t++;r.pts+=PTS(i+1);if(i===0)r.w++;if(i<3)r.p++});
   (t.matches||[]).forEach(m=>{if(m.b==null||m.sa==null)return;const aw=m.sa>m.sb,a=R[m.a],b=R[m.b];if(a)aw?a.mw++:a.ml++;if(b)aw?b.ml++:b.mw++})});
  return Object.values(R).map(r=>({...r,wr:r.mw+r.ml?Math.round(r.mw/(r.mw+r.ml)*100):0})).sort((a,b)=>b.pts-a.pts||b.wr-a.wr||a.name.localeCompare(b.name)).map((r,i)=>({...r,pos:i+1}))}
@@ -629,13 +634,14 @@ function openT(id){const t=T().find(x=>x.id===id);if(!t)return;const d=dt(t.date
 let page=0,sk='pos',dir=1;const PER=12;
 const avCol=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))%360;return`hsl(${h} 55% 42%)`};
 const ini=n=>String(n||'?').replace(/[^\p{L}\p{N}]/gu,'').slice(0,2).toUpperCase()||'?';
+const avatar=(name,url,size,cls='')=>url?`<img class="avi ${cls}" src="${esc(url)}" alt="" width="${size}" height="${size}" loading="lazy">`:`<span class="avi ${cls}" style="width:${size}px;height:${size}px;background:${avCol(name)};font-size:${Math.round(size*.38)}px">${esc(ini(name))}</span>`;
 function drawPodium(R,show){const p=$('#podium');const top=R.filter(r=>r.pts>0).slice(0,3);if(!show||top.length<3){p.innerHTML='';p.hidden=true;return}p.hidden=false;
- const cell=(r,k)=>`<div class="p${k}"><span class="av" style="background:${avCol(r.name)}">${esc(ini(r.name))}</span><b>${esc(r.name)}</b><span class="pts">${r.pts} punti · ${esc(cn(r.club))}</span><span class="step">${k}</span></div>`;
+ const cell=(r,k)=>`<div class="p${k}">${avatar(r.name,r.avatar,64,'av')}<b>${esc(r.name)}</b><span class="pts">${r.pts} punti · ${esc(cn(r.club))}</span><span class="step">${k}</span></div>`;
  p.innerHTML=cell(top[1],2)+cell(top[0],1)+cell(top[2],3)}
 function drawR(){const q=$('#q').value.toLowerCase(),cf=$('#clubF').value,R=ranking();drawPodium(R,!q&&!cf&&page===0);
  let L=R.filter(p=>(!cf||p.club===cf)&&(p.name.toLowerCase().includes(q)||cn(p.club).toLowerCase().includes(q)));
  L.sort((a,b)=>(a[sk]>b[sk]?1:a[sk]<b[sk]?-1:0)*dir);const pages=Math.max(1,Math.ceil(L.length/PER));page=Math.min(page,pages-1);
- $('#rank tbody').innerHTML=L.slice(page*PER,page*PER+PER).map(p=>`<tr><td class="pos">${p.pos<=3?`<span class="medal">${p.pos}</span>`:'#'+p.pos}</td><td><b>${esc(p.name)}</b></td><td class="city">${esc(cn(p.club))}</td><td class="n">${p.t}</td><td class="n">${p.w||'—'}</td><td class="n">${p.p}</td><td class="n">${p.wr}%</td><td class="n"><b>${p.pts}</b></td></tr>`).join('')||'<tr><td colspan="8">Nessun blader trovato.</td></tr>';
+ $('#rank tbody').innerHTML=L.slice(page*PER,page*PER+PER).map(p=>`<tr><td class="pos">${p.pos<=3?`<span class="medal">${p.pos}</span>`:'#'+p.pos}</td><td><span class="who">${avatar(p.name,p.avatar,30)}<b>${esc(p.name)}</b></span></td><td class="city">${esc(cn(p.club))}</td><td class="n">${p.t}</td><td class="n">${p.w||'—'}</td><td class="n">${p.p}</td><td class="n">${p.wr}%</td><td class="n"><b>${p.pts}</b></td></tr>`).join('')||'<tr><td colspan="8">Nessun blader trovato.</td></tr>';
  $('#pinfo').textContent=`${L.length?page*PER+1:0}-${Math.min(L.length,page*PER+PER)} di ${L.length} · pagina ${page+1}/${pages}`;$('#prev').disabled=page===0;$('#next').disabled=page>=pages-1}
 $('#q').oninput=()=>{page=0;drawR()};$('#clubF').onchange=()=>{page=0;drawR()};$('#prev').onclick=()=>{page--;drawR()};$('#next').onclick=()=>{page++;drawR()};
 $$('#rank th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;dir=sk===k?-dir:(['pos','name','club'].includes(k)?1:-1);sk=k;drawR()});
@@ -675,12 +681,12 @@ function drawG(){
  const cl=[...D.clubs].sort((a,b)=>(a.approved-b.approved)||a.name.localeCompare(b.name));
  $('#gClubs').innerHTML=cl.map(c=>`<div class="li"><div><b>${esc(c.name)}</b> ${c.approved?'':'<span class="tag">Da approvare</span>'}<div class="meta">${esc(c.city)} (${esc(c.prov)})${c.contact?' · '+esc(c.contact):''}${c.insta?' · '+esc(c.insta):''} · ${D.players.filter(p=>p.club===c.id).length} giocatori</div></div>${canW()?`<div style="display:flex;gap:6px">${c.approved?'':`<button class="mini btn" data-appc="${esc(c.id)}">Approva</button>`}<button class="mini del" data-delc="${esc(c.id)}">Elimina</button></div>`:''}</div>`).join('')||'<p class="note">Nessun club iscritto.</p>';
  const q=($('#gpq').value||'').toLowerCase();
- $('#gPlayers').innerHTML=D.players.filter(p=>(p.nick+' '+(p.city||'')).toLowerCase().includes(q)).sort((a,b)=>a.nick.localeCompare(b.nick)).map(p=>`<div class="li"><div><b>${esc(p.nick)}</b> ${p.user_id?'<span class="tag f">Con account</span>':''}<div class="meta">${esc(p.city||'')} · ${esc(cn(p.club))}</div></div>${canW()?`<button class="mini del" data-delp="${esc(p.id)}">Elimina</button>`:''}</div>`).join('')||'<p class="note">Nessun giocatore.</p>';
+ $('#gPlayers').innerHTML=D.players.filter(p=>(p.nick+' '+(p.city||'')).toLowerCase().includes(q)).sort((a,b)=>a.nick.localeCompare(b.nick)).map(p=>`<div class="li"><div class="who">${avatar(p.nick,p.avatar,40)}<div><b>${esc(p.nick)}</b> ${p.user_id?'<span class="tag f">Con account</span>':''}<div class="meta">${esc(p.city||'')} · ${esc(cn(p.club))}</div></div></div>${canW()?`<div style="display:flex;gap:6px">${p.avatar?`<button class="mini chip" data-rmav="${esc(p.id)}">Rimuovi foto</button>`:''}<button class="mini del" data-delp="${esc(p.id)}">Elimina</button></div>`:''}</div>`).join('')||'<p class="note">Nessun giocatore.</p>';
  $('#gTours').innerHTML=[...D.tours].sort((a,b)=>dt(b.date)-dt(a.date)).map(t=>`<div class="li"><div><b>${esc(t.name)}</b><div class="meta">${dt(t.date).toLocaleDateString('it-IT')} · ${esc(t.type)} · ${(t.entrants||[]).length}/${esc(t.max)} iscritti</div></div><div style="display:flex;gap:8px;align-items:center">${stTag(t)}<button class="mini btn" data-man="${esc(t.id)}">Gestisci</button></div></div>`).join('')||'<p class="note">Nessun torneo creato.</p>';
  drawMgr()}
 $('#gpq').oninput=drawG;
 let confirmDel=null;
-document.addEventListener('click',async e=>{const t=e.target.closest('[data-delc],[data-delp],[data-man],[data-appc]');if(!t)return;
+document.addEventListener('click',async e=>{const rm=e.target.closest('[data-rmav]');if(rm)return W(sb.from('players').update({avatar_url:null}).eq('id',rm.dataset.rmav),'Foto rimossa');const t=e.target.closest('[data-delc],[data-delp],[data-man],[data-appc]');if(!t)return;
  if(t.dataset.man){selT=t.dataset.man;drawMgr();$('#tmgr').scrollIntoView({behavior:'smooth'});return}
  if(t.dataset.appc)return W(sb.from('clubs').update({approved:true}).eq('id',t.dataset.appc),'Club approvato');
  const key=t.dataset.delc?'c'+t.dataset.delc:'p'+t.dataset.delp;
@@ -787,14 +793,15 @@ function drawArticle(){const h=location.hash.slice(1);if(!h.startsWith('articolo
  box.innerHTML=`<a class="chip" href="#articoli" style="display:inline-flex;align-items:center;text-decoration:none">← Tutti gli articoli</a><p class="meta" style="margin-top:20px">${fmtD(a.published_at||a.created_at)}${a.published?'':' · <b>Bozza</b>'}</p><h1>${esc(a.title)}</h1>${a.summary?`<p class="lead" style="font-size:19px;color:var(--soft)">${esc(a.summary)}</p>`:''}${safeUrl(a.cover_url)?`<img class="cover" src="${esc(a.cover_url)}" alt="">`:''}<div class="body">${paras(a.body)}</div>`}
 
 /* immagini: ridimensionate nel browser prima del caricamento */
-async function shrink(file,max){if(!/^image\/(png|jpe?g|webp)$/.test(file.type))return file;
- try{const bmp=await createImageBitmap(file);const k=Math.min(1,max/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
-  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),'image/webp',.86))}catch{return file}}
-async function upload(file,folder,max=1600){if(!file)return null;if(file.size>15e6){toast('Immagine troppo grande (massimo 15 MB)');return null}
- const blob=await shrink(file,max);const ext=blob.type==='image/webp'?'webp':blob.type==='image/png'?'png':'jpg';
+async function shrink(file,max,square=false){if(!/^image\/(png|jpe?g|webp)$/.test(file.type))return file;
+ try{const bmp=await createImageBitmap(file);let sx=0,sy=0,sw=bmp.width,sh=bmp.height;if(square){const m=Math.min(sw,sh);sx=(sw-m)/2;sy=(sh-m)/2;sw=sh=m}
+  const k=Math.min(1,max/Math.max(sw,sh));const c=document.createElement('canvas');c.width=Math.round(sw*k);c.height=Math.round(sh*k);
+  c.getContext('2d').drawImage(bmp,sx,sy,sw,sh,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),'image/webp',.86))}catch{return file}}
+async function upload(file,folder,max=1600,square=false){if(!file)return null;if(file.size>15e6){toast('Immagine troppo grande (massimo 15 MB)');return null}
+ const blob=await shrink(file,max,square);const ext=blob.type==='image/webp'?'webp':blob.type==='image/png'?'png':'jpg';
  const path=`${folder}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
  const {error}=await sb.storage.from('media').upload(path,blob,{contentType:blob.type,upsert:false});
- if(error){toast(/row-level|unauthorized|403/i.test(error.message)?'Permesso negato: serve un organizzatore con la verifica in due passaggi.':'Caricamento non riuscito: '+error.message);return null}
+ if(error){toast(/row-level|unauthorized|403/i.test(error.message)?(folder.startsWith('avatars/')?'Caricamento della foto non consentito: riprova dopo aver rifatto l\'accesso.':'Permesso negato: serve un organizzatore con la verifica in due passaggi.'):'Caricamento non riuscito: '+error.message);return null}
  return sb.storage.from('media').getPublicUrl(path).data.publicUrl}
 
 /* pannello Sito */
