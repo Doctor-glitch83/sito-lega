@@ -133,7 +133,7 @@ footer a{color:var(--gold);margin-right:14px}
  <a class="brand" href="#home"><img src="logo.webp" alt="Logo Sbummetex League"><span>Sbummetex League<small>Beyblade X club</small></span></a>
  <button id="burger" aria-label="Apri menu" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
  <div class="menu" id="menu">
-  <a href="#home">Home</a><a href="#classifica">Classifica</a><a href="#tornei">Tornei</a><a href="#club">Club</a><a href="#live">Live</a><a href="#statistiche">Statistiche</a><a href="#regolamento">Regolamento</a><a href="#underground" class="ug">Underground</a><a href="#supporto">Supporto</a><a href="#gestione" id="gestLink" hidden>Gestione</a>
+  <a href="#home">Home</a><a href="#classifica">Classifica</a><a href="#tornei">Tornei</a><a href="#club">Club</a><a href="#live">Live</a><a href="#statistiche">Statistiche</a><a href="#regolamento">Regolamento</a><a href="#sfide" class="ug">Sfide libere</a><a href="#supporto">Supporto</a><a href="#gestione" id="gestLink" hidden>Gestione</a>
  </div>
  <a class="btn" id="loginBtn" href="#account">Accedi</a>
 </nav></header>
@@ -153,12 +153,12 @@ footer a{color:var(--gold);margin-right:14px}
  </div></div>
  <div class="band stats"><div class="wrap" id="stats"></div></div>
  <div class="band feat"><div class="wrap">
-  <div class="head"><div><h2>Cosa trovi nella lega</h2><p class="sub">Quattro modi di giocare, un unico punteggio di club.</p></div></div>
+  <div class="head"><div><h2>Come si gioca da noi</h2><p class="sub">Dalla serata tra amici alla finale di stagione: scegli il tuo modo di scendere in arena.</p></div></div>
   <div class="grid">
-   <a class="card" href="#tornei" style="text-decoration:none"><svg viewBox="0 0 44 44"><path d="M12 6h20v10a10 10 0 0 1-20 0z" fill="#d6a54a"/><path d="M16 32h12v6H16z" fill="#3b2414"/><path d="M20 26h4v6h-4z" fill="#3b2414"/></svg><h3>Tornei e ranking</h3><p class="sub">Iscriviti alle tappe, accumula punti vittoria e scala la classifica della lega.</p></a>
-   <a class="card" href="#live" style="text-decoration:none"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="#d6a54a" stroke-width="4"/><circle cx="22" cy="22" r="7" fill="#c4452f"/></svg><h3>Live match control</h3><p class="sub">Segnapunti in tempo reale per ogni arena, con il conteggio dei finish.</p></a>
-   <a class="card" href="#underground" style="text-decoration:none"><svg viewBox="0 0 44 44"><path d="M6 36L22 6l16 30z" fill="#3b2414"/><path d="M22 16v10" stroke="#d6a54a" stroke-width="4" stroke-linecap="round"/><circle cx="22" cy="31" r="2.5" fill="#d6a54a"/></svg><h3>Underground zone</h3><p class="sub">Sfide spontanee e tornei autogestiti, fuori dalla classifica ufficiale.</p></a>
-   <a class="card" href="#home-champ" style="text-decoration:none"><svg viewBox="0 0 44 44"><path d="M22 4l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#d6a54a"/></svg><h3>Sbummetex Masters</h3><p class="sub">Le tappe che radunano tutta la community per il titolo di stagione.</p></a>
+   <a class="card" href="#tornei" style="text-decoration:none"><svg viewBox="0 0 44 44"><path d="M12 6h20v10a10 10 0 0 1-20 0z" fill="#d6a54a"/><path d="M16 32h12v6H16z" fill="#3b2414"/><path d="M20 26h4v6h-4z" fill="#3b2414"/></svg><h3>Tornei a punti</h3><p class="sub">Ogni torneo Ranked porta punti in classifica: più giochi, più sali.</p></a>
+   <a class="card" href="#live" style="text-decoration:none"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="#d6a54a" stroke-width="4"/><circle cx="22" cy="22" r="7" fill="#c4452f"/></svg><h3>Arena live</h3><p class="sub">Il tabellone digitale da usare a bordo stadio: tocchi il finish e il punteggio si aggiorna.</p></a>
+   <a class="card" href="#sfide" style="text-decoration:none"><svg viewBox="0 0 44 44"><path d="M6 36L22 6l16 30z" fill="#3b2414"/><path d="M22 16v10" stroke="#d6a54a" stroke-width="4" stroke-linecap="round"/><circle cx="22" cy="31" r="2.5" fill="#d6a54a"/></svg><h3>Sfide libere</h3><p class="sub">Duelli improvvisati e serate organizzate da voi, senza pressione e senza classifica.</p></a>
+   <a class="card" href="#home-champ" style="text-decoration:none"><svg viewBox="0 0 44 44"><path d="M22 4l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#d6a54a"/></svg><h3>Sbummetex Masters</h3><p class="sub">Gli appuntamenti più grandi dell'anno, dove si decide chi porta a casa il titolo.</p></a>
   </div>
  </div></div>
  <div class="band" style="padding-top:0"><div class="wrap">
@@ -166,11 +166,11 @@ footer a{color:var(--gold);margin-right:14px}
   <div class="tours" id="homeTours"></div>
  </div></div>
  <div class="band champ" id="home-champ"><div class="wrap">
-  <div><span class="tag">Finale di stagione 2026-27</span><h2 style="margin-top:14px">Sbummetex Masters</h2><p style="font-size:18px;max-width:32em">I migliori blader della lega si affrontano in un girone all'italiana: 12 giocatori, 66 match, un solo campione.</p><a class="btn" href="#regolamento">Come qualificarsi</a></div>
-  <div class="qual"><div><b>8</b><span>Primi 8 della classifica ranked</span></div><div><b>1</b><span>Vincitore dell'Open di primavera</span></div><div><b>3</b><span>Vincitori delle tre tappe Masters</span></div></div>
+  <div><span class="tag">Finale di stagione 2026-27</span><h2 style="margin-top:14px">Sbummetex Masters</h2><p style="font-size:18px;max-width:32em">A fine stagione i blader più forti della lega si ritrovano per una giornata di finali. In palio il titolo di campione Sbummetex.</p><a class="btn" href="#regolamento">Leggi come si entra</a></div>
+  <div class="qual"><div><b>8</b><span>Posti assegnati dalla classifica di fine stagione</span></div><div><b>4</b><span>Posti per chi vince una tappa Masters</span></div></div>
  </div></div>
  <div class="band"><div class="wrap">
-  <div class="head"><div><h2>Scatti dalla community</h2><p class="sub">Spazio per le foto dei vostri tornei: per ora segnaposto illustrati.</p></div><div style="display:flex;gap:8px"><button class="chip" id="gPrev" aria-label="Foto precedente">‹</button><button class="chip" id="gNext" aria-label="Foto successiva">›</button></div></div>
+  <div class="head"><div><h2>Dalle nostre arene</h2><p class="sub">Qui arriveranno le foto delle vostre serate: per ora ci sono delle illustrazioni segnaposto.</p></div><div style="display:flex;gap:8px"><button class="chip" id="gPrev" aria-label="Foto precedente">‹</button><button class="chip" id="gNext" aria-label="Foto successiva">›</button></div></div>
   <div class="gal" id="gal"></div>
  </div></div>
 </section>
@@ -186,7 +186,7 @@ footer a{color:var(--gold);margin-right:14px}
 
 <!-- TORNEI -->
 <section data-view="tornei" class="band"><div class="wrap">
- <div class="head"><div><h1>Tornei e calendario</h1><p class="sub">Scegli una tappa e iscriviti in pochi secondi.</p></div></div>
+ <div class="head"><div><h1>Calendario</h1><p class="sub">Trova la prossima sfida e prenota il tuo posto.</p></div></div>
  <div class="tools" style="flex-wrap:wrap" id="tf"></div>
  <div class="tours" id="allTours"></div>
  <p class="note demoNote">Calendario di esempio, finché non viene creato il primo torneo.</p>
@@ -200,7 +200,7 @@ footer a{color:var(--gold);margin-right:14px}
 
 <!-- LIVE -->
 <section data-view="live" class="band"><div class="wrap">
- <div class="head"><div><h1>Live match control</h1><p class="sub">Segnapunti per l'arena: il primo a 4 punti vince il match.</p></div><select id="arenaSel" style="max-width:220px" aria-label="Arena"><option>Arena 1</option><option>Arena 2</option><option>Arena 3</option></select></div>
+ <div class="head"><div><h1>Arena live</h1><p class="sub">Tabellone per i match a bordo stadio: vince chi arriva per primo a 4 punti.</p></div><select id="arenaSel" style="max-width:220px" aria-label="Arena"><option>Arena 1</option><option>Arena 2</option><option>Arena 3</option></select></div>
  <div class="card">
   <div class="arena">
    <div><input id="pA" value="Blader A" aria-label="Nome giocatore A" style="text-align:center;font-weight:700"><div class="score" id="sA">0</div><div class="fin" data-p="A"></div></div>
@@ -208,13 +208,13 @@ footer a{color:var(--gold);margin-right:14px}
    <div><input id="pB" value="Blader B" aria-label="Nome giocatore B" style="text-align:center;font-weight:700"><div class="score" id="sB">0</div><div class="fin" data-p="B"></div></div>
   </div>
   <div style="display:flex;gap:10px;justify-content:center;margin:16px 0;flex-wrap:wrap"><button class="btn ghost" id="undo">Annulla ultimo</button><button class="btn dark" id="reset">Nuovo match</button></div>
-  <h3>Match feed</h3><div class="feed" id="feed" aria-live="polite"></div>
+  <h3>Cronaca del match</h3><div class="feed" id="feed" aria-live="polite"></div>
  </div>
 </div></section>
 
 <!-- STATISTICHE -->
 <section data-view="statistiche" class="band"><div class="wrap">
- <div class="head"><div><h1>Statistiche e metagame</h1><p class="sub">Come si vince nella lega, stagione in corso.</p></div></div>
+ <div class="head"><div><h1>Numeri della stagione</h1><p class="sub">Quali finish decidono i match e quali club stanno facendo più punti.</p></div></div>
  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
   <div class="card"><h3>Tipi di finish</h3><div id="finStat"></div></div>
   <div class="card"><h3>Tipologie più usate</h3><div id="typeStat"></div></div>
@@ -229,23 +229,23 @@ footer a{color:var(--gold);margin-right:14px}
  <details open><summary>Punteggio dei finish</summary><p>Spin finish 1 punto · Over finish 2 punti · Burst finish 2 punti · Xtreme finish 3 punti. Vince il match chi arriva per primo a 4 punti.</p></details>
  <details><summary>Formato dei tornei ranked</summary><p>Fase a gironi seguita da eliminazione diretta. Ogni giocatore registra un deck di 3 trottole diverse prima dell'inizio e non può modificarlo durante il torneo.</p></details>
  <details><summary>Punti classifica</summary><p>1° posto 20 punti, 2° 15, 3° e 4° 10, dal 5° all'8° 6, partecipazione 2. Nei tornei amichevoli i punti non valgono per la classifica.</p></details>
- <details><summary>Qualificazione ai Masters</summary><p>Si qualificano i primi 8 della classifica ranked a fine stagione, il vincitore dell'Open di primavera e i vincitori delle tre tappe Masters.</p></details>
+ <details><summary>Accesso ai Masters</summary><p>Alla giornata finale partecipano i primi 8 della classifica di fine stagione e chi ha vinto almeno una tappa Masters. Se un vincitore di tappa è già tra i primi 8, il posto passa al successivo in classifica.</p></details>
  <details><summary>Comportamento</summary><p>Rispetto per avversari, giudici e locali che ci ospitano. Lancio solo al via del giudice; due falsi lanci nello stesso round assegnano un punto all'avversario.</p></details>
  <p class="note">Testo di esempio da sostituire con il vostro regolamento.</p>
 </div></section>
 
-<!-- UNDERGROUND -->
-<section data-view="underground"><div class="band" style="background:var(--black);color:var(--cream)"><div class="wrap">
- <span class="tag u">Underground zone</span><h1 style="margin:14px 0 10px">Sfide libere, rispetto di strada</h1><p style="max-width:36em;font-size:18px">Niente quote, niente vincoli di club. Trova rivali negli spot della tua città, lancia duelli e scala i gradi del rispetto.</p>
+<!-- SFIDE LIBERE -->
+<section data-view="sfide"><div class="band" style="background:var(--black);color:var(--cream)"><div class="wrap">
+ <span class="tag u">Sfide libere</span><h1 style="margin:14px 0 10px">Si gioca anche fuori dai tornei</h1><p style="max-width:36em;font-size:18px">Una sfida al volo con un amico, una serata tra club o un torneo improvvisato: qui trovi i formati per giocare senza iscrizioni e senza quota.</p>
 </div></div>
 <div class="band"><div class="wrap">
  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
-  <div class="card"><h3>Re della strada</h3><p class="sub">Una sola arena e tutti in cerchio. Chi vince resta sul trono (+10 punti rispetto a vittoria, bonus serie fino a +30); chi perde cede una vita. Si parte con 3 vite, l'ultimo in piedi è il Re.</p></div>
-  <div class="card"><h3>Duello 1 contro 1</h3><p class="sub">Accordo libero tra due blader, match a 7 punti. Il risultato va registrato da entrambi per valere.</p></div>
-  <div class="card"><h3>Torneo autogestito</h3><p class="sub">Chiunque può organizzare un torneo in uno spot mappato: basta inserirlo in calendario.</p></div>
+  <div class="card"><h3>Chi vince resta</h3><p class="sub">Uno stadio, una fila di sfidanti. Chi vince rimane in pista e affronta il prossimo, chi perde torna in fondo alla fila. A fine serata vince chi ha messo in fila più vittorie consecutive.</p></div>
+  <div class="card"><h3>Sfida a due</h3><p class="sub">Due blader, le regole le decidete voi: al meglio di tre match, a 7 punti o con un deck a tema.</p></div>
+  <div class="card"><h3>Serata di club</h3><p class="sub">Il vostro club vuole organizzare una serata aperta? Chiedete a un organizzatore e la mettiamo in calendario.</p></div>
  </div>
- <h2 style="margin:32px 0 14px">I dominatori della strada</h2>
- <div class="scroll"><table class="stack" id="ugT"><thead><tr><th>Pos.</th><th>Blader</th><th>Grado</th><th class="n">Rispetto</th></tr></thead><tbody></tbody></table></div>
+ <h2 style="margin:32px 0 14px">I più attivi nelle sfide libere</h2>
+ <div class="scroll"><table class="stack" id="ugT"><thead><tr><th>Pos.</th><th>Blader</th><th>Livello</th><th class="n">Vittorie</th></tr></thead><tbody></tbody></table></div>
 </div></div></section>
 
 <!-- GESTIONE -->
@@ -328,7 +328,7 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clea
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,detectSessionInUrl:true}}):null;
 
 /* ---------- dati di esempio (finché il database è vuoto) ---------- */
-const demoClubs=[{id:'sbum',name:'Sbummetex HQ',city:'Catania',prov:'Catania',desc:'Il club fondatore della lega. Ritrovo ogni venerdì sera.'},{id:'vor',name:'Vortex Crew',city:'Palermo',prov:'Palermo',desc:'Allenamenti aperti a tutti il martedì.'},{id:'gal',name:'Galassia Bladers',city:'Messina',prov:'Messina',desc:'Club giovane, molto attivo nei tornei amichevoli.'},{id:'fen',name:'Fenice Rotante',city:'Siracusa',prov:'Siracusa',desc:'Specialisti di resistenza e difesa.'},{id:'tor',name:'Tornado Team',city:'Trapani',prov:'Trapani',desc:'Organizza le serate Underground del mese.'}];
+const demoClubs=[{id:'sbum',name:'Sbummetex HQ',city:'Catania',prov:'Catania',desc:'Il club fondatore della lega. Ritrovo ogni venerdì sera.'},{id:'vor',name:'Vortex Crew',city:'Palermo',prov:'Palermo',desc:'Allenamenti aperti a tutti il martedì.'},{id:'gal',name:'Galassia Bladers',city:'Messina',prov:'Messina',desc:'Club giovane, molto attivo nei tornei amichevoli.'},{id:'fen',name:'Fenice Rotante',city:'Siracusa',prov:'Siracusa',desc:'Specialisti di resistenza e difesa.'},{id:'tor',name:'Tornado Team',city:'Trapani',prov:'Trapani',desc:'Organizza ogni mese una serata di sfide libere.'}];
 const demoTours=[
  {id:'d1',date:'2026-12-04T18:00',name:'Torneo Ranked di dicembre',type:'Ranked',club:'sbum',fee:6,where:'Sede Sbummetex, sala grande',entrants:Array(18),max:32,status:'open'},
  {id:'d2',date:'2026-12-11T20:30',name:'Serata amichevole Vortex',type:'Amichevole',club:'vor',fee:5,where:'Fumetteria Vortex',entrants:Array(9),max:24,status:'open'},
@@ -482,7 +482,7 @@ let tf='Tutti';const types=['Tutti','Ranked','Amichevole','Underground','Masters
 function drawHome(){const up=upcoming();nextT=up.find(t=>dt(t.date)>new Date())||null;
  $('#nextName').textContent=nextT?nextT.name+' · '+dt(nextT.date).getDate()+' '+MESI[dt(nextT.date).getMonth()]:'In arrivo nuove date';tick();
  const closed=T().filter(t=>t.status==='closed').length;
- $('#stats').innerHTML=[[demo()?160:D.players.length,'Blader'],[C().length,'Club'],[demo()?38:closed,'Tornei svolti'],[up.length,'In arrivo']].map(([v,l])=>`<div><b>${v}</b>${l}</div>`).join('');
+ $('#stats').innerHTML=[[demo()?160:D.players.length,'Blader iscritti'],[C().length,'Club attivi'],[demo()?38:closed,'Tornei giocati'],[up.length,'Prossime date']].map(([v,l])=>`<div><b>${v}</b>${l}</div>`).join('');
  $('#homeTours').innerHTML=up.slice(0,4).map(tourRow).join('')||'<p class="card">Nessun torneo in programma al momento.</p>'}
 function drawT(){$('#tf').innerHTML=types.map(x=>`<button class="chip ${x===tf?'on':''}" data-tf="${x}" style="flex:0 0 auto">${x}</button>`).join('');
  const all=[...upcoming(),...T().filter(t=>t.status==='closed').sort((a,b)=>dt(b.date)-dt(a.date))];
@@ -610,11 +610,11 @@ function replay(){S={A:0,B:0};hist=[];for(const[p,v,n]of raw){S[p]+=v;const nm=$
 $$('.fin').forEach(f=>f.onclick=e=>{const b=e.target.closest('button');if(!b||S.A>=4||S.B>=4)return;raw.push([f.dataset.p,+b.dataset.f,b.dataset.n]);replay()});
 $('#undo').onclick=()=>{raw.pop();replay()};$('#reset').onclick=()=>{raw=[];replay()};replay();
 
-/* ---------- underground, galleria, contatti ---------- */
-const gradi=['Duellante dei vicoli','Lama di quartiere','Veterano degli spot'];
-$('#ugT tbody').innerHTML=demoRank.slice().sort((a,b)=>b.wr-a.wr).slice(0,8).map((p,i)=>`<tr><td class="pos">${i<3?`<span class="medal">${i+1}</span>`:'#'+(i+1)}</td><td><b>${esc(p.name)}</b></td><td class="city">${gradi[i%3]}</td><td class="n"><b>${720-i*61}</b></td></tr>`).join('');
+/* ---------- sfide libere, galleria, contatti ---------- */
+const gradi=['Veterano','Lanciatore','Apprendista'];
+$('#ugT tbody').innerHTML=demoRank.slice().sort((a,b)=>b.wr-a.wr).slice(0,8).map((p,i)=>`<tr><td class="pos">${i<3?`<span class="medal">${i+1}</span>`:'#'+(i+1)}</td><td><b>${esc(p.name)}</b></td><td class="city">${gradi[Math.min(2,Math.floor(i/3))]}</td><td class="n"><b>${42-i*4}</b></td></tr>`).join('');
 const pal=[['#d6a54a','#3b2414'],['#3b2414','#f6ecd6'],['#16110d','#d6a54a'],['#f6ecd6','#3b2414'],['#c4452f','#f6ecd6']];
-const caps=['Finale Ranked di ottobre','Serata amichevole','Re della strada, edizione estiva','Premiazione di stagione','Allenamento aperto'];
+const caps=['Finale Ranked di ottobre','Serata amichevole','Sfide libere in piazza','Premiazione di stagione','Allenamento aperto'];
 $('#gal').innerHTML=caps.map((c,i)=>`<figure><svg viewBox="0 0 300 200" role="img" aria-label="${c}"><rect width="300" height="200" fill="${pal[i][0]}"/><ellipse cx="150" cy="140" rx="${110-i*6}" ry="40" fill="${pal[i][1]}" opacity=".25"/><circle cx="${100+i*25}" cy="120" r="26" fill="${pal[i][1]}" opacity=".7"/><circle cx="${100+i*25}" cy="120" r="10" fill="${pal[i][0]}"/><path d="M${60+i*10} 70 q60 -30 140 0" stroke="${pal[i][1]}" stroke-width="4" fill="none" opacity=".5"/></svg><figcaption>${c}</figcaption></figure>`).join('');
 const gs=d=>{const g=$('#gal');g.scrollBy({left:d*g.clientWidth*.8,behavior:'smooth'})};$('#gPrev').onclick=()=>gs(-1);$('#gNext').onclick=()=>gs(1);
 $('#gal').tabIndex=0;$('#gal').onkeydown=e=>{if(e.key==='ArrowRight')gs(1);if(e.key==='ArrowLeft')gs(-1)};
