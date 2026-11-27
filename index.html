@@ -17,7 +17,7 @@
 --brand:#5b2a91;--gold:#9bd94a;--gold2:light-dark(#5b2a91,#b6ee6b);--brown:#2a1145;--black:#160b24;--line:light-dark(#e4ddef,#33244a);--cream:#eef3dc;--red:#a83bd1}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:120px}
+html{scroll-padding-top:calc(var(--hh,220px) + 8px)}body{padding-top:var(--hh,220px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.disp{font-family:"Chakra Petch",sans-serif;line-height:1.05;text-wrap:balance;margin:0}
 h1{font-size:clamp(36px,6vw,58px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:20px}
@@ -30,10 +30,10 @@ button,.btn{font:700 15px Figtree,sans-serif;min-height:44px;padding:0 20px;bord
 :focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
 input,select,textarea{font:16px Figtree,sans-serif;min-height:44px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);width:100%}
 /* header */
-header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header{position:fixed;top:0;left:0;right:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .nav{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:clamp(16px,2.4vw,40px);max-width:1440px;margin:0 auto;padding:10px clamp(12px,2vw,28px)}
 .brand{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;text-decoration:none;font:700 clamp(18px,1.8vw,24px)/1.1 "Chakra Petch",sans-serif;white-space:nowrap;letter-spacing:.01em;flex:none}
-.brand img{width:clamp(138px,15vw,192px);height:auto;filter:drop-shadow(0 3px 6px #2a114540)}
+.brand img{width:clamp(112px,11vw,150px);height:auto;filter:drop-shadow(0 3px 6px #2a114540)}
 .brand img{transition:width .25s ease}header.compact .brand img{width:72px}@media(prefers-reduced-motion:reduce){.brand img{transition:none}}
 .brand small{display:block;font:600 13px Figtree,sans-serif;color:var(--soft);margin-top:3px;letter-spacing:0}header.compact .brand small{display:none}
 .menu{display:flex;gap:2px;flex-wrap:nowrap}
@@ -65,7 +65,7 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 8
 .stats{background:var(--black);color:var(--cream)}
 .stats .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;text-align:center}
 .stats b{font:700 clamp(32px,5vw,48px) "Chakra Petch";color:var(--gold);display:block}
-@media(max-width:600px){.brand{font-size:15px;gap:4px}.brand img{width:108px}.nav{gap:8px}.brand small{display:none}#burger,#loginBtn{padding:0 12px}.stats .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .wrap{grid-template-columns:1fr}.art{order:-1}}
+@media(max-width:600px){.brand{font-size:15px;gap:4px}.brand img{width:84px}.nav{gap:8px}.brand small{display:none}#burger,#loginBtn{padding:0 12px}.stats .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .wrap{grid-template-columns:1fr}.art{order:-1}}
 .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
 .feat .card h3{margin-bottom:6px}.feat svg{width:44px;height:44px;margin-bottom:10px}
@@ -539,7 +539,10 @@ function route(){let h=location.hash.slice(1)||'home';if(h.includes('=')){h=/err
  $('#menu').classList.remove('open');$('#burger').setAttribute('aria-expanded','false');
  if(h===sec)window.scrollTo(0,0);else document.getElementById(h)?.scrollIntoView()}
 addEventListener('hashchange',route);
-const hdr=document.querySelector('header');addEventListener('scroll',()=>hdr.classList.toggle('compact',scrollY>80),{passive:true});
+const hdr=document.querySelector('header');
+const setHH=()=>{if(!hdr.classList.contains('compact'))document.documentElement.style.setProperty('--hh',hdr.offsetHeight+'px')};
+new ResizeObserver(setHH).observe(hdr);setHH();
+addEventListener('scroll',()=>{const c=hdr.classList.contains('compact');if(!c&&scrollY>160)hdr.classList.add('compact');else if(c&&scrollY<40)hdr.classList.remove('compact')},{passive:true});
 $('#burger').onclick=()=>{const o=$('#menu').classList.toggle('open');$('#burger').setAttribute('aria-expanded',o)};
 
 /* ---------- home e tornei ---------- */
