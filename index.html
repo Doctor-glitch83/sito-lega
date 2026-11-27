@@ -317,6 +317,7 @@ footer a{color:var(--gold);margin-right:14px}
 {
 const SB_URL='https://jkxptugnxarphsyzlske.supabase.co',SB_KEY='sb_publishable_KNHUylIn0od5hU_oo0ACHg_UQVlQdU0';
 const SITE=location.origin+location.pathname;
+const GOOGLE_ON=false; // diventa true quando l'accesso con Google è configurato in Supabase
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MESI=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
@@ -386,6 +387,7 @@ function drawAccount(){const box=$('#accBox');if(!box)return;
    <form id="fUp" hidden style="display:grid;gap:10px"><label>Email<input type="email" name="email" required autocomplete="email"></label><label>Password (almeno 8 caratteri)<input type="password" name="pw" minlength="8" required autocomplete="new-password"></label><label>Ripeti la password<input type="password" name="pw2" minlength="8" required autocomplete="new-password"></label><button class="btn">Crea account</button><p class="note">Ti manderemo un'email con il link per confermare l'indirizzo: l'account si attiva solo dopo la conferma.</p></form>
    <div id="accOut"></div></div>`;
   $('#accTabs').onclick=e=>{const b=e.target.closest('[data-at]');if(!b)return;$$('#accTabs .chip').forEach(c=>c.classList.toggle('on',c===b));$('#fIn').hidden=b.dataset.at!=='in';$('#fUp').hidden=b.dataset.at!=='up'};
+  if(!GOOGLE_ON){const g=$('#gBtn');g.disabled=true;g.title='In arrivo';g.insertAdjacentHTML('beforeend',' <span class="note">(in arrivo)</span>')}
   $('#gBtn').onclick=async()=>{const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:SITE}});if(error)toast(/provider is not enabled/i.test(error.message)?'Accesso con Google non ancora attivo.':errMsg(error))};
   $('#fIn').onsubmit=async e=>{e.preventDefault();const f=e.target;const {error}=await sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.pw.value});
    if(error){toast(/confirm/i.test(error.message)?'Conferma prima la tua email: controlla la posta (anche lo spam).':/invalid/i.test(error.message)?'Email o password non corretti.':errMsg(error));return}await refreshAuth()};
