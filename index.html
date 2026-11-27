@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sbummetex League</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: energico, da arena, ma chiaro e leggibile per tutte le età
+   IDEA: il pannello di un torneo appeso al negozio, con lo stadio al centro
+   PICTURE: una trottola bianca e oro originale che gira nello stadio, con scie e scintille
+   COLOUR and TYPE: crema del logo, oro, marrone espresso, nero; Chakra Petch + Figtree
+   LAYOUT: hero a tutta larghezza, fasce piene, viste per sezione dal menu */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf6ea,#17110c);--card:light-dark(#ffffff,#221911);--ink:light-dark(#2a1a0e,#f5ead4);--soft:light-dark(#6d5640,#c9b393);
+--gold:#d6a54a;--gold2:light-dark(#a8761f,#e8bf6a);--brown:#3b2414;--black:#16110d;--line:light-dark(#eadfc8,#3a2b1d);--cream:#f6ecd6;--red:#c4452f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:150px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"Chakra Petch",sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,6vw,58px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:20px}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.scroll,pre{overflow-x:auto}
+button,.btn{font:700 15px Figtree,sans-serif;min-height:44px;padding:0 20px;border-radius:12px;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn{background:var(--gold);color:var(--black)}.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--gold)}
+.btn.dark{background:var(--black);color:var(--cream)}
+:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+input,select,textarea{font:16px Figtree,sans-serif;min-height:44px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+/* header */
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;max-width:1240px;margin:0 auto;padding:10px max(5vw,16px)}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;font:700 clamp(20px,2.2vw,26px)/1 "Chakra Petch",sans-serif;white-space:nowrap;letter-spacing:.01em}
+.brand img{width:clamp(56px,6vw,76px);height:auto;filter:drop-shadow(0 3px 6px #3b241440)}
+.brand small{display:block;font:600 13px Figtree,sans-serif;color:var(--soft);margin-top:4px;letter-spacing:0}
+.menu{display:flex;gap:2px;flex-wrap:wrap;order:3;flex-basis:100%;border-top:1px solid var(--line);padding-top:8px}
+#loginBtn{margin-left:auto}
+.menu a{padding:10px 11px;border-radius:10px;text-decoration:none;font-weight:600;font-size:15px}
+.menu a.on{background:var(--gold);color:var(--black)}.menu a:hover:not(.on){background:var(--line)}
+.menu a.ug{color:var(--red)}
+#burger{display:none;background:var(--line);color:var(--ink);margin-left:auto}
+@media(max-width:980px){.nav{flex-wrap:nowrap}#loginBtn{margin-left:0}#burger{display:inline-flex}.menu{display:none;border:0;position:absolute;top:100%;left:0;right:0;background:var(--bg);flex-direction:column;padding:8px 16px 16px;border-bottom:1px solid var(--line)}.menu.open{display:flex}.menu a{padding:12px}}
+/* hero */
+.hero{background:radial-gradient(120% 90% at 80% 40%,#fff8e6 0,var(--cream) 45%,#efd9a8 100%);color:var(--brown);position:relative;overflow:hidden}
+:root[data-theme=dark] .hero{background:radial-gradient(120% 90% at 80% 40%,#3b2a17 0,#22170e 55%,#120c07 100%);color:var(--cream)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hero{background:radial-gradient(120% 90% at 80% 40%,#3b2a17 0,#22170e 55%,#120c07 100%);color:var(--cream)}}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;align-items:center}
+.hero p.lead{font-size:19px;max-width:30em;margin:16px 0 24px}
+.cd{display:flex;gap:10px;margin:20px 0}
+.cd div{background:var(--black);color:var(--cream);border-radius:12px;padding:10px 0;width:74px;text-align:center}
+.cd b{display:block;font:700 30px "Chakra Petch";color:var(--gold)}.cd span{font-size:13px}
+.ev{font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--gold);color:var(--black);white-space:nowrap}
+.tag.f{background:var(--line);color:var(--ink)}.tag.u{background:var(--red);color:#fff}
+.art{width:100%;height:auto;aspect-ratio:1408/768;object-fit:cover;border-radius:24px;box-shadow:0 24px 50px -20px #3b241480;display:block}
+.spin{animation:sp 1.1s linear infinite}
+.wob{animation:wb 3.2s ease-in-out infinite;transform-origin:300px 300px}
+.spark{animation:fl 1.4s ease-in-out infinite}
+@keyframes sp{to{transform:rotate(360deg)}}@keyframes wb{50%{transform:translate(-14px,8px)}}@keyframes fl{50%{opacity:.2}}
+@media(prefers-reduced-motion:reduce){.spin,.wob,.spark{animation:none}}
+/* stats */
+.stats{background:var(--black);color:var(--cream)}
+.stats .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;text-align:center}
+.stats b{font:700 clamp(32px,5vw,48px) "Chakra Petch";color:var(--gold);display:block}
+@media(max-width:600px){.brand{font-size:17px;gap:8px}.brand img{width:44px}.nav{gap:8px}.brand small{display:none}#burger,#loginBtn{padding:0 12px}.stats .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .wrap{grid-template-columns:1fr}.art{order:-1}}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.feat .card h3{margin-bottom:6px}.feat svg{width:44px;height:44px;margin-bottom:10px}
+.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.sub{color:var(--soft);margin:8px 0 0}
+.tour{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:16px;align-items:center}
+.date{background:var(--black);color:var(--cream);border-radius:14px;text-align:center;padding:8px 0}
+.date b{font:700 30px "Chakra Petch";color:var(--gold);display:block;line-height:1}.date span{font-size:13px;text-transform:uppercase}
+.meta{color:var(--soft);font-size:15px;margin-top:4px}
+.tours{display:grid;gap:12px}
+@media(max-width:600px){.tour{grid-template-columns:64px minmax(0,1fr)}.tour .btn{grid-column:1/-1;justify-content:center}}
+.champ{background:linear-gradient(135deg,var(--brown),var(--black));color:var(--cream)}
+.champ .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center}
+.qual{display:grid;gap:10px}.qual div{display:flex;gap:14px;align-items:center;background:#ffffff10;border-radius:14px;padding:12px 16px}
+.qual b{font:700 32px "Chakra Petch";color:var(--gold);width:48px}
+@media(max-width:760px){.champ .wrap{grid-template-columns:1fr}}
+.gal{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.gal figure{flex:0 0 min(300px,80%);scroll-snap-align:start;margin:0}
+.gal svg{width:100%;border-radius:16px;display:block}
+.gal figcaption{font-size:14px;color:var(--soft);margin-top:6px}
+/* tables */
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:16px;overflow:hidden}
+th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:14px;color:var(--soft);cursor:pointer;white-space:nowrap}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pos{font:700 18px "Chakra Petch";width:52px}.medal{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--gold);color:var(--black)}
+.city{color:var(--soft);font-size:14px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}.tools>*{flex:1 1 200px}
+.pager{display:flex;gap:8px;align-items:center;justify-content:end;margin-top:12px}
+.chip{background:var(--line);color:var(--ink);min-height:40px;padding:0 14px;border-radius:99px}.chip.on{background:var(--gold);color:var(--black)}
+.bar{display:grid;grid-template-columns:9em minmax(0,1fr) 3.5em;gap:10px;align-items:center;margin:8px 0}
+.bar i{display:block;height:16px;border-radius:8px;background:var(--gold)}.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 18px;margin-bottom:10px}
+summary{font:700 18px "Chakra Petch";padding:14px 0;cursor:pointer}
+/* live */
+.arena{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:center;text-align:center}
+.score{font:700 clamp(56px,10vw,96px) "Chakra Petch";color:var(--gold2)}
+.fin{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.fin button{background:var(--line);color:var(--ink);padding:0 12px;font-size:14px}
+.feed{max-height:220px;overflow:auto;font-size:15px;color:var(--soft)}
+/* modal */
+dialog{border:0;border-radius:20px;padding:0;max-width:520px;width:calc(100% - 32px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#000a}
+dialog .in{padding:24px;display:grid;gap:12px}
+.x{position:absolute;right:10px;top:10px;background:var(--line);color:var(--ink);padding:0 14px}
+label{font-weight:700;font-size:15px;display:grid;gap:4px}
+.ok{background:#e6f3dc;color:#24461a;padding:12px;border-radius:12px;font-weight:600}
+.note{font-size:13px;color:var(--soft)}
+footer{background:var(--black);color:var(--cream)}footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+footer a{color:var(--gold);margin-right:14px}
+.form{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));align-items:end}.form .full{grid-column:1/-1}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:20px;align-items:start}@media(max-width:860px){.two{grid-template-columns:1fr}}
+.list{display:grid;gap:8px;margin-top:12px}.li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);flex-wrap:wrap}
+.mini{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}.del{background:transparent;color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}
+.sc{width:64px;text-align:center;padding:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.chips span{background:var(--line);border-radius:99px;padding:4px 6px 4px 12px;display:inline-flex;gap:6px;align-items:center;font-size:14px}
+.chips button{min-height:28px;padding:0 9px;border-radius:99px;background:var(--card);color:var(--red)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--black);color:var(--cream);padding:12px 18px;border-radius:12px;z-index:50;display:none;max-width:90vw}
+.warn{background:#fbe9d0;color:#5a3a10;padding:12px 14px;border-radius:12px;font-weight:600}
+[hidden]{display:none!important}
+[data-view]{display:none}[data-view].show{display:block}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 14px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft)}.stack td:empty{display:none}.bar{grid-template-columns:6.5em minmax(0,1fr) 3em}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><nav class="nav">
+ <a class="brand" href="#home"><img src="logo.webp" alt="Logo Sbummetex League"><span>Sbummetex League<small>Beyblade X club</small></span></a>
+ <button id="burger" aria-label="Apri menu" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+ <div class="menu" id="menu">
+  <a href="#home">Home</a><a href="#classifica">Classifica</a><a href="#tornei">Tornei</a><a href="#club">Club</a><a href="#live">Live</a><a href="#statistiche">Statistiche</a><a href="#regolamento">Regolamento</a><a href="#underground" class="ug">Underground</a><a href="#supporto">Supporto</a>
+ </div>
+ <a class="btn" id="loginBtn" href="#gestione">Organizzatori</a>
+</nav></header>
+
+<main>
+<!-- HOME -->
+<section data-view="home">
+ <div class="band hero"><div class="wrap">
+  <div>
+   <h1>Lancia. Gira. Vinci.</h1>
+   <p class="lead">La lega Beyblade X della Sbummetex League: tornei ranked, sfide libere e una community che si ritrova ogni settimana attorno allo stadio.</p>
+   <div class="ev"><span class="tag">Prossimo evento</span><span id="nextName"></span></div>
+   <div class="cd" id="cd" aria-live="polite"></div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn dark" href="#tornei">Iscriviti a un torneo</a><a class="btn ghost" href="#classifica">Vedi la classifica</a></div>
+  </div>
+  <img class="art" src="hero.webp" width="1408" height="768" alt="Due trottole, una rossa e una blu, si scontrano in un'arena piena di pubblico tra scintille e luci">
+ </div></div>
+ <div class="band stats"><div class="wrap" id="stats"></div></div>
+ <div class="band feat"><div class="wrap">
+  <div class="head"><div><h2>Cosa trovi nella lega</h2><p class="sub">Quattro modi di giocare, un unico punteggio di club.</p></div></div>
+  <div class="grid">
+   <a class="card" href="#tornei" style="text-decoration:none"><svg viewBox="0 0 44 44"><path d="M12 6h20v10a10 10 0 0 1-20 0z" fill="#d6a54a"/><path d="M16 32h12v6H16z" fill="#3b2414"/><path d="M20 26h4v6h-4z" fill="#3b2414"/></svg><h3>Tornei e ranking</h3><p class="sub">Iscriviti alle tappe, accumula punti vittoria e scala la classifica della lega.</p></a>
+   <a class="card" href="#live" style="text-decoration:none"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="#d6a54a" stroke-width="4"/><circle cx="22" cy="22" r="7" fill="#c4452f"/></svg><h3>Live match control</h3><p class="sub">Segnapunti in tempo reale per ogni arena, con il conteggio dei finish.</p></a>
+   <a class="card" href="#underground" style="text-decoration:none"><svg viewBox="0 0 44 44"><path d="M6 36L22 6l16 30z" fill="#3b2414"/><path d="M22 16v10" stroke="#d6a54a" stroke-width="4" stroke-linecap="round"/><circle cx="22" cy="31" r="2.5" fill="#d6a54a"/></svg><h3>Underground zone</h3><p class="sub">Sfide spontanee e tornei autogestiti, fuori dalla classifica ufficiale.</p></a>
+   <a class="card" href="#home-champ" style="text-decoration:none"><svg viewBox="0 0 44 44"><path d="M22 4l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#d6a54a"/></svg><h3>Sbummetex Masters</h3><p class="sub">Le tappe che radunano tutta la community per il titolo di stagione.</p></a>
+  </div>
+ </div></div>
+ <div class="band" style="padding-top:0"><div class="wrap">
+  <div class="head"><div><h2>Prossimi tornei</h2></div><a class="btn ghost" href="#tornei">Vedi tutti</a></div>
+  <div class="tours" id="homeTours"></div>
+ </div></div>
+ <div class="band champ" id="home-champ"><div class="wrap">
+  <div><span class="tag">Finale di stagione 2026-27</span><h2 style="margin-top:14px">Sbummetex Masters</h2><p style="font-size:18px;max-width:32em">I migliori blader della lega si affrontano in un girone all'italiana: 12 giocatori, 66 match, un solo campione.</p><a class="btn" href="#regolamento">Come qualificarsi</a></div>
+  <div class="qual"><div><b>8</b><span>Primi 8 della classifica ranked</span></div><div><b>1</b><span>Vincitore dell'Open di primavera</span></div><div><b>3</b><span>Vincitori delle tre tappe Masters</span></div></div>
+ </div></div>
+ <div class="band"><div class="wrap">
+  <div class="head"><div><h2>Scatti dalla community</h2><p class="sub">Spazio per le foto dei vostri tornei: per ora segnaposto illustrati.</p></div><div style="display:flex;gap:8px"><button class="chip" id="gPrev" aria-label="Foto precedente">‹</button><button class="chip" id="gNext" aria-label="Foto successiva">›</button></div></div>
+  <div class="gal" id="gal"></div>
+ </div></div>
+</section>
+
+<!-- CLASSIFICA -->
+<section data-view="classifica" class="band"><div class="wrap">
+ <div class="head"><div><h1>Classifica generale</h1><p class="sub">Stagione 2026-27 · tocca un'intestazione per ordinare</p></div></div>
+ <div class="tools"><input id="q" placeholder="Cerca un blader o una città" aria-label="Cerca"><select id="clubF" aria-label="Filtra per club"></select></div>
+ <div class="scroll"><table class="stack" id="rank"><thead><tr><th data-k="pos">Pos.</th><th data-k="name">Giocatore</th><th data-k="club">Club</th><th class="n" data-k="t">Tornei</th><th class="n" data-k="w">Vittorie</th><th class="n" data-k="p">Podi</th><th class="n" data-k="wr">Win rate</th><th class="n" data-k="pts">Punti</th></tr></thead><tbody></tbody></table></div>
+ <div class="pager"><span id="pinfo" class="note"></span><button class="chip" id="prev">Precedenti</button><button class="chip" id="next">Successivi</button></div>
+ <p class="note demoNote">Dati di esempio: la classifica si calcola dai tornei Ranked e Masters conclusi.</p>
+</div></section>
+
+<!-- TORNEI -->
+<section data-view="tornei" class="band"><div class="wrap">
+ <div class="head"><div><h1>Tornei e calendario</h1><p class="sub">Scegli una tappa e iscriviti in pochi secondi.</p></div></div>
+ <div class="tools" style="flex-wrap:wrap" id="tf"></div>
+ <div class="tours" id="allTours"></div>
+ <p class="note demoNote">Calendario di esempio, finché non create il primo torneo.</p>
+</div></section>
+
+<!-- CLUB -->
+<section data-view="club" class="band"><div class="wrap">
+ <div class="head"><div><h1>I club della lega</h1><p class="sub">Trova il club più vicino e vieni a giocare.</p></div><a class="btn ghost" href="#gestione">Iscrivi un club</a></div>
+ <div class="grid" id="clubs"></div>
+</div></section>
+
+<!-- LIVE -->
+<section data-view="live" class="band"><div class="wrap">
+ <div class="head"><div><h1>Live match control</h1><p class="sub">Segnapunti per l'arena: il primo a 4 punti vince il match.</p></div><select id="arenaSel" style="max-width:220px" aria-label="Arena"><option>Arena 1</option><option>Arena 2</option><option>Arena 3</option></select></div>
+ <div class="card">
+  <div class="arena">
+   <div><input id="pA" value="Blader A" aria-label="Nome giocatore A" style="text-align:center;font-weight:700"><div class="score" id="sA">0</div><div class="fin" data-p="A"></div></div>
+   <div class="disp" style="font-size:28px;color:var(--soft)">VS</div>
+   <div><input id="pB" value="Blader B" aria-label="Nome giocatore B" style="text-align:center;font-weight:700"><div class="score" id="sB">0</div><div class="fin" data-p="B"></div></div>
+  </div>
+  <div style="display:flex;gap:10px;justify-content:center;margin:16px 0;flex-wrap:wrap"><button class="btn ghost" id="undo">Annulla ultimo</button><button class="btn dark" id="reset">Nuovo match</button></div>
+  <h3>Match feed</h3><div class="feed" id="feed" aria-live="polite"></div>
+ </div>
+</div></section>
+
+<!-- STATISTICHE -->
+<section data-view="statistiche" class="band"><div class="wrap">
+ <div class="head"><div><h1>Statistiche e metagame</h1><p class="sub">Come si vince nella lega, stagione in corso.</p></div></div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+  <div class="card"><h3>Tipi di finish</h3><div id="finStat"></div></div>
+  <div class="card"><h3>Tipologie più usate</h3><div id="typeStat"></div></div>
+  <div class="card"><h3>Punti per club</h3><div id="clubStat"></div></div>
+ </div>
+ <p class="note">Dati di esempio.</p>
+</div></section>
+
+<!-- REGOLAMENTO -->
+<section data-view="regolamento" class="band"><div class="wrap" style="max-width:820px">
+ <h1 style="margin-bottom:20px">Regolamento ufficiale</h1>
+ <details open><summary>Punteggio dei finish</summary><p>Spin finish 1 punto · Over finish 2 punti · Burst finish 2 punti · Xtreme finish 3 punti. Vince il match chi arriva per primo a 4 punti.</p></details>
+ <details><summary>Formato dei tornei ranked</summary><p>Fase a gironi seguita da eliminazione diretta. Ogni giocatore registra un deck di 3 trottole diverse prima dell'inizio e non può modificarlo durante il torneo.</p></details>
+ <details><summary>Punti classifica</summary><p>1° posto 20 punti, 2° 15, 3° e 4° 10, dal 5° all'8° 6, partecipazione 2. Nei tornei amichevoli i punti non valgono per la classifica.</p></details>
+ <details><summary>Qualificazione ai Masters</summary><p>Si qualificano i primi 8 della classifica ranked a fine stagione, il vincitore dell'Open di primavera e i vincitori delle tre tappe Masters.</p></details>
+ <details><summary>Comportamento</summary><p>Rispetto per avversari, giudici e locali che ci ospitano. Lancio solo al via del giudice; due falsi lanci nello stesso round assegnano un punto all'avversario.</p></details>
+ <p class="note">Testo di esempio da sostituire con il vostro regolamento.</p>
+</div></section>
+
+<!-- UNDERGROUND -->
+<section data-view="underground"><div class="band" style="background:var(--black);color:var(--cream)"><div class="wrap">
+ <span class="tag u">Underground zone</span><h1 style="margin:14px 0 10px">Sfide libere, rispetto di strada</h1><p style="max-width:36em;font-size:18px">Niente quote, niente vincoli di club. Trova rivali negli spot della tua città, lancia duelli e scala i gradi del rispetto.</p>
+</div></div>
+<div class="band"><div class="wrap">
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+  <div class="card"><h3>Re della strada</h3><p class="sub">Una sola arena e tutti in cerchio. Chi vince resta sul trono (+10 punti rispetto a vittoria, bonus serie fino a +30); chi perde cede una vita. Si parte con 3 vite, l'ultimo in piedi è il Re.</p></div>
+  <div class="card"><h3>Duello 1 contro 1</h3><p class="sub">Accordo libero tra due blader, match a 7 punti. Il risultato va registrato da entrambi per valere.</p></div>
+  <div class="card"><h3>Torneo autogestito</h3><p class="sub">Chiunque può organizzare un torneo in uno spot mappato: basta inserirlo in calendario.</p></div>
+ </div>
+ <h2 style="margin:32px 0 14px">I dominatori della strada</h2>
+ <div class="scroll"><table class="stack" id="ugT"><thead><tr><th>Pos.</th><th>Blader</th><th>Grado</th><th class="n">Rispetto</th></tr></thead><tbody></tbody></table></div>
+</div></div></section>
+
+<!-- GESTIONE -->
+<section data-view="gestione" class="band"><div class="wrap">
+ <div class="head"><div><h1>Area organizzatori</h1><p class="sub">Iscrivi club e giocatori, crea tornei e gestiscili con i turni alla svizzera.</p></div></div>
+ <p id="access" class="warn"></p>
+ <div class="tools" id="gtabs"><button class="chip on" data-g="tornei" style="flex:0 0 auto">Tornei</button><button class="chip" data-g="giocatori" style="flex:0 0 auto">Giocatori</button><button class="chip" data-g="club" style="flex:0 0 auto">Club</button></div>
+ <div data-gp="tornei">
+  <div id="tmgr"></div>
+  <div class="two" id="tlistWrap">
+   <form class="card form w" id="fTour"><h3 class="full">Nuovo torneo</h3>
+    <label class="full">Nome<input name="name" required></label>
+    <label>Data<input type="date" name="date" required></label><label>Ora<input type="time" name="time" value="17:00" required></label>
+    <label class="full">Luogo<input name="where" required placeholder="Locale, indirizzo, città"></label>
+    <label>Tipo<select name="type"><option>Ranked</option><option>Amichevole</option><option>Underground</option><option>Masters</option></select></label>
+    <label>Quota €<input type="number" name="fee" min="0" step="0.5" value="5"></label>
+    <label>Posti<input type="number" name="max" min="2" value="32"></label>
+    <label>Turni svizzera<input type="number" name="rounds" min="1" max="12" placeholder="Automatico"></label>
+    <label class="full">Club organizzatore<select name="club" class="clubSel"></select></label>
+    <button class="btn full">Crea torneo</button></form>
+   <div><h3>Tornei</h3><div class="list" id="gTours"></div></div>
+  </div>
+ </div>
+ <div data-gp="giocatori" hidden><div class="two">
+  <form class="card form w" id="fPlayer"><h3 class="full">Iscrivi un giocatore</h3>
+   <label class="full">Nickname<input name="nick" required></label><label>Nome e cognome<input name="name"></label><label>Città<input name="city"></label>
+   <label class="full">Club<select name="club" class="clubSel"></select></label><button class="btn full">Iscrivi giocatore</button></form>
+  <div><h3>Giocatori iscritti</h3><input id="gpq" placeholder="Cerca un giocatore" aria-label="Cerca giocatore" style="margin-top:10px"><div class="list" id="gPlayers"></div></div>
+ </div></div>
+ <div data-gp="club" hidden><div class="two">
+  <form class="card form w" id="fClub"><h3 class="full">Iscrivi un club</h3>
+   <label class="full">Nome del club<input name="name" required></label><label>Città<input name="city" required></label>
+   <label>Provincia<select name="prov"><option>Agrigento</option><option>Caltanissetta</option><option selected>Catania</option><option>Enna</option><option>Messina</option><option>Palermo</option><option>Ragusa</option><option>Siracusa</option><option>Trapani</option></select></label>
+   <label>Referente<input name="contact"></label><label>Instagram<input name="insta" placeholder="@nomeclub"></label>
+   <label class="full">Descrizione<textarea name="desc" rows="2"></textarea></label><button class="btn full">Iscrivi club</button></form>
+  <div><h3>Club iscritti</h3><div class="list" id="gClubs"></div></div>
+ </div></div>
+</div></section>
+
+<!-- SUPPORTO -->
+<section data-view="supporto" class="band"><div class="wrap" style="max-width:680px">
+ <h1>Supporto e contatti</h1><p class="sub">Domande su tornei, iscrizioni o club? Scrivici.</p>
+ <form id="contact" class="card" style="display:grid;gap:12px;margin-top:20px">
+  <label>Nome<input required name="n"></label><label>Email<input type="email" required name="e"></label>
+  <label>Argomento<select name="a"><option>Iscrizione a un torneo</option><option>Aprire un nuovo club</option><option>Problema con l'account</option><option>Altro</option></select></label>
+  <label>Messaggio<textarea rows="4" required name="m"></textarea></label>
+  <button class="btn">Prepara il messaggio</button><div id="cOut"></div>
+ </form>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+ <div class="brand"><img src="logo.webp" alt="">Sbummetex League</div>
+ <div><a href="#supporto">Contattaci</a><a href="#regolamento">Regolamento</a><span class="note" style="color:#c9b393">Social e gruppo WhatsApp: da aggiungere</span></div>
+</div></footer>
+
+<div id="toast" role="status"></div>
+<dialog id="dlg"><button class="x" onclick="this.closest('dialog').close()" aria-label="Chiudi">✕</button><div class="in" id="dlgIn"></div></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MESI=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+const PTS=pl=>pl===1?20:pl===2?15:pl<=4?10:pl<=8?6:2;
+const COUNTS=t=>t==='Ranked'||t==='Masters';
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3500)};
+
+/* ---------- dati di esempio (usati finché il database è vuoto) ---------- */
+const demoClubs=[{id:'sbum',name:'Sbummetex HQ',city:'Catania',prov:'Catania',desc:'Il club fondatore della lega. Ritrovo ogni venerdì sera.'},{id:'vor',name:'Vortex Crew',city:'Palermo',prov:'Palermo',desc:'Allenamenti aperti a tutti il martedì.'},{id:'gal',name:'Galassia Bladers',city:'Messina',prov:'Messina',desc:'Club giovane, molto attivo nei tornei amichevoli.'},{id:'fen',name:'Fenice Rotante',city:'Siracusa',prov:'Siracusa',desc:'Specialisti di resistenza e difesa.'},{id:'tor',name:'Tornado Team',city:'Trapani',prov:'Trapani',desc:'Organizza le serate Underground del mese.'}];
+const demoTours=[
+ {id:'d1',date:'2026-11-28T18:00',name:'Torneo Ranked di fine novembre',type:'Ranked',club:'sbum',fee:6,where:'Sede Sbummetex, sala grande',entrants:Array(18),max:32,status:'open'},
+ {id:'d2',date:'2026-12-04T20:30',name:'Serata amichevole Vortex',type:'Amichevole',club:'vor',fee:5,where:'Fumetteria Vortex',entrants:Array(9),max:24,status:'open'},
+ {id:'d3',date:'2026-12-12T15:00',name:"Re della strada: edizione d'inverno",type:'Underground',club:'tor',fee:0,where:'Spot di piazza centrale',entrants:Array(14),max:40,status:'open'},
+ {id:'d4',date:'2026-12-19T10:00',name:'Xmas Ranked Weekend',type:'Ranked',club:'sbum',fee:8,where:'Centro civico, palestra',entrants:Array(37),max:64,status:'open'},
+ {id:'d5',date:'2027-01-16T16:00',name:'Prima tappa Masters',type:'Masters',club:'sbum',fee:10,where:'Auditorium comunale',entrants:Array(22),max:64,status:'open'}];
+const nick=['Vortice','LameDOro','Kaiten','ZeroSpin','Tempesta','Sbummo','Fulmine','RotaX','Ombra','Cometa','Granito','Saetta','Ninfa','Titanio','Bolide','Zefiro','Mistral','Nova','Orbita','Turbo','Scheggia','Gufo','Leone','Falco','Lince','Volpe','Orso','Squalo','Corvo','Brezza'];
+let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+const demoRank=nick.map((n,i)=>{const t=2+Math.floor(rnd()*8),w=Math.floor(rnd()*3);return{id:'p'+i,name:n,club:demoClubs[i%5].id,t,w,p:w+Math.floor(rnd()*3),wr:Math.round(48+rnd()*40),pts:Math.round(18+rnd()*50+w*6)}}).sort((a,b)=>b.pts-a.pts).map((p,i)=>({...p,pos:i+1}));
+
+/* ---------- stato ---------- */
+let db=null,user=null,live=false,canW=false,D={clubs:[],players:[],tours:[]};
+const demo=()=>!live||(!D.clubs.length&&!D.players.length&&!D.tours.length);
+const C=()=>demo()?demoClubs:D.clubs,Pl=()=>live?D.players:[],T=()=>demo()?demoTours:D.tours;
+const cn=id=>C().find(c=>c.id===id)?.name||'Nessun club';
+const pn=id=>D.players.find(p=>p.id===id)?.nick||'Blader rimosso';
+const dt=s=>new Date(s);
+const fmtT=d=>d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+const tdoc=id=>db.doc('tournaments/'+id);
+async function W(p,ok){try{await p;if(ok)toast(ok)}catch(e){const c=e&&e.code;if(c==='invalid_argument'){canW=false;setAccess();toast('Non hai i permessi per modificare i dati.')}else if(c==='quota_exceeded')toast('Spazio del database esaurito: elimina dati vecchi.');else toast('Salvataggio non riuscito, riprova.')}}
+
+/* ---------- svizzera ---------- */
+function standings(t){const S={};(t.entrants||[]).forEach(id=>S[id]={id,w:0,l:0,pd:0,opp:[],bye:false});
+ (t.matches||[]).forEach(m=>{if(m.sa==null)return;const A=S[m.a];if(!A)return;if(m.b==null){A.w++;A.bye=true;return}const B=S[m.b];if(!B)return;
+  A.opp.push(m.b);B.opp.push(m.a);A.pd+=m.sa-m.sb;B.pd+=m.sb-m.sa;if(m.sa>m.sb){A.w++;B.l++}else{B.w++;A.l++}});
+ const L=Object.values(S);L.forEach(s=>s.bh=s.opp.reduce((a,o)=>a+(S[o]?.w||0),0));
+ return L.sort((x,y)=>y.w-x.w||y.bh-x.bh||y.pd-x.pd||pn(x.id).localeCompare(pn(y.id)))}
+const plannedRounds=t=>t.rounds||Math.max(1,Math.ceil(Math.log2(Math.max(2,(t.entrants||[]).length))));
+function pairRound(t){let st=standings(t);if(!t.round)st=st.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
+ const key=(a,b)=>[a,b].sort().join('|'),played=new Set((t.matches||[]).filter(m=>m.b!=null).map(m=>key(m.a,m.b)));
+ let bye=null;if(st.length%2){const c=[...st].reverse().find(s=>!s.bye)||st[st.length-1];bye=c.id}
+ const pool=st.map(s=>s.id).filter(i=>i!==bye);let steps=0;
+ const go=(list,allow)=>{if(!list.length)return[];if(++steps>40000)return null;const[a,...rest]=list;
+  for(let j=0;j<rest.length;j++){const b=rest[j];if(!allow&&played.has(key(a,b)))continue;const sub=go(rest.filter((_,k)=>k!==j),allow);if(sub)return[[a,b],...sub]}return null};
+ let pairs=go(pool,false);if(!pairs){steps=0;pairs=go(pool,true)}
+ const r=(t.round||0)+1;return[...pairs.map(([a,b])=>({r,a,b,sa:null,sb:null})),...(bye?[{r,a:bye,b:null,sa:4,sb:0}]:[])]}
+
+/* ---------- classifica ---------- */
+function ranking(){if(demo())return demoRank;const R={};D.players.forEach(p=>R[p.id]={id:p.id,name:p.nick,club:p.club,t:0,w:0,p:0,mw:0,ml:0,pts:0});
+ D.tours.filter(t=>t.status==='closed'&&COUNTS(t.type)).forEach(t=>{(t.final||[]).forEach((id,i)=>{const r=R[id];if(!r)return;r.t++;r.pts+=PTS(i+1);if(i===0)r.w++;if(i<3)r.p++});
+  (t.matches||[]).forEach(m=>{if(m.b==null||m.sa==null)return;const aw=m.sa>m.sb,a=R[m.a],b=R[m.b];if(a)aw?a.mw++:a.ml++;if(b)aw?b.ml++:b.mw++})});
+ return Object.values(R).map(r=>({...r,wr:r.mw+r.ml?Math.round(r.mw/(r.mw+r.ml)*100):0})).sort((a,b)=>b.pts-a.pts||b.wr-a.wr||a.name.localeCompare(b.name)).map((r,i)=>({...r,pos:i+1}))}
+
+/* ---------- navigazione ---------- */
+const views=$$('[data-view]').map(v=>v.dataset.view);
+function route(){let h=location.hash.slice(1)||'home',sec=h==='home-champ'?'home':h;if(!views.includes(sec))sec='home';
+ $$('[data-view]').forEach(v=>v.classList.toggle('show',v.dataset.view===sec));
+ $$('.menu a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+sec));$('#loginBtn').classList.toggle('dark',sec==='gestione');
+ $('#menu').classList.remove('open');$('#burger').setAttribute('aria-expanded','false');
+ if(h===sec)window.scrollTo(0,0);else document.getElementById(h)?.scrollIntoView()}
+addEventListener('hashchange',route);
+$('#burger').onclick=()=>{const o=$('#menu').classList.toggle('open');$('#burger').setAttribute('aria-expanded',o)};
+
+/* ---------- home e tornei ---------- */
+const upcoming=()=>T().filter(t=>t.status!=='closed').sort((a,b)=>dt(a.date)-dt(b.date));
+const stTag=t=>t.status==='closed'?'<span class="tag f">Concluso</span>':t.status==='running'?'<span class="tag u">In corso</span>':'<span class="tag f">Iscrizioni aperte</span>';
+const tCls=t=>t==='Ranked'||t==='Masters'?'':t==='Underground'?'u':'f';
+const tourRow=t=>{const d=dt(t.date);return`<article class="card tour"><div class="date"><b>${d.getDate()||'–'}</b><span>${MESI[d.getMonth()]||''}</span></div>
+ <div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span class="tag ${tCls(t.type)}">${esc(t.type)}</span><span class="tag f">${+t.fee?'€'+(+t.fee).toFixed(2):'Gratis'}</span>${stTag(t)}</div>
+ <h3>${esc(t.name)}</h3><div class="meta">${fmtT(d)} · ${esc(t.where)} · ${esc(cn(t.club))}</div><div class="meta"><b>${(t.entrants||[]).length}</b> iscritti su ${esc(t.max)}</div></div>
+ <button class="btn" data-tid="${esc(t.id)}">Dettagli</button></article>`};
+let nextT=null;
+function tick(){const el=$('#cd');if(!nextT){el.innerHTML='<div style="width:auto;padding:12px 16px">Nessun torneo in programma</div>';return}
+ let s=Math.max(0,(dt(nextT.date)-new Date())/1000|0);el.innerHTML=[[86400,'Giorni'],[3600,'Ore'],[60,'Minuti'],[1,'Secondi']].map(([k,l])=>{const v=Math.floor(s/k);s-=v*k;return`<div><b>${String(v).padStart(2,'0')}</b><span>${l}</span></div>`}).join('')}
+setInterval(tick,1000);
+let tf='Tutti';const types=['Tutti','Ranked','Amichevole','Underground','Masters'];
+function drawHome(){const up=upcoming();nextT=up.find(t=>dt(t.date)>new Date())||null;
+ $('#nextName').textContent=nextT?nextT.name+' · '+dt(nextT.date).getDate()+' '+MESI[dt(nextT.date).getMonth()]:'In arrivo nuove date';tick();
+ const closed=T().filter(t=>t.status==='closed').length;
+ $('#stats').innerHTML=[[demo()?160:D.players.length,'Blader'],[C().length,'Club'],[demo()?38:closed,'Tornei svolti'],[up.length,'In arrivo']].map(([v,l])=>`<div><b>${v}</b>${l}</div>`).join('');
+ $('#homeTours').innerHTML=up.slice(0,4).map(tourRow).join('')||'<p class="card">Nessun torneo in programma: creane uno dall\'area organizzatori.</p>'}
+function drawT(){$('#tf').innerHTML=types.map(x=>`<button class="chip ${x===tf?'on':''}" data-tf="${x}" style="flex:0 0 auto">${x}</button>`).join('');
+ const all=[...upcoming(),...T().filter(t=>t.status==='closed').sort((a,b)=>dt(b.date)-dt(a.date))];
+ const L=all.filter(t=>tf==='Tutti'||t.type===tf);$('#allTours').innerHTML=L.length?L.map(tourRow).join(''):'<p class="card">Nessun torneo per questa categoria.</p>'}
+document.addEventListener('click',e=>{const f=e.target.closest('[data-tf]');if(f){tf=f.dataset.tf;drawT()}
+ const b=e.target.closest('[data-tid]');if(b)openT(b.dataset.tid)});
+function openT(id){const t=T().find(x=>x.id===id);if(!t)return;const d=dt(t.date),n=(t.entrants||[]).length;
+ let reg='';
+ if(demo())reg='<p class="note">Torneo di esempio: le iscrizioni si attivano quando create i tornei veri.</p>';
+ else if(t.status!=='open')reg='<p class="note">Le iscrizioni sono chiuse.</p>';
+ else if(!canW)reg='<p class="note">Per iscriverti contatta il club organizzatore o un organizzatore della lega.</p>';
+ else{const free=D.players.filter(p=>!(t.entrants||[]).includes(p.id)).sort((a,b)=>a.nick.localeCompare(b.nick));
+  reg=n>=+t.max?'<p class="note">Torneo al completo.</p>':`<form id="reg" style="display:grid;gap:10px"><label>Giocatore<select id="rp">${free.map(p=>`<option value="${esc(p.id)}">${esc(p.nick)} · ${esc(cn(p.club))}</option>`).join('')}</select></label><button class="btn"${free.length?'':' disabled'}>Iscrivi al torneo</button><a href="#gestione" class="note" onclick="this.closest('dialog').close()">Il giocatore non c'è? Registralo nell'area organizzatori</a></form>`}
+ const fin=t.status==='closed'&&t.final?`<h3>Classifica finale</h3><ol>${t.final.slice(0,8).map(id=>`<li>${esc(pn(id))}</li>`).join('')}</ol>`:'';
+ $('#dlgIn').innerHTML=`<div style="display:flex;gap:6px"><span class="tag ${tCls(t.type)}">${esc(t.type)}</span>${stTag(t)}</div><h2>${esc(t.name)}</h2>
+ <p class="meta">${d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})}, ore ${fmtT(d)}<br>${esc(t.where)}<br>Organizza: ${esc(cn(t.club))} · Quota ${+t.fee?'€'+(+t.fee).toFixed(2):'gratuita'}</p>
+ <div class="bar"><span>Posti occupati</span><span><i style="width:${Math.min(100,n/(+t.max||1)*100)}%"></i></span><span>${n}/${esc(t.max)}</span></div>${fin}${reg}`;
+ $('#dlg').showModal();
+ const f=$('#reg');if(f)f.onsubmit=async e=>{e.preventDefault();const pid=$('#rp').value;if(!pid)return;const cur=D.tours.find(x=>x.id===id);
+  if((cur.entrants||[]).length>=+cur.max){toast('Torneo al completo');return}await W(tdoc(id).update({entrants:[...(cur.entrants||[]),pid]}),'Iscrizione registrata');$('#dlg').close()}}
+
+/* ---------- classifica, club, statistiche ---------- */
+let page=0,sk='pos',dir=1;const PER=12;
+function drawR(){const q=$('#q').value.toLowerCase(),cf=$('#clubF').value,R=ranking();
+ let L=R.filter(p=>(!cf||p.club===cf)&&(p.name.toLowerCase().includes(q)||cn(p.club).toLowerCase().includes(q)));
+ L.sort((a,b)=>(a[sk]>b[sk]?1:a[sk]<b[sk]?-1:0)*dir);const pages=Math.max(1,Math.ceil(L.length/PER));page=Math.min(page,pages-1);
+ $('#rank tbody').innerHTML=L.slice(page*PER,page*PER+PER).map(p=>`<tr><td class="pos">${p.pos<=3?`<span class="medal">${p.pos}</span>`:'#'+p.pos}</td><td><b>${esc(p.name)}</b></td><td class="city">${esc(cn(p.club))}</td><td class="n">${p.t}</td><td class="n">${p.w||'—'}</td><td class="n">${p.p}</td><td class="n">${p.wr}%</td><td class="n"><b>${p.pts}</b></td></tr>`).join('')||'<tr><td colspan="8">Nessun blader trovato.</td></tr>';
+ $('#pinfo').textContent=`${L.length?page*PER+1:0}-${Math.min(L.length,page*PER+PER)} di ${L.length} · pagina ${page+1}/${pages}`;$('#prev').disabled=page===0;$('#next').disabled=page>=pages-1}
+$('#q').oninput=()=>{page=0;drawR()};$('#clubF').onchange=()=>{page=0;drawR()};$('#prev').onclick=()=>{page--;drawR()};$('#next').onclick=()=>{page++;drawR()};
+$$('#rank th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;dir=sk===k?-dir:(['pos','name','club'].includes(k)?1:-1);sk=k;drawR()});
+const clubPts=id=>ranking().filter(p=>p.club===id).reduce((s,p)=>s+p.pts,0);
+function drawClubs(){const R=ranking();
+ $('#clubs').innerHTML=C().map(c=>{const n=demo()?R.filter(p=>p.club===c.id).length*4:D.players.filter(p=>p.club===c.id).length;
+  return`<div class="card"><h3>${esc(c.name)}</h3><p class="meta">${esc(c.city)} (${esc(c.prov)}) · ${n} blader · ${clubPts(c.id)} punti stagione</p>${c.desc?`<p>${esc(c.desc)}</p>`:''}${c.insta?`<p class="meta">Instagram: ${esc(c.insta)}</p>`:''}<button class="btn ghost" data-club="${esc(c.id)}">Vedi i blader</button></div>`}).join('')||'<p class="card">Nessun club iscritto.</p>';
+ const opts=C().map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+ const v=$('#clubF').value;$('#clubF').innerHTML='<option value="">Tutti i club</option>'+opts;$('#clubF').value=v;
+ $$('.clubSel').forEach(s=>{const v=s.value;s.innerHTML='<option value="">Nessun club</option>'+(live?D.clubs:[]).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');s.value=v})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-club]');if(b){$('#clubF').value=b.dataset.club;page=0;drawR();location.hash='classifica'}});
+const bars=(el,rows)=>{const m=Math.max(1,...rows.map(r=>r[1]));$(el).innerHTML=rows.map(([l,v,s])=>`<div class="bar"><span>${esc(l)}</span><span><i style="width:${v/m*100}%"></i></span><span>${s??v}</span></div>`).join('')||'<p class="note">Ancora nessun dato.</p>'};
+function drawStats(){bars('#finStat',[['Xtreme',38,'38%'],['Over',27,'27%'],['Spin',21,'21%'],['Burst',14,'14%']]);
+ bars('#typeStat',[['Attacco',41,'41%'],['Equilibrio',26,'26%'],['Resistenza',19,'19%'],['Difesa',14,'14%']]);
+ bars('#clubStat',C().map(c=>[c.name,clubPts(c.id)]).sort((a,b)=>b[1]-a[1]))}
+
+/* ---------- area organizzatori ---------- */
+let selT=null,gtab='tornei';
+function setAccess(){const a=$('#access');
+ if(!live){a.textContent='Per gestire club, giocatori e tornei apri il sito da claude.ai con un account invitato come editor. Ora stai vedendo i dati di esempio.';a.hidden=false}
+ else if(!canW){a.textContent='Puoi consultare i dati ma non modificarli: chiedi al proprietario del sito di invitarti come editor.';a.hidden=false}
+ else a.hidden=true;
+ $$('form.w button, form.w input, form.w select, form.w textarea').forEach(x=>x.disabled=!(live&&canW));
+ $$('.demoNote').forEach(n=>n.hidden=!demo())}
+$('#gtabs').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;gtab=b.dataset.g;$$('#gtabs .chip').forEach(c=>c.classList.toggle('on',c===b));$$('[data-gp]').forEach(p=>p.hidden=p.dataset.gp!==gtab)};
+const fdata=f=>Object.fromEntries(new FormData(f));
+$('#fClub').onsubmit=async e=>{e.preventDefault();const v=fdata(e.target);if(!v.name.trim())return;
+ await W(db.collection('clubs').add({name:v.name.trim(),city:v.city.trim(),prov:v.prov,contact:v.contact.trim(),insta:v.insta.trim(),desc:v.desc.trim(),ts:Date.now()}),'Club iscritto');e.target.reset()};
+$('#fPlayer').onsubmit=async e=>{e.preventDefault();const v=fdata(e.target),nk=v.nick.trim();if(!nk)return;
+ if(D.players.some(p=>p.nick.toLowerCase()===nk.toLowerCase())){toast('Esiste già un giocatore con questo nickname');return}
+ await W(db.collection('players').add({nick:nk,name:v.name.trim(),city:v.city.trim(),club:v.club,ts:Date.now()}),'Giocatore iscritto');e.target.reset()};
+$('#fTour').onsubmit=async e=>{e.preventDefault();const v=fdata(e.target);
+ await W(db.collection('tournaments').add({name:v.name.trim(),date:v.date+'T'+v.time,where:v.where.trim(),type:v.type,fee:+v.fee||0,max:+v.max||32,rounds:+v.rounds||0,club:v.club,status:'open',entrants:[],matches:[],round:0,final:[],ts:Date.now()}),'Torneo creato');e.target.reset()};
+function drawG(){
+ $('#gClubs').innerHTML=D.clubs.map(c=>`<div class="li"><div><b>${esc(c.name)}</b><div class="meta">${esc(c.city)} (${esc(c.prov)})${c.contact?' · '+esc(c.contact):''} · ${D.players.filter(p=>p.club===c.id).length} giocatori</div></div>${canW?`<button class="mini del" data-delc="${esc(c.id)}">Elimina</button>`:''}</div>`).join('')||'<p class="note">Nessun club iscritto.</p>';
+ const q=($('#gpq').value||'').toLowerCase();
+ $('#gPlayers').innerHTML=D.players.filter(p=>(p.nick+' '+(p.name||'')+' '+(p.city||'')).toLowerCase().includes(q)).sort((a,b)=>a.nick.localeCompare(b.nick)).map(p=>`<div class="li"><div><b>${esc(p.nick)}</b><div class="meta">${esc(p.name||'')}${p.city?' · '+esc(p.city):''} · ${esc(cn(p.club))}</div></div>${canW?`<button class="mini del" data-delp="${esc(p.id)}">Elimina</button>`:''}</div>`).join('')||'<p class="note">Nessun giocatore.</p>';
+ $('#gTours').innerHTML=[...D.tours].sort((a,b)=>dt(b.date)-dt(a.date)).map(t=>`<div class="li"><div><b>${esc(t.name)}</b><div class="meta">${dt(t.date).toLocaleDateString('it-IT')} · ${esc(t.type)} · ${(t.entrants||[]).length}/${esc(t.max)} iscritti</div></div><div style="display:flex;gap:8px;align-items:center">${stTag(t)}<button class="mini btn" data-man="${esc(t.id)}">Gestisci</button></div></div>`).join('')||'<p class="note">Nessun torneo creato.</p>';
+ drawMgr()}
+$('#gpq').oninput=drawG;
+let confirmDel=null;
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-delc],[data-delp],[data-man]');if(!t)return;
+ if(t.dataset.man){selT=t.dataset.man;drawMgr();$('#tmgr').scrollIntoView({behavior:'smooth'});return}
+ const key=t.dataset.delc?'c'+t.dataset.delc:'p'+t.dataset.delp;
+ if(confirmDel!==key){confirmDel=key;t.textContent='Conferma';return}confirmDel=null;
+ if(t.dataset.delc)await W(db.doc('clubs/'+t.dataset.delc).delete(),'Club eliminato');else await W(db.doc('players/'+t.dataset.delp).delete(),'Giocatore eliminato')});
+
+function drawMgr(){const box=$('#tmgr'),t=D.tours.find(x=>x.id===selT);const keep={};box.querySelectorAll('.sc[data-dirty]').forEach(i=>keep[i.id]=i.value);$('#tlistWrap').hidden=!!t;if(!t){box.innerHTML='';return}
+ const E=t.entrants||[],R=plannedRounds(t),cur=t.round||0,ms=t.matches||[],curDone=ms.filter(m=>m.r===cur).every(m=>m.sa!=null),dis=canW&&t.status!=='closed'?'':' disabled';
+ let h=`<div class="card" style="margin-bottom:20px"><div class="head" style="margin-bottom:8px"><div><div style="display:flex;gap:6px">${stTag(t)}<span class="tag ${tCls(t.type)}">${esc(t.type)}</span></div><h2 style="margin-top:10px">${esc(t.name)}</h2>
+  <p class="meta">${dt(t.date).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})} · ${fmtT(dt(t.date))} · ${esc(t.where)} · ${E.length}/${esc(t.max)} iscritti · ${R} turni di svizzera${t.rounds?'':' (automatico)'}</p></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="mBack">Tutti i tornei</button>${canW?'<button class="btn del" id="mDel">Elimina torneo</button>':''}</div></div>`;
+ if(t.status==='open'){const free=D.players.filter(p=>!E.includes(p.id)).sort((a,b)=>a.nick.localeCompare(b.nick));
+  h+=`<h3>Iscritti</h3><div class="chips">${E.map(id=>`<span>${esc(pn(id))}${canW?`<button data-unreg="${esc(id)}" aria-label="Rimuovi ${esc(pn(id))}">✕</button>`:''}</span>`).join('')||'<span class="note" style="background:none">Ancora nessun iscritto.</span>'}</div>`;
+  if(canW)h+=`<div class="tools"><select id="mAdd"><option value="">Aggiungi un giocatore…</option>${free.map(p=>`<option value="${esc(p.id)}">${esc(p.nick)} · ${esc(cn(p.club))}</option>`).join('')}</select><button class="btn" id="mAddBtn" style="flex:0 0 auto">Iscrivi</button><button class="btn dark" id="mStart" style="flex:0 0 auto"${E.length<2?' disabled':''}>Chiudi iscrizioni e genera turno 1</button></div>`}
+ else{
+  for(let r=cur;r>=1;r--){const rm=ms.map((m,i)=>({...m,i})).filter(m=>m.r===r);
+   h+=`<h3 style="margin-top:18px">Turno ${r}${r===cur&&t.status==='running'?' (in corso)':''}</h3><div class="scroll"><table><thead><tr><th>Arena</th><th>Blader A</th><th class="n">Punti</th><th class="n">Punti</th><th>Blader B</th><th></th></tr></thead><tbody>`+
+   rm.map((m,k)=>m.b==null?`<tr><td>—</td><td><b>${esc(pn(m.a))}</b></td><td colspan="4" class="meta">Turno di riposo: vittoria assegnata 4-0</td></tr>`:
+    `<tr><td>${k+1}</td><td${m.sa!=null&&m.sa>m.sb?' style="font-weight:700"':''}>${esc(pn(m.a))}</td><td class="n"><input class="sc" type="number" min="0" max="20" inputmode="numeric" id="sa${m.i}" value="${m.sa??''}" aria-label="Punti ${esc(pn(m.a))}"${dis}></td><td class="n"><input class="sc" type="number" min="0" max="20" inputmode="numeric" id="sb${m.i}" value="${m.sb??''}" aria-label="Punti ${esc(pn(m.b))}"${dis}></td><td${m.sb!=null&&m.sb>m.sa?' style="font-weight:700"':''}>${esc(pn(m.b))}</td><td>${dis?'':`<button class="mini btn" data-save="${m.i}">${m.sa==null?'Salva':'Aggiorna'}</button>`}</td></tr>`).join('')+'</tbody></table></div>'}
+  if(t.status==='running'&&canW){h+='<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">';
+   if(!curDone)h+='<p class="note">Inserisci tutti i risultati del turno per andare avanti.</p>';
+   else if(cur<R)h+=`<button class="btn dark" id="mNext">Genera turno ${cur+1}</button>`;
+   if(curDone)h+=`<button class="btn" id="mClose">Chiudi torneo${COUNTS(t.type)?' e assegna i punti':''}</button>`;
+   h+='</div>'}
+  const st=t.status==='closed'&&t.final?.length?t.final.map(id=>standings(t).find(s=>s.id===id)).filter(Boolean):standings(t);
+  h+=`<h3 style="margin-top:22px">${t.status==='closed'?'Classifica finale':'Classifica provvisoria'}</h3><div class="scroll"><table class="stack"><thead><tr><th>Pos.</th><th>Blader</th><th class="n">V</th><th class="n">S</th><th class="n">Buchholz</th><th class="n">Diff.</th>${COUNTS(t.type)?'<th class="n">Punti lega</th>':''}</tr></thead><tbody>${st.map((s,i)=>`<tr><td class="pos">${i<3?`<span class="medal">${i+1}</span>`:'#'+(i+1)}</td><td><b>${esc(pn(s.id))}</b></td><td class="n">${s.w}</td><td class="n">${s.l}</td><td class="n">${s.bh}</td><td class="n">${s.pd>0?'+':''}${s.pd}</td>${COUNTS(t.type)?`<td class="n">${PTS(i+1)}</td>`:''}</tr>`).join('')}</tbody></table></div>
+  <p class="note">Ordinamento: vittorie, poi Buchholz (somma delle vittorie degli avversari), poi differenza punti.</p>`}
+ box.innerHTML=h+'</div>';for(const[k,v]of Object.entries(keep)){const i=document.getElementById(k);if(i&&String(i.value)!==v){i.value=v;i.dataset.dirty=1}}box.querySelectorAll('.sc').forEach(i=>i.oninput=()=>i.dataset.dirty=1);
+ $('#mBack').onclick=()=>{selT=null;drawMgr()};
+ const del=$('#mDel');if(del)del.onclick=async()=>{if(del.textContent!=='Conferma eliminazione'){del.textContent='Conferma eliminazione';return}selT=null;await W(tdoc(t.id).delete(),'Torneo eliminato')};
+ const ab=$('#mAddBtn');if(ab)ab.onclick=async()=>{const id=$('#mAdd').value;if(!id)return;if(E.length>=+t.max){toast('Torneo al completo');return}await W(tdoc(t.id).update({entrants:[...E,id]}))};
+ box.querySelectorAll('[data-unreg]').forEach(b=>b.onclick=()=>W(tdoc(t.id).update({entrants:E.filter(x=>x!==b.dataset.unreg)})));
+ const sb=$('#mStart');if(sb)sb.onclick=async()=>{const m=pairRound({...t,round:0,matches:[]});await W(tdoc(t.id).update({status:'running',round:1,matches:m}),'Turno 1 generato')};
+ box.querySelectorAll('[data-save]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.save,a=$('#sa'+i).value,c=$('#sb'+i).value;
+  if(a===''||c===''){toast('Inserisci i punti di entrambi');return}if(+a===+c){toast('Il match non può finire in parità');return}
+  const m=ms.map((x,k)=>k===i?{...x,sa:+a,sb:+c}:x);await W(tdoc(t.id).update({matches:m}),'Risultato salvato')});
+ const nb=$('#mNext');if(nb)nb.onclick=async()=>{nb.disabled=true;const m=pairRound(t);await W(tdoc(t.id).update({round:cur+1,matches:[...ms,...m]}),`Turno ${cur+1} generato`)};
+ const cb=$('#mClose');if(cb)cb.onclick=async()=>{if(cb.textContent.indexOf('Conferma')<0){cb.textContent='Conferma chiusura';return}await W(tdoc(t.id).update({status:'closed',final:standings(t).map(s=>s.id)}),'Torneo chiuso: punti assegnati')}}
+
+/* ---------- live ---------- */
+const F=[['Spin',1],['Over',2],['Burst',2],['Xtreme',3]];let S={A:0,B:0},hist=[],raw=[];
+$$('.fin').forEach(f=>f.innerHTML=F.map(([n,v])=>`<button data-f="${v}" data-n="${n}">${n} +${v}</button>`).join(''));
+function replay(){S={A:0,B:0};hist=[];for(const[p,v,n]of raw){S[p]+=v;const nm=$('#p'+p).value||'Blader '+p;hist.push(`${$('#arenaSel').value} · ${nm}: ${n} finish +${v} (${S.A}-${S.B})`);if(S[p]>=4)hist.push(nm+' vince il match!')}
+ $('#sA').textContent=S.A;$('#sB').textContent=S.B;$('#feed').innerHTML=hist.slice().reverse().map(h=>`<div>${esc(h)}</div>`).join('')||'Nessun punto ancora: lancia!'}
+$$('.fin').forEach(f=>f.onclick=e=>{const b=e.target.closest('button');if(!b||S.A>=4||S.B>=4)return;raw.push([f.dataset.p,+b.dataset.f,b.dataset.n]);replay()});
+$('#undo').onclick=()=>{raw.pop();replay()};$('#reset').onclick=()=>{raw=[];replay()};replay();
+
+/* ---------- underground, galleria, contatti ---------- */
+const gradi=['Duellante dei vicoli','Lama di quartiere','Veterano degli spot'];
+$('#ugT tbody').innerHTML=demoRank.slice().sort((a,b)=>b.wr-a.wr).slice(0,8).map((p,i)=>`<tr><td class="pos">${i<3?`<span class="medal">${i+1}</span>`:'#'+(i+1)}</td><td><b>${esc(p.name)}</b></td><td class="city">${gradi[i%3]}</td><td class="n"><b>${720-i*61}</b></td></tr>`).join('');
+const pal=[['#d6a54a','#3b2414'],['#3b2414','#f6ecd6'],['#16110d','#d6a54a'],['#f6ecd6','#3b2414'],['#c4452f','#f6ecd6']];
+const caps=['Finale Ranked di ottobre','Serata amichevole','Re della strada, edizione estiva','Premiazione di stagione','Allenamento aperto'];
+$('#gal').innerHTML=caps.map((c,i)=>`<figure><svg viewBox="0 0 300 200" role="img" aria-label="${c}"><rect width="300" height="200" fill="${pal[i][0]}"/><ellipse cx="150" cy="140" rx="${110-i*6}" ry="40" fill="${pal[i][1]}" opacity=".25"/><circle cx="${100+i*25}" cy="120" r="26" fill="${pal[i][1]}" opacity=".7"/><circle cx="${100+i*25}" cy="120" r="10" fill="${pal[i][0]}"/><path d="M${60+i*10} 70 q60 -30 140 0" stroke="${pal[i][1]}" stroke-width="4" fill="none" opacity=".5"/></svg><figcaption>${c}</figcaption></figure>`).join('');
+const gs=d=>{const g=$('#gal');g.scrollBy({left:d*g.clientWidth*.8,behavior:'smooth'})};$('#gPrev').onclick=()=>gs(-1);$('#gNext').onclick=()=>gs(1);
+$('#gal').tabIndex=0;$('#gal').onkeydown=e=>{if(e.key==='ArrowRight')gs(1);if(e.key==='ArrowLeft')gs(-1)};
+$('#contact').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const txt=`Argomento: ${f.get('a')}\nDa: ${f.get('n')} (${f.get('e')})\n\n${f.get('m')}`;
+ $('#cOut').innerHTML=`<div class="ok">Messaggio pronto. Copialo e invialo sul nostro gruppo o via email.</div><pre style="white-space:pre-wrap;background:var(--bg);padding:12px;border-radius:10px">${esc(txt)}</pre><button type="button" class="btn ghost" id="cp">Copia</button>`;
+ $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('#cp').textContent='Copiato'}catch{$('#cp').textContent='Seleziona e copia a mano'}}};
+
+/* ---------- render e database ---------- */
+function renderAll(){drawClubs();drawHome();drawT();drawR();drawStats();drawG();setAccess()}
+renderAll();route();
+(async()=>{if(typeof claude==='undefined'||!claude.use)return;
+ try{db=await claude.use('db');user=await claude.use('user')}catch{db=null}
+ if(!db)return;live=true;
+ try{const c=user?await user.can('data.write'):null;canW=c!==false}catch{canW=true}
+ const timer=setTimeout(()=>toast('Non riesco a raggiungere i dati della lega: potrebbero non essere aggiornati.'),10000);
+ const sub=(k,col)=>db.collection(col).onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(timer);D[k]=s.docs.map(d=>({id:d.id,...d.data()}));renderAll()},e=>{clearTimeout(timer);if(e.code==='revoked'){live=false;renderAll()}});
+ sub('clubs','clubs');sub('players','players');sub('tours','tournaments');renderAll()})();
+
+}
+</script>
+</body>
+</html>
