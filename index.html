@@ -182,6 +182,13 @@ footer{background:radial-gradient(60% 120% at 50% 0,color-mix(in srgb,var(--bran
 .msglist{max-height:420px;overflow:auto;display:grid;gap:10px;padding:6px 2px 12px}
 .msg{max-width:78%}.msg.me{justify-self:end;text-align:right}.bub{display:inline-block;padding:10px 14px;border-radius:16px;background:var(--line);text-align:left;overflow-wrap:anywhere}.msg.me .bub{background:color-mix(in srgb,var(--gold) 40%,var(--card))}
 .composer{display:flex;gap:10px;align-items:end}.composer textarea{flex:1}.tpls{display:flex;flex-wrap:wrap;gap:8px}.tpls .chip{min-height:40px;text-align:left}
+.deckslot{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;background:color-mix(in srgb,var(--card) 80%,var(--bg))}
+.deckslot .combo{font:700 16px "Chakra Petch",sans-serif;color:var(--gold2)}.deckslot label select+select{margin-top:6px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #0003;vertical-align:middle;margin:0 4px}
+.bey h3{margin:4px 0 10px;font-size:20px}.plist{list-style:none;margin:0;padding:0;display:grid;gap:6px}.plist li{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.plist .meta{font-size:13px}
+.pimg{width:34px;height:34px;object-fit:cover;border-radius:8px}
+.bhead{display:flex;gap:24px;align-items:center;flex-wrap:wrap}.bstats{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.bstats span{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:14px;color:var(--soft)}.bstats b{display:block;font:700 22px "Chakra Petch",sans-serif;color:var(--ink)}
+a.plink{text-decoration:none}a.plink:hover b{text-decoration:underline}
 [data-view]{display:none}[data-view].show{display:block}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 14px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft)}.stack td:empty{display:none}.bar{grid-template-columns:6.5em minmax(0,1fr) 3em}}
 </style>
@@ -316,7 +323,7 @@ footer{background:radial-gradient(60% 120% at 50% 0,color-mix(in srgb,var(--bran
 <section data-view="gestione" class="band"><div class="wrap">
  <div class="head"><div><h1>Area organizzatori</h1><p class="sub">Approva i club, iscrivi i giocatori senza account, crea tornei e gestiscili con i turni alla svizzera.</p></div></div>
  <p id="access" class="warn"></p>
- <div class="tools" id="gtabs"><button class="chip on" data-g="tornei" style="flex:0 0 auto">Tornei</button><button class="chip" data-g="giocatori" style="flex:0 0 auto">Giocatori</button><button class="chip" data-g="club" style="flex:0 0 auto">Club</button><button class="chip" data-g="sito" style="flex:0 0 auto">Sito</button><button class="chip" data-g="articoli" style="flex:0 0 auto">Articoli</button><button class="chip" data-g="galleria" style="flex:0 0 auto">Galleria</button><button class="chip" data-g="mercatino" style="flex:0 0 auto">Mercatino</button></div>
+ <div class="tools" id="gtabs"><button class="chip on" data-g="tornei" style="flex:0 0 auto">Tornei</button><button class="chip" data-g="giocatori" style="flex:0 0 auto">Giocatori</button><button class="chip" data-g="club" style="flex:0 0 auto">Club</button><button class="chip" data-g="sito" style="flex:0 0 auto">Sito</button><button class="chip" data-g="articoli" style="flex:0 0 auto">Articoli</button><button class="chip" data-g="galleria" style="flex:0 0 auto">Galleria</button><button class="chip" data-g="mercatino" style="flex:0 0 auto">Mercatino</button><button class="chip" data-g="componenti" style="flex:0 0 auto">Componenti</button></div>
  <div data-gp="tornei">
   <div id="tmgr"></div>
   <div class="two" id="tlistWrap">
@@ -392,6 +399,21 @@ footer{background:radial-gradient(60% 120% at 50% 0,color-mix(in srgb,var(--bran
    <div><h3>Articoli</h3><p class="sub" id="artState"></p><div class="list" id="gArts"></div></div>
   </div>
  </div>
+ <div data-gp="componenti" hidden>
+  <div class="two">
+   <form class="card form w" id="fPart"><h3 class="full" id="fPartTitle">Nuovo componente</h3>
+    <label>Categoria<select name="category"><option value="blade">Blade</option><option value="ratchet">Ratchet</option><option value="bit">Bit</option><option value="lock_chip">Lock Chip</option><option value="main_blade">Main Blade</option><option value="assist_blade">Assist Blade</option><option value="metal_blade">Metal Blade</option><option value="over_blade">Over Blade</option></select></label>
+    <label>Tipo<select name="ptype"><option value="">Nessuno</option><option value="Attack">Attacco</option><option value="Defense">Difesa</option><option value="Stamina">Resistenza</option><option value="Balance">Equilibrio</option></select></label>
+    <label>Nome<input name="name" required maxlength="60"></label><label>Sigla<input name="code" maxlength="12" placeholder="Es. F, 3-60, DrSw"></label>
+    <label>Marca<select name="brand"><option value="takara">Takara Tomy</option><option value="hasbro">Hasbro</option><option value="collab">Collaborazione</option></select></label>
+    <label>Foto vostra (facoltativa)<input type="file" id="upPart" accept="image/png,image/jpeg,image/webp"></label>
+    <label class="full">Link a una scheda esterna (facoltativo)<input name="ref_url" type="url" placeholder="https://..."></label>
+    <label class="toggle full"><input type="checkbox" name="active" checked> Selezionabile nei deck</label>
+    <button class="btn">Salva componente</button><button type="button" class="chip" id="partNew">Nuovo</button>
+   </form>
+   <div><div class="tools"><select id="gpCat" aria-label="Categoria"><option value="">Tutte le categorie</option><option value="blade">Blade</option><option value="ratchet">Ratchet</option><option value="bit">Bit</option><option value="lock_chip">Lock Chip</option><option value="main_blade">Main Blade</option><option value="assist_blade">Assist Blade</option><option value="metal_blade">Metal Blade</option><option value="over_blade">Over Blade</option></select><input id="gpQ" placeholder="Cerca un componente" aria-label="Cerca un componente"></div><p class="note" id="gpCount"></p><div class="list" id="gParts"></div></div>
+  </div>
+ </div>
  <div data-gp="mercatino" hidden>
   <div class="two"><div><h3>Segnalazioni aperte</h3><div class="list" id="gRep"></div><p class="note" style="margin-top:12px">Le conversazioni con un minorenne e quelle segnalate sono leggibili dagli organizzatori nella pagina <a href="#messaggi">Messaggi</a>.</p></div>
   <div><h3>Tutti gli annunci</h3><div class="list" id="gMk"></div></div></div>
@@ -459,6 +481,9 @@ footer{background:radial-gradient(60% 120% at 50% 0,color-mix(in srgb,var(--bran
  <div class="head"><div><h1>Messaggi</h1><p class="sub">Le conversazioni sugli annunci del mercatino.</p></div></div>
  <div class="msgs"><div class="convs" id="convList"></div><div class="card thread" id="thread"><p class="note">Scegli una conversazione.</p></div></div>
 </div></section>
+
+<!-- BLADER -->
+<section data-view="blader" class="band"><div class="wrap" id="bladerView" style="max-width:1100px"></div></section>
 
 <!-- SUPPORTO -->
 <section data-view="supporto" class="band"><div class="wrap" style="max-width:680px">
@@ -575,7 +600,7 @@ function drawAccount(){const box=$('#accBox');if(!box)return;
  const myClubs=D.clubs.filter(c=>c.owner===me.id);
  let h=`<div class="card" style="margin-bottom:16px"><h3>Profilo blader</h3>${myPlayer?`<div class="avrow">${avatar(myPlayer.nick,myPlayer.avatar,96,'big')}<div style="display:grid;gap:8px"><label class="chip" style="display:inline-flex;align-items:center;cursor:pointer;justify-self:start">${myPlayer.avatar?'Cambia foto':'Carica una foto'}<input type="file" id="upAv" accept="image/png,image/jpeg,image/webp" hidden></label>${myPlayer.avatar?'<button type="button" class="chip" id="rmAv" style="justify-self:start">Rimuovi foto</button>':''}<span class="note">Viene ritagliata a quadrato e ridotta in automatico. Usa un'immagine adatta a tutti: gli organizzatori possono rimuoverla.</span></div></div>`:'<p class="note">Completa il profilo per iscriverti ai tornei e caricare la tua foto.</p>'}
   <form class="form" id="fProf" style="margin-top:10px"><label>Nickname<input name="nick" required minlength="2" maxlength="30" value="${esc(myPlayer?.nick||'')}"></label><label>Città<input name="city" maxlength="60" value="${esc(myPlayer?.city||'')}"></label><label class="full">Club<select name="club">${clubOpts}</select></label><button class="btn full">${myPlayer?'Salva profilo':'Crea profilo'}</button></form></div>`;
- h+=ageCard()+`<div class="card" style="margin-bottom:16px"><h3>Messaggi</h3><p class="sub" style="margin:6px 0 12px">Le conversazioni del mercatino.</p><a class="btn ghost" href="#messaggi">Apri i messaggi</a></div>`;
+ h+=deckCard()+ageCard()+`<div class="card" style="margin-bottom:16px"><h3>Messaggi</h3><p class="sub" style="margin:6px 0 12px">Le conversazioni del mercatino.</p><a class="btn ghost" href="#messaggi">Apri i messaggi</a></div>`;
  h+=`<div class="card" style="margin-bottom:16px"><h3>Verifica in due passaggi</h3>`;
  if(factors.length)h+=`<p class="ok" style="margin:10px 0">Attiva: a ogni accesso ti chiederemo il codice dell'app di autenticazione.</p><button class="btn del" id="mfaOff">Disattiva</button>`;
  else if(enrolling)h+=`<p style="margin:10px 0">1. Inquadra il QR code con Google Authenticator, Authy o un'app simile.<br>2. Scrivi il codice a 6 cifre che compare nell'app.</p>
@@ -592,6 +617,7 @@ function drawAccount(){const box=$('#accBox');if(!box)return;
  box.innerHTML=h;
  const f=$('#fProf');f.club.value=myPlayer?.club||'';
  const fa=$('#fAge');if(fa)fa.onsubmit=e=>{e.preventDefault();saveAge(fa)};
+ drawDeckEditor();
  const ua=$('#upAv');if(ua)ua.onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;toast('Caricamento della foto…');const u=await upload(file,'avatars/'+me.id,400,true);if(u)await W(sb.from('players').update({avatar_url:u}).eq('id',myPlayer.id),'Foto aggiornata');refreshAuth()};
  const ra=$('#rmAv');if(ra)ra.onclick=async()=>{await W(sb.from('players').update({avatar_url:null}).eq('id',myPlayer.id),'Foto rimossa');refreshAuth()};
  f.onsubmit=async e=>{e.preventDefault();const v={nick:f.nick.value.trim(),city:f.city.value.trim()||null,club_id:f.club.value||null};
@@ -631,10 +657,10 @@ function ranking(){if(demo())return demoRank;const R={};D.players.forEach(p=>R[p
 /* ---------- navigazione ---------- */
 const views=$$('[data-view]').map(v=>v.dataset.view);
 function route(){let h=location.hash.slice(1)||'home';if(h.includes('=')){h=/error/.test(h)?'account':'home'}
- let sec=h==='home-champ'?'home':h.startsWith('articolo-')?'articolo':h.startsWith('annuncio-')?'annuncio':h.startsWith('chat-')?'messaggi':h;if(!views.includes(sec))sec='home';if(sec==='articolo')drawArticle();
- if(sec==='annuncio')drawListing?.();if(sec==='vendi')drawEditor?.();if(h==='vendi'||h==='mercatino')mkEditReset?.(h);if(sec==='messaggi'){drawConvs?.();if(h.startsWith('chat-'))openConv?.(h.slice(5))}
+ let sec=h==='home-champ'?'home':h.startsWith('articolo-')?'articolo':h.startsWith('annuncio-')?'annuncio':h.startsWith('chat-')?'messaggi':h.startsWith('blader-')?'blader':h;if(!views.includes(sec))sec='home';if(sec==='articolo')drawArticle();
+ if(sec==='annuncio')drawListing?.();if(sec==='blader')drawBlader?.();if(sec==='vendi')drawEditor?.();if(h==='vendi'||h==='mercatino')mkEditReset?.(h);if(sec==='messaggi'){drawConvs?.();if(h.startsWith('chat-'))openConv?.(h.slice(5))}
  $$('[data-view]').forEach(v=>v.classList.toggle('show',v.dataset.view===sec));
- $$('.menu a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+(sec==='articolo'?'articoli':sec==='annuncio'||sec==='vendi'?'mercatino':sec)));$('#loginBtn').classList.toggle('dark',sec==='account');
+ $$('.menu a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+(sec==='articolo'?'articoli':sec==='annuncio'||sec==='vendi'?'mercatino':sec==='blader'?'classifica':sec)));$('#loginBtn').classList.toggle('dark',sec==='account');
  $('#menu').classList.remove('open');$('#burger').setAttribute('aria-expanded','false');
  if(h===sec)window.scrollTo(0,0);else document.getElementById(h)?.scrollIntoView()}
 addEventListener('hashchange',route);
@@ -694,12 +720,12 @@ const avCol=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))%360;re
 const ini=n=>String(n||'?').replace(/[^\p{L}\p{N}]/gu,'').slice(0,2).toUpperCase()||'?';
 const avatar=(name,url,size,cls='')=>url?`<img class="avi ${cls}" src="${esc(url)}" alt="" width="${size}" height="${size}" loading="lazy">`:`<span class="avi ${cls}" style="width:${size}px;height:${size}px;background:${avCol(name)};font-size:${Math.round(size*.38)}px">${esc(ini(name))}</span>`;
 function drawPodium(R,show){const p=$('#podium');const top=R.filter(r=>r.pts>0).slice(0,3);if(!show||top.length<3){p.innerHTML='';p.hidden=true;return}p.hidden=false;
- const cell=(r,k)=>`<div class="p${k}">${avatar(r.name,r.avatar,64,'av')}<b>${esc(r.name)}</b><span class="pts">${r.pts} punti · ${esc(cn(r.club))}</span><span class="step">${k}</span></div>`;
+ const cell=(r,k)=>`<div class="p${k}">${avatar(r.name,r.avatar,64,'av')}${demo()?`<b>${esc(r.name)}</b>`:`<a class="plink" href="#blader-${esc(r.id)}"><b>${esc(r.name)}</b></a>`}<span class="pts">${r.pts} punti · ${esc(cn(r.club))}</span><span class="step">${k}</span></div>`;
  p.innerHTML=cell(top[1],2)+cell(top[0],1)+cell(top[2],3)}
 function drawR(){const q=$('#q').value.toLowerCase(),cf=$('#clubF').value,R=ranking();drawPodium(R,!q&&!cf&&page===0);
  let L=R.filter(p=>(!cf||p.club===cf)&&(p.name.toLowerCase().includes(q)||cn(p.club).toLowerCase().includes(q)));
  L.sort((a,b)=>(a[sk]>b[sk]?1:a[sk]<b[sk]?-1:0)*dir);const pages=Math.max(1,Math.ceil(L.length/PER));page=Math.min(page,pages-1);
- $('#rank tbody').innerHTML=L.slice(page*PER,page*PER+PER).map(p=>`<tr><td class="pos">${p.pos<=3?`<span class="medal">${p.pos}</span>`:'#'+p.pos}</td><td><span class="who">${avatar(p.name,p.avatar,30)}<b>${esc(p.name)}</b></span></td><td class="city">${esc(cn(p.club))}</td><td class="n">${p.t}</td><td class="n">${p.w||'—'}</td><td class="n">${p.p}</td><td class="n">${p.wr}%</td><td class="n"><b>${p.pts}</b></td></tr>`).join('')||'<tr><td colspan="8">Nessun blader trovato.</td></tr>';
+ $('#rank tbody').innerHTML=L.slice(page*PER,page*PER+PER).map(p=>`<tr><td class="pos">${p.pos<=3?`<span class="medal">${p.pos}</span>`:'#'+p.pos}</td><td>${demo()?`<span class="who">${avatar(p.name,p.avatar,30)}<b>${esc(p.name)}</b></span>`:`<a class="who plink" href="#blader-${esc(p.id)}">${avatar(p.name,p.avatar,30)}<b>${esc(p.name)}</b></a>`}</td><td class="city">${esc(cn(p.club))}</td><td class="n">${p.t}</td><td class="n">${p.w||'—'}</td><td class="n">${p.p}</td><td class="n">${p.wr}%</td><td class="n"><b>${p.pts}</b></td></tr>`).join('')||'<tr><td colspan="8">Nessun blader trovato.</td></tr>';
  $('#pinfo').textContent=`${L.length?page*PER+1:0}-${Math.min(L.length,page*PER+PER)} di ${L.length} · pagina ${page+1}/${pages}`;$('#prev').disabled=page===0;$('#next').disabled=page>=pages-1}
 $('#q').oninput=()=>{page=0;drawR()};$('#clubF').onchange=()=>{page=0;drawR()};$('#prev').onclick=()=>{page--;drawR()};$('#next').onclick=()=>{page++;drawR()};
 $$('#rank th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;dir=sk===k?-dir:(['pos','name','club'].includes(k)?1:-1);sk=k;drawR()});
@@ -1020,6 +1046,84 @@ async function loadMarket(){if(!sb)return;const l=await sb.from('listings').sele
  drawMarket();drawListing();drawEditor();drawGMarket();drawConvs()}
 setInterval(()=>{if(document.hidden||!me)return;if(location.hash.startsWith('#chat-')&&curConv){openConv(curConv);loadConvs()}else loadConvs()},20000);
 
+/* ---------- componenti e deck ---------- */
+const CAT={blade:'Blade',ratchet:'Ratchet',bit:'Bit',lock_chip:'Lock Chip',main_blade:'Main Blade',assist_blade:'Assist Blade',metal_blade:'Metal Blade',over_blade:'Over Blade'};
+const LINES={bx:{label:'Basic / Unique (BX, UX)',slots:['blade','ratchet','bit']},cx:{label:'Custom (CX)',slots:['lock_chip','main_blade','assist_blade','ratchet','bit']},cxe:{label:'Custom con Expand Blade',slots:['lock_chip','metal_blade','over_blade','assist_blade','ratchet','bit']}};
+const TYPEIT={Attack:'Attacco',Defense:'Difesa',Stamina:'Resistenza',Balance:'Equilibrio'};
+let PARTS=[],PV=[],DECKS=[],DDRAFT=null,editPart=null;
+const partById=id=>PARTS.find(p=>p.id===id);
+const varById=id=>PV.find(v=>v.id===id);
+const pcode=p=>p?(p.code||p.name):'';
+function comboName(b){const g=s=>partById(b?.parts?.[s]?.id);
+ if(!b||!b.line)return'';
+ if(b.line==='bx'){const bl=g('blade');return bl?`${bl.name} ${pcode(g('ratchet'))}${pcode(g('bit'))}`.trim():''}
+ const lc=g('lock_chip'),top=b.line==='cx'?g('main_blade'):g('metal_blade');if(!lc&&!top)return'';
+ const pre=b.line==='cxe'?pcode(g('over_blade')):'';return`${lc?.name||''}${top?.name||''} ${pre}${pcode(g('assist_blade'))}${pcode(g('ratchet'))}${pcode(g('bit'))}`.trim()}
+const swatch=v=>v&&hex(v.color)?`<span class="sw" style="background:${v.color}" title="${esc(v.label)}"></span>`:'';
+function beyCard(b,i){const L=LINES[b?.line];if(!L)return`<div class="card bey"><p class="note">Trottola ${i+1}: non ancora scelta.</p></div>`;
+ return`<div class="card bey"><p class="meta">Trottola ${i+1} · ${esc(L.label)}</p><h3>${esc(comboName(b)||'Combo incompleta')}</h3><ul class="plist">${L.slots.map(s=>{const sel=b.parts?.[s],p=partById(sel?.id),v=varById(sel?.v);if(!p)return`<li><span class="meta">${CAT[s]}</span> —</li>`;
+  const img=safeUrl(v?.image_url)||safeUrl(p.image_url),ref=safeUrl(p.ref_url);
+  return`<li>${img?`<img class="pimg" src="${esc(img)}" alt="">`:''}<span class="meta">${CAT[s]}</span> <b>${esc(p.name)}</b>${p.code&&p.code!==p.name?` <span class="meta">(${esc(p.code)})</span>`:''}${v?` ${swatch(v)}<span class="meta">${esc(v.label)}</span>`:''}${p.ptype?` <span class="tag f">${TYPEIT[p.ptype]}</span>`:''}${ref?` <a href="${esc(ref)}" target="_blank" rel="noopener" class="meta">scheda</a>`:''}</li>`}).join('')}</ul></div>`}
+const deckOf=pid=>DECKS.find(d=>d.player_id===pid)?.beys||[];
+
+/* editor del deck nel profilo */
+function deckCard(){if(!me||!myPlayer)return'';return`<div class="card" style="margin-bottom:16px"><h3>Il mio deck</h3><p class="sub" style="margin:6px 0 12px">Tre trottole, nessuna parte ripetuta. Il deck è visibile a tutti nella tua pagina blader.</p><div id="deckEd"></div>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="deckSave">Salva il deck</button><a class="chip" href="#blader-${esc(myPlayer.id)}" style="display:inline-flex;align-items:center;text-decoration:none">Vedi la mia pagina blader</a></div></div>`}
+function usedIds(except){const s=new Set();DDRAFT.forEach((b,i)=>{if(i===except.bey){Object.entries(b.parts||{}).forEach(([k,v])=>{if(k!==except.slot&&v?.id)s.add(v.id)})}else Object.values(b.parts||{}).forEach(v=>v?.id&&s.add(v.id))});return s}
+function partOptions(cat,cur,used){const L=PARTS.filter(p=>p.category===cat&&(p.active||p.id===cur));
+ const grp=(t,arr)=>arr.length?`<optgroup label="${t}">${arr.map(p=>`<option value="${esc(p.id)}"${p.id===cur?' selected':''}${used.has(p.id)&&p.id!==cur?' disabled':''}>${esc(p.name)}${p.code&&p.code!==p.name?' · '+esc(p.code):''}${used.has(p.id)&&p.id!==cur?' (già nel deck)':''}</option>`).join('')}</optgroup>`:'';
+ if(cat==='blade'){const tk=L.filter(p=>p.brand!=='collab'),co=L.filter(p=>p.brand==='collab');return['Attack','Defense','Stamina','Balance'].map(t=>grp(TYPEIT[t],tk.filter(p=>p.ptype===t))).join('')+grp('Senza tipo',tk.filter(p=>!p.ptype))+grp('Collaborazioni',co)}
+ if(L.some(p=>p.ptype))return['Attack','Defense','Stamina','Balance'].map(t=>grp(TYPEIT[t],L.filter(p=>p.ptype===t))).join('')+grp('Altri',L.filter(p=>!p.ptype));
+ return L.map(p=>`<option value="${esc(p.id)}"${p.id===cur?' selected':''}${used.has(p.id)&&p.id!==cur?' disabled':''}>${esc(p.name)}${used.has(p.id)&&p.id!==cur?' (già nel deck)':''}</option>`).join('')}
+function drawDeckEditor(){const box=$('#deckEd');if(!box)return;if(!DDRAFT)DDRAFT=JSON.parse(JSON.stringify(deckOf(myPlayer.id)));while(DDRAFT.length<3)DDRAFT.push({line:'',parts:{}});
+ if(!PARTS.length){box.innerHTML='<p class="warn">L\'elenco dei componenti non è ancora disponibile: chiedi a un organizzatore di eseguire lo script dei componenti.</p>';return}
+ box.innerHTML=DDRAFT.map((b,i)=>{const L=LINES[b.line];return`<div class="deckslot"><div class="head" style="margin:0 0 8px"><b>Trottola ${i+1}</b><span class="combo">${esc(comboName(b))}</span></div>
+  <label>Linea<select data-line="${i}"><option value="">Scegli…</option>${Object.entries(LINES).map(([k,v])=>`<option value="${k}"${b.line===k?' selected':''}>${v.label}</option>`).join('')}</select></label>
+  ${L?`<div class="form" style="margin-top:8px">${L.slots.map(s=>{const sel=b.parts?.[s]||{},used=usedIds({bey:i,slot:s}),vars=PV.filter(v=>v.part_id===sel.id);
+   return`<label>${CAT[s]}<select data-bey="${i}" data-slot="${s}"><option value="">—</option>${partOptions(s,sel.id,used)}</select>${vars.length?`<select data-bey="${i}" data-var="${s}" aria-label="Colore ${CAT[s]}"><option value="">Colore standard</option>${vars.map(v=>`<option value="${esc(v.id)}"${v.id===sel.v?' selected':''}>${esc(v.label)}</option>`).join('')}</select>`:''}</label>`}).join('')}</div>`:''}</div>`}).join('');
+ box.querySelectorAll('[data-line]').forEach(x=>x.onchange=()=>{const b=DDRAFT[+x.dataset.line];const keep={};const L=LINES[x.value];if(L)L.slots.forEach(s=>{if(b.parts?.[s])keep[s]=b.parts[s]});b.line=x.value;b.parts=keep;drawDeckEditor()});
+ box.querySelectorAll('[data-slot]').forEach(x=>x.onchange=()=>{const b=DDRAFT[+x.dataset.bey];b.parts=b.parts||{};b.parts[x.dataset.slot]=x.value?{id:x.value}:undefined;drawDeckEditor()});
+ box.querySelectorAll('[data-var]').forEach(x=>x.onchange=()=>{const b=DDRAFT[+x.dataset.bey],s=x.dataset.var;if(b.parts[s])b.parts[s].v=x.value||undefined});
+ const sv=$('#deckSave');if(sv)sv.onclick=saveDeck}
+async function saveDeck(){const beys=DDRAFT.map(b=>{const L=LINES[b.line];if(!L)return{line:'',parts:{}};const parts={};L.slots.forEach(s=>{const v=b.parts?.[s];if(v?.id)parts[s]=v.v?{id:v.id,v:v.v}:{id:v.id}});return{line:b.line,parts}});
+ const ids=beys.flatMap(b=>Object.values(b.parts).map(v=>v.id));if(new Set(ids).size!==ids.length)return toast('Nel deck non si possono usare parti ripetute');
+ const r=await sb.from('decks').upsert({player_id:myPlayer.id,beys});if(r.error)return toast(/ripetute/.test(r.error.message)?'Nel deck non si possono usare parti ripetute':errMsg(r.error));
+ toast('Deck salvato');await loadDeckData()}
+
+/* pagina pubblica del blader */
+function drawBlader(){const h=location.hash.slice(1);if(!h.startsWith('blader-'))return;const id=h.slice(7),p=D.players.find(x=>x.id===id),box=$('#bladerView');
+ if(!p){box.innerHTML='<p class="card">Blader non trovato.</p><a class="btn ghost" href="#classifica">Classifica</a>';return}
+ const r=ranking().find(x=>x.id===id),deck=deckOf(id);
+ box.innerHTML=`<div class="bhead">${avatar(p.nick,p.avatar,110,'big')}<div><h1>${esc(p.nick)}</h1><p class="meta">${esc(p.city||'')}${p.city?' · ':''}${esc(cn(p.club))}</p>
+  ${r?`<div class="bstats"><span><b>#${r.pos}</b>in classifica</span><span><b>${r.pts}</b>punti</span><span><b>${r.t}</b>tornei</span><span><b>${r.w||0}</b>vittorie</span><span><b>${r.wr}%</b>match vinti</span></div>`:''}</div></div>
+  <h2 style="margin:28px 0 14px">Deck</h2>${deck.some(b=>LINES[b?.line])?`<div class="art-grid">${[0,1,2].map(i=>beyCard(deck[i],i)).join('')}</div>`:'<p class="card">Questo blader non ha ancora registrato il suo deck.</p>'}`}
+
+/* gestione componenti */
+function drawGParts(){const box=$('#gParts');if(!box)return;const ed=canW(),cat=$('#gpCat').value,q=($('#gpQ').value||'').toLowerCase();
+ const L=PARTS.filter(p=>(!cat||p.category===cat)&&(p.name+' '+(p.code||'')).toLowerCase().includes(q)).sort((a,b)=>a.category.localeCompare(b.category)||a.sort-b.sort||a.name.localeCompare(b.name));
+ $('#gpCount').textContent=`${L.length} componenti`;
+ box.innerHTML=L.slice(0,200).map(p=>{const nv=PV.filter(v=>v.part_id===p.id);return`<div class="li"><div class="who">${safeUrl(p.image_url)?`<img class="thumb" src="${esc(p.image_url)}" alt="" style="width:48px;height:48px">`:''}<div><b>${esc(p.name)}</b>${p.code&&p.code!==p.name?` <span class="meta">${esc(p.code)}</span>`:''} ${p.active?'':'<span class="tag f">Nascosto</span>'}<div class="meta">${CAT[p.category]}${p.ptype?' · '+TYPEIT[p.ptype]:''}${p.brand==='collab'?' · collaborazione':''} · ${nv.length} colori ${nv.map(swatch).join('')}</div></div></div>${ed?`<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="mini chip" data-pvar="${esc(p.id)}">Colori</button><button class="mini btn" data-pedit="${esc(p.id)}">Modifica</button><button class="mini del" data-pdel="${esc(p.id)}">Elimina</button></div>`:''}</div>`}).join('')+(L.length>200?'<p class="note">Mostrati i primi 200: usa la ricerca per trovare gli altri.</p>':'')||'<p class="note">Nessun componente. Esegui lo script dei componenti oppure aggiungili qui.</p>'}
+function resetPart(){editPart=null;const f=$('#fPart');f.reset();$('#fPartTitle').textContent='Nuovo componente';f.dataset.img=''}
+$('#gpCat').onchange=drawGParts;$('#gpQ').oninput=drawGParts;$('#partNew').onclick=resetPart;
+$('#upPart').onchange=async e=>{const u=await upload(e.target.files[0],'parti',900);e.target.value='';if(u){$('#fPart').dataset.img=u;toast('Foto pronta: ora salva il componente')}};
+$('#fPart').onsubmit=async e=>{e.preventDefault();const f=e.target,ref=f.ref_url.value.trim();if(ref&&!safeUrl(ref))return toast("Il link deve iniziare con https://");
+ const v={category:f.category.value,name:f.name.value.trim(),code:f.code.value.trim()||null,ptype:f.ptype.value||null,brand:f.brand.value,ref_url:ref||null,active:f.active.checked};if(f.dataset.img)v.image_url=f.dataset.img;
+ const r=editPart?await sb.from('parts').update(v).eq('id',editPart):await sb.from('parts').insert(v);if(r.error)return toast(errMsg(r.error));toast(editPart?'Componente aggiornato':'Componente aggiunto');resetPart();loadDeckData()};
+function openVariants(pid){const p=partById(pid);if(!p)return;const vs=PV.filter(v=>v.part_id===pid);
+ $('#dlgIn').innerHTML=`<h2>Colori di ${esc(p.name)}</h2><div class="list">${vs.map(v=>`<div class="li"><div class="who">${safeUrl(v.image_url)?`<img class="thumb" src="${esc(v.image_url)}" alt="" style="width:48px;height:48px">`:''}${swatch(v)}<b>${esc(v.label)}</b></div><button class="mini del" data-vdel="${esc(v.id)}">Elimina</button></div>`).join('')||'<p class="note">Nessun colore registrato.</p>'}</div>
+ <form id="fVar" class="form" style="margin-top:14px"><label class="full">Nome del colore<input name="label" required maxlength="40" placeholder="Es. Rosso metallizzato"></label><label class="swatch">Colore<input type="color" name="color" value="#888888"></label><label>Foto (facoltativa)<input type="file" id="upVar" accept="image/png,image/jpeg,image/webp"></label><button class="btn full">Aggiungi colore</button></form>`;
+ $('#dlg').showModal();let img=null;
+ $('#upVar').onchange=async e=>{img=await upload(e.target.files[0],'parti',900);if(img)toast('Foto pronta')};
+ $('#fVar').onsubmit=async e=>{e.preventDefault();const f=e.target;const r=await sb.from('part_variants').insert({part_id:pid,label:f.label.value.trim(),color:f.color.value,image_url:img});if(r.error)return toast(errMsg(r.error));toast('Colore aggiunto');await loadDeckData();openVariants(pid)};
+ $('#dlgIn').querySelectorAll('[data-vdel]').forEach(b=>b.onclick=async()=>{if(b.textContent!=='Conferma'){b.textContent='Conferma';return}const r=await sb.from('part_variants').delete().eq('id',b.dataset.vdel);if(r.error)return toast(errMsg(r.error));await loadDeckData();openVariants(pid)})}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-pvar],[data-pedit],[data-pdel]');if(!t)return;
+ if(t.dataset.pvar)return openVariants(t.dataset.pvar);
+ if(t.dataset.pedit){const p=partById(t.dataset.pedit),f=$('#fPart');editPart=p.id;f.category.value=p.category;f.name.value=p.name;f.code.value=p.code||'';f.ptype.value=p.ptype||'';f.brand.value=p.brand;f.ref_url.value=p.ref_url||'';f.active.checked=p.active;f.dataset.img='';$('#fPartTitle').textContent='Modifica componente';f.scrollIntoView({behavior:'smooth'});return}
+ if(t.textContent!=='Conferma'){t.textContent='Conferma';return}const r=await sb.from('parts').delete().eq('id',t.dataset.pdel);if(r.error)return toast(errMsg(r.error));toast('Componente eliminato');loadDeckData()});
+
+async function loadDeckData(){if(!sb)return;const [p,v,d]=await Promise.all([sb.from('parts').select('*').order('sort').limit(2000),sb.from('part_variants').select('*'),sb.from('decks').select('*')]);
+ PARTS=p.data||[];PV=v.data||[];DECKS=d.data||[];DDRAFT=null;drawDeckEditor();drawBlader();drawGParts()}
+
 function mkEditReset(h){if(h==='mercatino'){mkEdit=null;const f=$('#fMk');if(f)f.dataset.loaded=''}}
 /* ---------- effetti: scintille, comparsa, contatori ---------- */
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1044,14 +1148,14 @@ function countUp(){if(RM)return;$$('#stats b').forEach(b=>{const end=parseInt(b.
 if(countIO)countIO.observe($('#stats'));
 
 /* ---------- avvio ---------- */
-function renderAll(){drawClubs();drawHome();drawT();drawR();drawStats();drawG();drawAccount();drawContent();drawMarket();drawListing();drawEditor();drawGMarket();drawConvs();setAccess();reveal()}
+function renderAll(){drawClubs();drawHome();drawT();drawR();drawStats();drawG();drawAccount();drawContent();drawMarket();drawListing();drawEditor();drawGMarket();drawConvs();drawBlader();drawGParts();setAccess();reveal()}
 renderAll();route();
 if(sb){
  const h=location.hash;if(/error_description=/.test(h)){const m=decodeURIComponent((h.match(/error_description=([^&]*)/)||[])[1]||'').replace(/\+/g,' ');toast(/expired/i.test(m)?'Il link è scaduto o è già stato usato: richiedine uno nuovo.':'Errore: '+m)}
  sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){recovery=true;location.hash='account'}
   if(ev==='SIGNED_IN'&&/access_token|code=/.test(location.href)){history.replaceState(null,'',location.pathname+'#account');route()}
   setTimeout(()=>{refreshAuth();if(ev==='SIGNED_IN'||ev==='SIGNED_OUT'){load();loadContent();setTimeout(loadMarket,600)}},0)});
- load().then(refreshAuth).then(loadMarket);loadContent();
+ load().then(refreshAuth).then(loadMarket);loadContent();loadDeckData();
  setInterval(()=>{if(!document.hidden&&!$('#tmgr .sc[data-dirty]'))load()},60000);
 }
 
