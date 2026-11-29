@@ -1063,7 +1063,7 @@ const swatch=v=>v&&hex(v.color)?`<span class="sw" style="background:${v.color}" 
 function beyCard(b,i){const L=LINES[b?.line];if(!L)return`<div class="card bey"><p class="note">Trottola ${i+1}: non ancora scelta.</p></div>`;
  return`<div class="card bey"><p class="meta">Trottola ${i+1} · ${esc(L.label)}</p><h3>${esc(comboName(b)||'Combo incompleta')}</h3><ul class="plist">${L.slots.map(s=>{const sel=b.parts?.[s],p=partById(sel?.id),v=varById(sel?.v);if(!p)return`<li><span class="meta">${CAT[s]}</span> —</li>`;
   const img=safeUrl(v?.image_url)||safeUrl(p.image_url),ref=safeUrl(p.ref_url);
-  return`<li>${img?`<img class="pimg" src="${esc(img)}" alt="">`:''}<span class="meta">${CAT[s]}</span> <b>${esc(p.name)}</b>${p.code&&p.code!==p.name?` <span class="meta">(${esc(p.code)})</span>`:''}${v?` ${swatch(v)}<span class="meta">${esc(v.label)}</span>`:''}${p.ptype?` <span class="tag f">${TYPEIT[p.ptype]}</span>`:''}${ref?` <a href="${esc(ref)}" target="_blank" rel="noopener" class="meta">scheda</a>`:''}</li>`}).join('')}</ul></div>`}
+  return`<li>${img?`<img class="pimg" src="${esc(img)}" alt="">`:''}<span class="meta">${CAT[s]}</span> <b>${esc(p.name)}</b>${p.code&&p.code!==p.name?` <span class="meta">(${esc(p.code)})</span>`:''}${v?` ${swatch(v)}<span class="meta">${esc(v.label)}</span>`:''}${p.ptype?` <span class="tag f">${TYPEIT[p.ptype]}</span>`:''}${ref?` <a href="${esc(ref)}" target="_blank" rel="noopener" class="meta">vedi la foto ↗</a>`:''}</li>`}).join('')}</ul></div>`}
 const deckOf=pid=>DECKS.find(d=>d.player_id===pid)?.beys||[];
 
 /* editor del deck nel profilo */
