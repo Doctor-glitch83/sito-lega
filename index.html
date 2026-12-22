@@ -253,6 +253,7 @@ a.plink{text-decoration:none}a.plink:hover b{text-decoration:underline}
  <div class="scroll"><table class="stack" id="rank"><thead><tr><th data-k="pos">Pos.</th><th data-k="name">Giocatore</th><th data-k="club">Club</th><th class="n" data-k="t">Tornei</th><th class="n" data-k="w">Vittorie</th><th class="n" data-k="p">Podi</th><th class="n" data-k="wr">Win rate</th><th class="n" data-k="pts">Punti</th></tr></thead><tbody></tbody></table></div>
  <div class="pager"><span id="pinfo" class="note"></span><button class="chip" id="prev">Precedenti</button><button class="chip" id="next">Successivi</button></div>
  <p class="note demoNote">Dati di esempio: la classifica si calcola dai tornei Ranked e Masters conclusi.</p>
+ <p class="note">A pari punti decidono i tornei vinti, poi i podi, poi la percentuale di match vinti; se è tutto uguale è pari merito.</p>
 </div></section>
 
 <!-- TORNEI -->
@@ -656,7 +657,7 @@ function pairRound(t){let st=standings(t);if(!t.round)st=st.map(v=>[Math.random(
 function ranking(){if(demo())return demoRank;const R={};D.players.forEach(p=>R[p.id]={id:p.id,name:p.nick,avatar:p.avatar,club:p.club,t:0,w:0,p:0,mw:0,ml:0,pts:0});
  D.tours.filter(t=>t.status==='closed'&&COUNTS(t.type)).forEach(t=>{const P={};standings(t).forEach(s=>P[s.id]=s.pos);(t.final||[]).forEach((id,i)=>{const r=R[id];if(!r)return;const pos=P[id]||i+1;r.t++;r.pts+=PTS(pos);if(pos===1)r.w++;if(pos<=3)r.p++});
   (t.matches||[]).forEach(m=>{if(m.b==null||m.sa==null)return;const aw=m.sa>m.sb,a=R[m.a],b=R[m.b];if(a)aw?a.mw++:a.ml++;if(b)aw?b.ml++:b.mw++})});
- return Object.values(R).map(r=>({...r,wr:r.mw+r.ml?Math.round(r.mw/(r.mw+r.ml)*100):0})).map(r=>({...r,ratio:r.mw+r.ml?r.mw/(r.mw+r.ml):0})).sort((a,b)=>b.pts-a.pts||b.ratio-a.ratio||a.name.localeCompare(b.name)).map((r,i,A)=>{r.pos=i&&A[i-1].pts===r.pts&&A[i-1].ratio===r.ratio?A[i-1].pos:i+1;return r})}
+ return Object.values(R).map(r=>({...r,wr:r.mw+r.ml?Math.round(r.mw/(r.mw+r.ml)*100):0})).map(r=>({...r,ratio:r.mw+r.ml?r.mw/(r.mw+r.ml):0})).sort((a,b)=>b.pts-a.pts||b.w-a.w||b.p-a.p||b.ratio-a.ratio||a.name.localeCompare(b.name)).map((r,i,A)=>{const q=A[i-1];r.pos=i&&q.pts===r.pts&&q.w===r.w&&q.p===r.p&&q.ratio===r.ratio?q.pos:i+1;return r})}
 
 /* ---------- navigazione ---------- */
 const views=$$('[data-view]').map(v=>v.dataset.view);
