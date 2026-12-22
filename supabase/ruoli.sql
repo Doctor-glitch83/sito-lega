@@ -439,6 +439,25 @@ do $$ begin
   end if;
 end $$;
 
+-- ---------- Dirette video dei tornei ----------
+-- Un link per arena (arena 0 = diretta generale del torneo), per esempio YouTube o Twitch.
+-- Li gestisce chi gestisce il torneo; li vedono tutti nella pagina Live e sullo schermo della sala.
+create table if not exists public.tournament_streams (
+  tournament_id uuid not null references public.tournaments on delete cascade,
+  arena         int not null check (arena between 0 and 50),
+  url           text not null check (url ~ '^https://' and char_length(url) <= 300),
+  created_at    timestamptz not null default now(),
+  primary key (tournament_id, arena)
+);
+alter table public.tournament_streams enable row level security;
+drop policy if exists ts_read  on public.tournament_streams;
+drop policy if exists ts_write on public.tournament_streams;
+create policy ts_read  on public.tournament_streams for select using (true);
+create policy ts_write on public.tournament_streams for all to authenticated
+  using (public.is_org() or public.is_tour_leader(tournament_id)) with check (public.is_org() or public.is_tour_leader(tournament_id));
+grant select on public.tournament_streams to anon, authenticated;
+grant insert, update, delete on public.tournament_streams to authenticated;
+
 -- ---------- Etichette dei ruoli visibili a tutti (sotto i nomi dei blader) ----------
 -- Restituisce solo chi ha quale ruolo, niente altri dati. Il titolare compare come 'owner'.
 create or replace function public.public_role_badges() returns table (user_id uuid, role text, club_id uuid)
