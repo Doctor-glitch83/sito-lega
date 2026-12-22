@@ -279,7 +279,8 @@ a.plink{text-decoration:none}button.lnk{background:none;border:0;padding:0;min-h
    <div class="disp" style="font-size:28px;color:var(--soft)">VS</div>
    <div><input id="pB" value="Blader B" aria-label="Nome giocatore B" style="text-align:center;font-weight:700"><div class="score" id="sB">0</div><div class="fin" data-p="B"></div></div>
   </div>
-  <div style="display:flex;gap:10px;justify-content:center;margin:16px 0;flex-wrap:wrap"><button class="btn ghost" id="undo">Annulla ultimo</button><button class="btn dark" id="reset">Nuovo match</button></div>
+  <div style="display:flex;gap:10px;justify-content:center;margin:16px 0;flex-wrap:wrap"><button class="btn" id="coinLive">Lancia la moneta</button><button class="btn ghost" id="undo">Annulla ultimo</button><button class="btn dark" id="reset">Nuovo match</button></div>
+  <p class="note" id="coinRes" aria-live="polite" style="text-align:center;font-size:16px" hidden></p>
   <h3>Cronaca del match</h3><div class="feed" id="feed" aria-live="polite"></div>
  </div>
 </div></section>
@@ -336,6 +337,7 @@ a.plink{text-decoration:none}button.lnk{background:none;border:0;padding:0;min-h
     <label>Quota €<input type="number" name="fee" min="0" step="0.5" value="5"></label>
     <label>Posti<input type="number" name="max" min="2" value="32"></label>
     <label>Turni svizzera<input type="number" name="rounds" min="1" max="12" placeholder="Automatico"></label>
+    <label>Arene disponibili<input type="number" name="arenas" min="1" max="50" placeholder="Una per match"></label>
     <label class="full">Club organizzatore<select name="club" class="clubSel"></select></label>
     <button class="btn full">Crea torneo</button></form>
    <div><h3>Tornei</h3><div class="list" id="gTours"></div></div>
@@ -578,13 +580,13 @@ const errMsg=e=>{const c=e?.code||'';if(c==='42501'||/row-level security/i.test(
 async function W(q,ok){const r=await q;if(r.error){toast(errMsg(r.error));return false}if(ok)toast(ok);await load();return true}
 
 async function load(){if(!sb)return;
- const [c,p,t,r,m,jg]=await Promise.all([sb.from('clubs').select('*'),sb.from('players').select('*'),sb.from('tournaments').select('*'),sb.from('registrations').select('*').order('created_at'),sb.from('matches').select('*').order('created_at'),sb.from('tournament_judges').select('*')]);
+ const [c,p,t,r,m,jg]=await Promise.all([sb.from('clubs').select('*'),sb.from('players').select('*'),sb.from('tournaments').select('*'),sb.from('registrations').select('*').order('created_at'),sb.from('matches').select('*').order('created_at').order('id'),sb.from('tournament_judges').select('*')]);
  const err=[c,p,t,r,m].find(x=>x.error);if(err){toast('Non riesco a leggere i dati della lega.');return}
  D.clubs=c.data.map(x=>({id:x.id,name:x.name,city:x.city,prov:x.prov,desc:x.descr,insta:x.insta,contact:x.contact,approved:x.approved,owner:x.owner}));
  D.players=p.data.map(x=>({id:x.id,nick:x.nick,city:x.city,club:x.club_id,user_id:x.user_id,avatar:/^https:\/\//.test(x.avatar_url||'')?x.avatar_url:null}));
- D.tours=t.data.map(x=>({id:x.id,name:x.name,date:x.starts_at,where:x.place,type:x.type,fee:+x.fee,max:x.max_players,rounds:x.rounds,club:x.club_id,status:x.status,round:x.round,final:x.final||[],
+ D.tours=t.data.map(x=>({id:x.id,name:x.name,date:x.starts_at,where:x.place,type:x.type,fee:+x.fee,max:x.max_players,rounds:x.rounds,arenas:x.arenas||null,club:x.club_id,status:x.status,round:x.round,final:x.final||[],
   entrants:r.data.filter(y=>y.tournament_id===x.id).map(y=>y.player_id),judges:(jg.data||[]).filter(y=>y.tournament_id===x.id).map(y=>y.player_id),
-  matches:m.data.filter(y=>y.tournament_id===x.id).map(y=>({id:y.id,r:y.round,a:y.a,b:y.b,sa:y.sa,sb:y.sb}))}));
+  matches:m.data.filter(y=>y.tournament_id===x.id).map(y=>({id:y.id,r:y.round,a:y.a,b:y.b,sa:y.sa,sb:y.sb,coin:y.coin||null}))}));
  live=true;myPlayer=me?D.players.find(p=>p.user_id===me.id)||null:null;renderAll()}
 
 /* ---------- autenticazione ---------- */
@@ -818,7 +820,7 @@ $('#fPlayer').onsubmit=async e=>{e.preventDefault();const v=fdata(e.target),nk=v
  if(D.players.some(p=>p.nick.toLowerCase()===nk.toLowerCase()))return toast('Esiste già un giocatore con questo nickname');
  if(await W(sb.from('players').insert({nick:nk,city:v.city.trim()||null,club_id:v.club||null}),'Giocatore iscritto'))e.target.reset()};
 $('#fTour').onsubmit=async e=>{e.preventDefault();const v=fdata(e.target);
- if(await W(sb.from('tournaments').insert({name:v.name.trim(),starts_at:new Date(v.date+'T'+v.time).toISOString(),place:v.where.trim(),type:v.type,fee:+v.fee||0,max_players:+v.max||32,rounds:+v.rounds||0,club_id:v.club||null}),'Torneo creato'))e.target.reset()};
+ if(await W(sb.from('tournaments').insert({name:v.name.trim(),starts_at:new Date(v.date+'T'+v.time).toISOString(),place:v.where.trim(),type:v.type,fee:+v.fee||0,max_players:+v.max||32,rounds:+v.rounds||0,arenas:+v.arenas||null,club_id:v.club||null}),'Torneo creato'))e.target.reset()};
 function drawG(){
  const cl=[...D.clubs].sort((a,b)=>(a.approved-b.approved)||a.name.localeCompare(b.name));
  $('#gClubs').innerHTML=cl.map(c=>`<div class="li"><div><b>${esc(c.name)}</b> ${c.approved?'':'<span class="tag">Da approvare</span>'}<div class="meta">${esc(c.city)} (${esc(c.prov)})${c.contact?' · '+esc(c.contact):''}${c.insta?' · '+esc(c.insta):''} · ${D.players.filter(p=>p.club===c.id).length} giocatori</div></div>${canW()?`<div style="display:flex;gap:6px">${c.approved?'':`<button class="mini btn" data-appc="${esc(c.id)}">Approva</button>`}<button class="mini del" data-delc="${esc(c.id)}">Elimina</button></div>`:''}</div>`).join('')||'<p class="note">Nessun club iscritto.</p>';
@@ -839,7 +841,7 @@ function drawMgr(){const box=$('#tmgr'),t=D.tours.find(x=>x.id===selT);const kee
  $('#tlistWrap').hidden=!!t;if(!t){box.innerHTML='';return}
  const E=t.entrants||[],R=plannedRounds(t),cur=t.round||0,ms=t.matches||[],curDone=ms.filter(m=>m.r===cur).every(m=>m.sa!=null),dis=(canT(t)||canJ(t))&&t.status!=='closed'?'':' disabled';
  let h=`<div class="card" style="margin-bottom:20px"><div class="head" style="margin-bottom:8px"><div><div style="display:flex;gap:6px">${stTag(t)}<span class="tag ${tCls(t.type)}">${esc(t.type)}</span></div><h2 style="margin-top:10px">${esc(t.name)}</h2>
-  <p class="meta">${dt(t.date).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})} · ${fmtT(dt(t.date))} · ${esc(t.where)} · ${E.length}/${esc(t.max)} iscritti · ${R} turni di svizzera${t.rounds?'':' (automatico)'}</p></div>
+  <p class="meta">${dt(t.date).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})} · ${fmtT(dt(t.date))} · ${esc(t.where)} · ${E.length}/${esc(t.max)} iscritti · ${R} turni di svizzera${t.rounds?'':' (automatico)'} · ${t.arenas?(t.arenas===1?'1 arena':t.arenas+' arene'):'arene: una per match'}</p>${canT(t)&&t.status!=='closed'?`<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><label class="meta" for="mArenas">Arene disponibili</label><input id="mArenas" type="number" min="1" max="50" value="${t.arenas||''}" placeholder="Una per match" style="width:140px"><button class="mini btn" id="mArenasBtn">Salva</button></div>`:''}</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="mBack">Tutti i tornei</button>${canT(t)?'<button class="btn del" id="mDel">Elimina torneo</button>':''}</div></div>`;
  const J=t.judges||[],jfree=D.players.filter(p=>p.user_id&&!J.includes(p.id)).sort((a,b)=>a.nick.localeCompare(b.nick));
  h+=`<h3>Giudici (VAR)</h3><div class="chips">${J.map(id=>`<span>${esc(pn(id))}${canT(t)&&t.status!=='closed'?`<button data-unjudge="${esc(id)}" aria-label="Togli ${esc(pn(id))} dai giudici">✕</button>`:''}</span>`).join('')||'<span class="note" style="background:none">Nessun giudice.</span>'}</div>`;
@@ -848,10 +850,13 @@ function drawMgr(){const box=$('#tmgr'),t=D.tours.find(x=>x.id===selT);const kee
   h+=`<h3>Iscritti</h3><div class="chips">${E.map(id=>`<span>${esc(pn(id))}${canT(t)?`<button data-unreg="${esc(id)}" aria-label="Rimuovi ${esc(pn(id))}">✕</button>`:''}</span>`).join('')||'<span class="note" style="background:none">Ancora nessun iscritto.</span>'}</div>`;
   if(canT(t))h+=`<div class="tools"><select id="mAdd"><option value="">Aggiungi un giocatore…</option>${free.map(p=>`<option value="${esc(p.id)}">${esc(p.nick)} · ${esc(cn(p.club))}</option>`).join('')}</select><button class="btn" id="mAddBtn" style="flex:0 0 auto">Iscrivi</button><button class="btn dark" id="mStart" style="flex:0 0 auto"${E.length<2?' disabled':''}>Chiudi iscrizioni e genera turno 1</button></div>`}
  else{
-  for(let r=cur;r>=1;r--){const rm=ms.filter(m=>m.r===r);
-   h+=`<h3 style="margin-top:18px">Turno ${r}${r===cur&&t.status==='running'?' (in corso)':''}</h3><div class="scroll"><table><thead><tr><th>Arena</th><th>Blader A</th><th class="n">Punti</th><th class="n">Punti</th><th>Blader B</th><th></th></tr></thead><tbody>`+
-   rm.map((m,k)=>m.b==null?`<tr><td>—</td><td><b>${esc(pn(m.a))}</b></td><td colspan="4" class="meta">Turno di riposo: vittoria assegnata 4-0</td></tr>`:
-    `<tr><td>${k+1}</td><td${m.sa!=null&&m.sa>m.sb?' style="font-weight:700"':''}>${esc(pn(m.a))}</td><td class="n"><input class="sc" type="number" min="0" max="20" inputmode="numeric" id="sa_${esc(m.id)}" value="${m.sa??''}" aria-label="Punti ${esc(pn(m.a))}"${dis}></td><td class="n"><input class="sc" type="number" min="0" max="20" inputmode="numeric" id="sb_${esc(m.id)}" value="${m.sb??''}" aria-label="Punti ${esc(pn(m.b))}"${dis}></td><td${m.sb!=null&&m.sb>m.sa?' style="font-weight:700"':''}>${esc(pn(m.b))}</td><td>${dis?'':`<button class="mini btn" data-save="${esc(m.id)}">${m.sa==null?'Salva':'Aggiorna'}</button>`}</td></tr>`).join('')+'</tbody></table></div>'}
+  const coinOk=(canT(t)||canJ(t))&&t.status==='running';
+  for(let r=cur;r>=1;r--){const rm=[...ms.filter(m=>m.r===r&&m.b!=null),...ms.filter(m=>m.r===r&&m.b==null)],N=t.arenas||0,nm=rm.filter(m=>m.b!=null).length,giri=N?Math.ceil(nm/N):1;
+   const arenaOf=k=>N?`${k%N+1}${giri>1?`<div class="meta">${Math.floor(k/N)+1}° giro</div>`:''}`:k+1;
+   const coinCell=m=>m.coin?`<span class="meta">Sceglie il lato:</span> <b>${esc(pn(m.coin==='a'?m.a:m.b))}</b>`:coinOk&&m.sa==null?`<button class="mini chip" data-coin="${esc(m.id)}">Lancia la moneta</button>`:'<span class="meta">—</span>';
+   h+=`<h3 style="margin-top:18px">Turno ${r}${r===cur&&t.status==='running'?' (in corso)':''}</h3>${giri>1?`<p class="note">${nm} match su ${N} arene: si giocano in ${giri} giri.</p>`:''}<div class="scroll"><table><thead><tr><th>Arena</th><th>Blader A</th><th class="n">Punti</th><th class="n">Punti</th><th>Blader B</th><th>Moneta</th><th></th></tr></thead><tbody>`+
+   rm.map((m,k)=>m.b==null?`<tr><td>—</td><td><b>${esc(pn(m.a))}</b></td><td colspan="5" class="meta">Turno di riposo: vittoria assegnata 4-0</td></tr>`:
+    `<tr><td>${arenaOf(k)}</td><td${m.sa!=null&&m.sa>m.sb?' style="font-weight:700"':''}>${esc(pn(m.a))}</td><td class="n"><input class="sc" type="number" min="0" max="20" inputmode="numeric" id="sa_${esc(m.id)}" value="${m.sa??''}" aria-label="Punti ${esc(pn(m.a))}"${dis}></td><td class="n"><input class="sc" type="number" min="0" max="20" inputmode="numeric" id="sb_${esc(m.id)}" value="${m.sb??''}" aria-label="Punti ${esc(pn(m.b))}"${dis}></td><td${m.sb!=null&&m.sb>m.sa?' style="font-weight:700"':''}>${esc(pn(m.b))}</td><td>${coinCell(m)}</td><td>${dis?'':`<button class="mini btn" data-save="${esc(m.id)}">${m.sa==null?'Salva':'Aggiorna'}</button>`}</td></tr>`).join('')+'</tbody></table></div>'}
   if(t.status==='running'&&canT(t)){h+='<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">';
    if(!curDone)h+='<p class="note">Inserisci tutti i risultati del turno per andare avanti.</p>';
    else if(cur<R)h+=`<button class="btn dark" id="mNext">Genera turno ${cur+1}</button>`;
@@ -873,6 +878,8 @@ function drawMgr(){const box=$('#tmgr'),t=D.tours.find(x=>x.id===selT);const kee
  box.querySelectorAll('[data-save]').forEach(b=>b.onclick=async()=>{const id=b.dataset.save,a=$('#sa_'+id).value,c=$('#sb_'+id).value;
   if(a===''||c==='')return toast('Inserisci i punti di entrambi');if(+a===+c)return toast('Il match non può finire in parità');
   b.disabled=true;$('#sa_'+id).removeAttribute('data-dirty');$('#sb_'+id).removeAttribute('data-dirty');await W(canT(t)?sb.from('matches').update({sa:+a,sb:+c}).eq('id',id):sb.rpc('judge_save_result',{mid:id,a_score:+a,b_score:+c}),'Risultato salvato')});
+ box.querySelectorAll('[data-coin]').forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent='Testa o croce…';const r=await sb.rpc('match_coin',{mid:b.dataset.coin});if(r.error){b.disabled=false;b.textContent='Lancia la moneta';return toast(errMsg(r.error))}const m=ms.find(x=>x.id===b.dataset.coin);if(m){m.coin=r.data;toast(`${pn(r.data==='a'?m.a:m.b)} sceglie il lato dell'arena`)}drawMgr()});
+ const ab2=$('#mArenasBtn');if(ab2)ab2.onclick=()=>{const v=$('#mArenas').value;if(v&&(+v<1||+v>50))return toast('Da 1 a 50 arene');W(sb.from('tournaments').update({arenas:v?+v:null}).eq('id',t.id),'Arene salvate')};
  const jb=$('#mJudgeBtn');if(jb)jb.onclick=async()=>{const id=$('#mJudge').value;if(!id)return toast('Scegli un giocatore');await W(sb.from('tournament_judges').insert({tournament_id:t.id,player_id:id}),'Giudice aggiunto')};
  box.querySelectorAll('[data-unjudge]').forEach(b=>b.onclick=()=>W(sb.from('tournament_judges').delete().eq('tournament_id',t.id).eq('player_id',b.dataset.unjudge),'Giudice tolto'));
  const nb=$('#mNext');if(nb)nb.onclick=async()=>{nb.disabled=true;const m=ms.some(x=>x.r===cur+1)?[]:pairRound(t);const r1=m.length?await sb.from('matches').insert(m):{};if(r1.error){nb.disabled=false;return toast(errMsg(r1.error))}
@@ -901,12 +908,14 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-rmor
  if(r.error)return toast(/almeno un amministratore/.test(r.error.message)?'Deve restare almeno un amministratore':errMsg(r.error));toast('Ruolo tolto');loadRoles()});
 
 /* ---------- live ---------- */
+$('#coinLive').onclick=()=>{const b=$('#coinLive'),o=$('#coinRes');b.disabled=true;o.hidden=false;o.textContent='Testa o croce…';
+ setTimeout(()=>{const x=new Uint8Array(1);crypto.getRandomValues(x);const p=x[0]&1?'A':'B',nm=$('#p'+p).value||'Blader '+p;o.innerHTML=`<b>${esc(nm)}</b> sceglie il lato dell'arena`;b.disabled=false},700)};
 const F=[['Spin',1],['Over',2],['Burst',2],['Xtreme',3]];let S={A:0,B:0},hist=[],raw=[];
 $$('.fin').forEach(f=>f.innerHTML=F.map(([n,v])=>`<button data-f="${v}" data-n="${n}">${n} +${v}</button>`).join(''));
 function replay(){S={A:0,B:0};hist=[];for(const[p,v,n]of raw){S[p]+=v;const nm=$('#p'+p).value||'Blader '+p;hist.push(`${$('#arenaSel').value} · ${nm}: ${n} finish +${v} (${S.A}-${S.B})`);if(S[p]>=4)hist.push(nm+' vince il match!')}
  $('#sA').textContent=S.A;$('#sB').textContent=S.B;$('#feed').innerHTML=hist.slice().reverse().map(h=>`<div>${esc(h)}</div>`).join('')||'Nessun punto ancora: lancia!'}
 $$('.fin').forEach(f=>f.onclick=e=>{const b=e.target.closest('button');if(!b||S.A>=4||S.B>=4)return;raw.push([f.dataset.p,+b.dataset.f,b.dataset.n]);replay()});
-$('#undo').onclick=()=>{raw.pop();replay()};$('#reset').onclick=()=>{raw=[];replay()};replay();
+$('#undo').onclick=()=>{raw.pop();replay()};$('#reset').onclick=()=>{raw=[];replay();$('#coinRes').hidden=true};replay();
 
 /* ---------- sfide libere, galleria, contatti ---------- */
 const gradi=['Veterano','Lanciatore','Apprendista'];

@@ -11,6 +11,7 @@
 -- · Club leader: creano e gestiscono i tornei del proprio club (iscritti, turni, risultati,
 --   chiusura) e possono iscrivere al proprio club giocatori senza account.
 -- · Giudici (VAR): scelti torneo per torneo, inseriscono e correggono i risultati mentre è in corso.
+-- Contiene anche le arene disponibili dei tornei e il lancio della moneta per scegliere il lato.
 -- Come per gli amministratori, i permessi valgono solo con la verifica in due passaggi attiva.
 -- =====================================================================
 
@@ -152,6 +153,32 @@ begin
   update public.matches set sa = a_score, sb = b_score where id = mid;
 end $$;
 
+-- ---------- Arene disponibili e lancio della moneta ----------
+-- arenas: quante arene ha il torneo (vuoto = una per match). coin: chi sceglie il lato ('a' o 'b').
+alter table public.tournaments add column if not exists arenas int check (arenas between 1 and 50);
+alter table public.matches     add column if not exists coin   text check (coin in ('a','b'));
+
+-- Lancia la moneta per un match: la tira il database, una volta sola, e il risultato resta salvato.
+-- Possono lanciarla gli amministratori, il club leader del torneo e i giudici, a torneo in corso.
+create or replace function public.match_coin(mid uuid) returns text
+language plpgsql security definer set search_path = public as $$
+declare m public.matches; res text;
+begin
+  select * into m from public.matches where id = mid;
+  if m.id is null then raise exception 'Match non trovato'; end if;
+  if not (public.is_org() or public.is_tour_leader(m.tournament_id)
+          or exists (select 1 from public.tournament_judges j join public.players p on p.id = j.player_id
+                     where j.tournament_id = m.tournament_id and p.user_id = auth.uid())) then
+    raise exception 'Non puoi lanciare la moneta per questo match'; end if;
+  if not exists (select 1 from public.tournaments where id = m.tournament_id and status = 'running') then
+    raise exception 'Il torneo non è in corso'; end if;
+  if m.b is null then raise exception 'Nel turno di riposo non serve la moneta'; end if;
+  if m.coin is not null then return m.coin; end if;
+  update public.matches set coin = case when random() < 0.5 then 'a' else 'b' end
+   where id = mid and coin is null returning coin into res;
+  return coalesce(res, (select coin from public.matches where id = mid));
+end $$;
+
 -- ---------- Permessi per l'API del sito ----------
 grant select on public.club_leaders to anon, authenticated;
 grant insert, delete on public.club_leaders to authenticated;
@@ -161,6 +188,8 @@ grant select on public.tournament_judges to anon, authenticated;
 grant insert, delete on public.tournament_judges to authenticated;
 revoke execute on function public.judge_save_result(uuid, int, int) from public, anon;
 grant execute on function public.judge_save_result(uuid, int, int) to authenticated;
+revoke execute on function public.match_coin(uuid) from public, anon;
+grant execute on function public.match_coin(uuid) to authenticated;
 
 -- =====================================================================
 -- Per controllare chi è il titolare:
