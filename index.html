@@ -324,7 +324,7 @@ a.plink{text-decoration:none}button.lnk{background:none;border:0;padding:0;min-h
 <section data-view="gestione" class="band"><div class="wrap">
  <div class="head"><div><h1>Area organizzatori</h1><p class="sub">Approva i club, iscrivi i giocatori senza account, crea tornei e gestiscili con i turni alla svizzera.</p></div></div>
  <p id="access" class="warn"></p>
- <div class="tools" id="gtabs"><button class="chip on" data-g="tornei" style="flex:0 0 auto">Tornei</button><button class="chip" data-g="giocatori" style="flex:0 0 auto">Giocatori</button><button class="chip" data-g="club" style="flex:0 0 auto">Club</button><button class="chip" data-g="sito" style="flex:0 0 auto">Sito</button><button class="chip" data-g="articoli" style="flex:0 0 auto">Articoli</button><button class="chip" data-g="galleria" style="flex:0 0 auto">Galleria</button><button class="chip" data-g="mercatino" style="flex:0 0 auto">Mercatino</button><button class="chip" data-g="componenti" style="flex:0 0 auto">Componenti</button><button class="chip" data-g="chat" style="flex:0 0 auto">Chat</button></div>
+ <div class="tools" id="gtabs"><button class="chip on" data-g="tornei" style="flex:0 0 auto">Tornei</button><button class="chip" data-g="giocatori" style="flex:0 0 auto">Giocatori</button><button class="chip" data-g="club" style="flex:0 0 auto">Club</button><button class="chip" data-g="sito" style="flex:0 0 auto">Sito</button><button class="chip" data-g="articoli" style="flex:0 0 auto">Articoli</button><button class="chip" data-g="galleria" style="flex:0 0 auto">Galleria</button><button class="chip" data-g="mercatino" style="flex:0 0 auto">Mercatino</button><button class="chip" data-g="componenti" style="flex:0 0 auto">Componenti</button><button class="chip" data-g="chat" style="flex:0 0 auto">Chat</button><button class="chip" data-g="ruoli" style="flex:0 0 auto">Ruoli</button></div>
  <div data-gp="tornei">
   <div id="tmgr"></div>
   <div class="two" id="tlistWrap">
@@ -420,6 +420,15 @@ a.plink{text-decoration:none}button.lnk{background:none;border:0;padding:0;min-h
   <div><h3>Tutti gli annunci</h3><div class="list" id="gMk"></div></div></div>
  </div>
  <div data-gp="chat" hidden><div id="gChat"></div></div>
+ <div data-gp="ruoli" hidden><div class="two">
+  <form class="card form" id="fRole"><h3 class="full">Assegna un ruolo</h3>
+   <p class="note full">Si possono promuovere solo i blader che hanno un account. Il nuovo ruolo funziona dopo che la persona attiva la verifica in due passaggi dal suo profilo.</p>
+   <label class="full">Blader<select name="pid" required></select></label>
+   <label class="full">Ruolo<select name="role"><option value="leader">Club leader: crea e gestisce i tornei del suo club</option><option value="org">Amministratore: gestisce tutto il sito</option></select></label>
+   <label class="full" id="fRoleClub">Club<select name="club"></select></label>
+   <button class="btn full">Assegna</button></form>
+  <div><h3>Amministratori</h3><div class="list" id="gOrgs"></div><h3 style="margin-top:18px">Club leader</h3><div class="list" id="gLeads"></div></div>
+ </div></div>
  <div data-gp="galleria" hidden>
   <div class="two">
    <form class="card form w" id="fGal"><h3 class="full">Aggiungi foto</h3>
@@ -550,8 +559,10 @@ const demoRank=nick.map((n,i)=>{const t=2+Math.floor(rnd()*8),w=Math.floor(rnd()
 
 /* ---------- stato ---------- */
 let live=false,D={clubs:[],players:[],tours:[]};
-let me=null,myPlayer=null,isOrgUser=false,aal={cur:'aal1',next:'aal1'},factors=[],recovery=false,enrolling=null;
+let me=null,myPlayer=null,isOrgUser=false,LEAD=[],ROLES={orgs:[],leads:[]},aal={cur:'aal1',next:'aal1'},factors=[],recovery=false,enrolling=null;
 const canW=()=>isOrgUser&&aal.cur==='aal2';
+const canL=()=>!!me&&LEAD.length>0&&aal.cur==='aal2';
+const canT=t=>canW()||(canL()&&!!t&&LEAD.includes(t.club));
 const demo=()=>!live||(!D.clubs.length&&!D.players.length&&!D.tours.length);
 const pubClubs=()=>D.clubs.filter(c=>c.approved);
 const C=()=>demo()?demoClubs:pubClubs(),T=()=>demo()?demoTours:D.tours;
@@ -576,11 +587,12 @@ async function load(){if(!sb)return;
 async function refreshAuth(){if(!sb)return;const {data}=await sb.auth.getSession();me=data.session?.user||null;
  if(me){const a=await sb.auth.mfa.getAuthenticatorAssuranceLevel();aal={cur:a.data?.currentLevel||'aal1',next:a.data?.nextLevel||'aal1'};
   const f=await sb.auth.mfa.listFactors();factors=(f.data?.totp||[]).filter(x=>x.status==='verified');
-  const o=await sb.from('organizers').select('user_id').eq('user_id',me.id).maybeSingle();isOrgUser=!!o.data}
- else{aal={cur:'aal1',next:'aal1'};factors=[];isOrgUser=false}
+  const o=await sb.from('organizers').select('user_id').eq('user_id',me.id).maybeSingle();isOrgUser=!!o.data;
+  const lr=await sb.from('club_leaders').select('club_id').eq('user_id',me.id);LEAD=lr.error?[]:(lr.data||[]).map(x=>x.club_id);if(isOrgUser)await loadRoles()}
+ else{aal={cur:'aal1',next:'aal1'};factors=[];isOrgUser=false;LEAD=[]}
  myPlayer=me?D.players.find(p=>p.user_id===me.id)||null:null;
  const b=$('#loginBtn');if(me&&myPlayer){b.innerHTML=avatar(myPlayer.nick,myPlayer.avatar,28,'mini-av')+'<span>'+esc(myPlayer.nick)+'</span>'}else b.textContent=me?'Il mio profilo':'Accedi';
- $('#gestLink').hidden=!isOrgUser;renderAll()}
+ $('#gestLink').hidden=!(isOrgUser||LEAD.length);renderAll()}
 const needMfa=()=>me&&aal.next==='aal2'&&aal.cur!=='aal2';
 
 function drawAccount(){const box=$('#accBox');if(!box)return;
@@ -778,13 +790,18 @@ function drawStats(){bars('#finStat',[['Xtreme',38,'38%'],['Over',27,'27%'],['Sp
 
 /* ---------- area organizzatori ---------- */
 let selT=null,gtab='tornei';
-function setAccess(){const a=$('#access');
+function setAccess(){const a=$('#access');a.className='warn';
  if(!sb){a.textContent='Database non raggiungibile in questa anteprima.';a.hidden=false}
  else if(!me){a.innerHTML='Area riservata agli organizzatori: <a href="#account">accedi</a> con il tuo account.';a.hidden=false}
- else if(!isOrgUser){a.textContent='Il tuo account non è abilitato come organizzatore.';a.hidden=false}
- else if(!canW()){a.innerHTML='Per modificare i dati attiva e usa la verifica in due passaggi dal <a href="#account">tuo profilo</a>.';a.hidden=false}
+ else if(!isOrgUser&&!LEAD.length){a.textContent='Il tuo account non è abilitato come organizzatore.';a.hidden=false}
+ else if(aal.cur!=='aal2'){a.innerHTML='Per modificare i dati attiva e usa la verifica in due passaggi dal <a href="#account">tuo profilo</a>.';a.hidden=false}
+ else if(!isOrgUser){a.innerHTML=`Sei club leader di <b>${esc(LEAD.map(cn).join(', '))}</b>: puoi creare e gestire i tornei del tuo club e iscrivere giocatori senza account.`;a.className='note';a.hidden=false}
  else a.hidden=true;
- $$('form.w button, form.w input, form.w select, form.w textarea').forEach(x=>x.disabled=!canW());
+ const leadOnly=!isOrgUser&&LEAD.length>0;
+ $$('#gtabs [data-g]').forEach(b=>b.hidden=leadOnly&&!['tornei','giocatori'].includes(b.dataset.g));
+ if(leadOnly&&!['tornei','giocatori'].includes(gtab))$('#gtabs [data-g="tornei"]').click();
+ if(leadOnly)['#fTour','#fPlayer'].forEach(f=>{const sel=$(f+' select[name=club]');if(sel){const v=sel.value;sel.innerHTML=LEAD.map(id=>`<option value="${esc(id)}">${esc(cn(id))}</option>`).join('');if(LEAD.includes(v))sel.value=v}});
+ $$('form.w button, form.w input, form.w select, form.w textarea').forEach(x=>x.disabled=!(canW()||(canL()&&x.closest('#fTour,#fPlayer'))));
  $$('.demoNote').forEach(n=>n.hidden=!demo())}
 $('#gtabs').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;gtab=b.dataset.g;$$('#gtabs .chip').forEach(c=>c.classList.toggle('on',c===b));$$('[data-gp]').forEach(p=>p.hidden=p.dataset.gp!==gtab)};
 const fdata=f=>Object.fromEntries(new FormData(f));
@@ -800,7 +817,7 @@ function drawG(){
  $('#gClubs').innerHTML=cl.map(c=>`<div class="li"><div><b>${esc(c.name)}</b> ${c.approved?'':'<span class="tag">Da approvare</span>'}<div class="meta">${esc(c.city)} (${esc(c.prov)})${c.contact?' · '+esc(c.contact):''}${c.insta?' · '+esc(c.insta):''} · ${D.players.filter(p=>p.club===c.id).length} giocatori</div></div>${canW()?`<div style="display:flex;gap:6px">${c.approved?'':`<button class="mini btn" data-appc="${esc(c.id)}">Approva</button>`}<button class="mini del" data-delc="${esc(c.id)}">Elimina</button></div>`:''}</div>`).join('')||'<p class="note">Nessun club iscritto.</p>';
  const q=($('#gpq').value||'').toLowerCase();
  $('#gPlayers').innerHTML=D.players.filter(p=>(p.nick+' '+(p.city||'')).toLowerCase().includes(q)).sort((a,b)=>a.nick.localeCompare(b.nick)).map(p=>`<div class="li"><div class="who">${avatar(p.nick,p.avatar,40)}<div><b>${esc(p.nick)}</b> ${p.user_id?'<span class="tag f">Con account</span>':''}<div class="meta">${esc(p.city||'')} · ${esc(cn(p.club))}</div></div></div>${canW()?`<div style="display:flex;gap:6px">${p.avatar?`<button class="mini chip" data-rmav="${esc(p.id)}">Rimuovi foto</button>`:''}<button class="mini del" data-delp="${esc(p.id)}">Elimina</button></div>`:''}</div>`).join('')||'<p class="note">Nessun giocatore.</p>';
- $('#gTours').innerHTML=[...D.tours].sort((a,b)=>dt(b.date)-dt(a.date)).map(t=>`<div class="li"><div><b>${esc(t.name)}</b><div class="meta">${dt(t.date).toLocaleDateString('it-IT')} · ${esc(t.type)} · ${(t.entrants||[]).length}/${esc(t.max)} iscritti</div></div><div style="display:flex;gap:8px;align-items:center">${stTag(t)}<button class="mini btn" data-man="${esc(t.id)}">Gestisci</button></div></div>`).join('')||'<p class="note">Nessun torneo creato.</p>';
+ $('#gTours').innerHTML=D.tours.filter(t=>isOrgUser||LEAD.includes(t.club)).sort((a,b)=>dt(b.date)-dt(a.date)).map(t=>`<div class="li"><div><b>${esc(t.name)}</b><div class="meta">${dt(t.date).toLocaleDateString('it-IT')} · ${esc(t.type)} · ${(t.entrants||[]).length}/${esc(t.max)} iscritti</div></div><div style="display:flex;gap:8px;align-items:center">${stTag(t)}<button class="mini btn" data-man="${esc(t.id)}">Gestisci</button></div></div>`).join('')||'<p class="note">Nessun torneo creato.</p>';
  drawMgr()}
 $('#gpq').oninput=drawG;
 let confirmDel=null;
@@ -813,19 +830,19 @@ document.addEventListener('click',async e=>{const rm=e.target.closest('[data-rma
 
 function drawMgr(){const box=$('#tmgr'),t=D.tours.find(x=>x.id===selT);const keep={};box.querySelectorAll('.sc[data-dirty]').forEach(i=>keep[i.id]=i.value);
  $('#tlistWrap').hidden=!!t;if(!t){box.innerHTML='';return}
- const E=t.entrants||[],R=plannedRounds(t),cur=t.round||0,ms=t.matches||[],curDone=ms.filter(m=>m.r===cur).every(m=>m.sa!=null),dis=canW()&&t.status!=='closed'?'':' disabled';
+ const E=t.entrants||[],R=plannedRounds(t),cur=t.round||0,ms=t.matches||[],curDone=ms.filter(m=>m.r===cur).every(m=>m.sa!=null),dis=canT(t)&&t.status!=='closed'?'':' disabled';
  let h=`<div class="card" style="margin-bottom:20px"><div class="head" style="margin-bottom:8px"><div><div style="display:flex;gap:6px">${stTag(t)}<span class="tag ${tCls(t.type)}">${esc(t.type)}</span></div><h2 style="margin-top:10px">${esc(t.name)}</h2>
   <p class="meta">${dt(t.date).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})} · ${fmtT(dt(t.date))} · ${esc(t.where)} · ${E.length}/${esc(t.max)} iscritti · ${R} turni di svizzera${t.rounds?'':' (automatico)'}</p></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="mBack">Tutti i tornei</button>${canW()?'<button class="btn del" id="mDel">Elimina torneo</button>':''}</div></div>`;
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="mBack">Tutti i tornei</button>${canT(t)?'<button class="btn del" id="mDel">Elimina torneo</button>':''}</div></div>`;
  if(t.status==='open'){const free=D.players.filter(p=>!E.includes(p.id)).sort((a,b)=>a.nick.localeCompare(b.nick));
-  h+=`<h3>Iscritti</h3><div class="chips">${E.map(id=>`<span>${esc(pn(id))}${canW()?`<button data-unreg="${esc(id)}" aria-label="Rimuovi ${esc(pn(id))}">✕</button>`:''}</span>`).join('')||'<span class="note" style="background:none">Ancora nessun iscritto.</span>'}</div>`;
-  if(canW())h+=`<div class="tools"><select id="mAdd"><option value="">Aggiungi un giocatore…</option>${free.map(p=>`<option value="${esc(p.id)}">${esc(p.nick)} · ${esc(cn(p.club))}</option>`).join('')}</select><button class="btn" id="mAddBtn" style="flex:0 0 auto">Iscrivi</button><button class="btn dark" id="mStart" style="flex:0 0 auto"${E.length<2?' disabled':''}>Chiudi iscrizioni e genera turno 1</button></div>`}
+  h+=`<h3>Iscritti</h3><div class="chips">${E.map(id=>`<span>${esc(pn(id))}${canT(t)?`<button data-unreg="${esc(id)}" aria-label="Rimuovi ${esc(pn(id))}">✕</button>`:''}</span>`).join('')||'<span class="note" style="background:none">Ancora nessun iscritto.</span>'}</div>`;
+  if(canT(t))h+=`<div class="tools"><select id="mAdd"><option value="">Aggiungi un giocatore…</option>${free.map(p=>`<option value="${esc(p.id)}">${esc(p.nick)} · ${esc(cn(p.club))}</option>`).join('')}</select><button class="btn" id="mAddBtn" style="flex:0 0 auto">Iscrivi</button><button class="btn dark" id="mStart" style="flex:0 0 auto"${E.length<2?' disabled':''}>Chiudi iscrizioni e genera turno 1</button></div>`}
  else{
   for(let r=cur;r>=1;r--){const rm=ms.filter(m=>m.r===r);
    h+=`<h3 style="margin-top:18px">Turno ${r}${r===cur&&t.status==='running'?' (in corso)':''}</h3><div class="scroll"><table><thead><tr><th>Arena</th><th>Blader A</th><th class="n">Punti</th><th class="n">Punti</th><th>Blader B</th><th></th></tr></thead><tbody>`+
    rm.map((m,k)=>m.b==null?`<tr><td>—</td><td><b>${esc(pn(m.a))}</b></td><td colspan="4" class="meta">Turno di riposo: vittoria assegnata 4-0</td></tr>`:
     `<tr><td>${k+1}</td><td${m.sa!=null&&m.sa>m.sb?' style="font-weight:700"':''}>${esc(pn(m.a))}</td><td class="n"><input class="sc" type="number" min="0" max="20" inputmode="numeric" id="sa_${esc(m.id)}" value="${m.sa??''}" aria-label="Punti ${esc(pn(m.a))}"${dis}></td><td class="n"><input class="sc" type="number" min="0" max="20" inputmode="numeric" id="sb_${esc(m.id)}" value="${m.sb??''}" aria-label="Punti ${esc(pn(m.b))}"${dis}></td><td${m.sb!=null&&m.sb>m.sa?' style="font-weight:700"':''}>${esc(pn(m.b))}</td><td>${dis?'':`<button class="mini btn" data-save="${esc(m.id)}">${m.sa==null?'Salva':'Aggiorna'}</button>`}</td></tr>`).join('')+'</tbody></table></div>'}
-  if(t.status==='running'&&canW()){h+='<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">';
+  if(t.status==='running'&&canT(t)){h+='<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">';
    if(!curDone)h+='<p class="note">Inserisci tutti i risultati del turno per andare avanti.</p>';
    else if(cur<R)h+=`<button class="btn dark" id="mNext">Genera turno ${cur+1}</button>`;
    if(curDone)h+=`<button class="btn" id="mClose">Chiudi torneo${COUNTS(t.type)?' e assegna i punti':''}</button>`;
@@ -849,6 +866,25 @@ function drawMgr(){const box=$('#tmgr'),t=D.tours.find(x=>x.id===selT);const kee
  const nb=$('#mNext');if(nb)nb.onclick=async()=>{nb.disabled=true;const m=ms.some(x=>x.r===cur+1)?[]:pairRound(t);const r1=m.length?await sb.from('matches').insert(m):{};if(r1.error){nb.disabled=false;return toast(errMsg(r1.error))}
   await W(sb.from('tournaments').update({round:cur+1}).eq('id',t.id),`Turno ${cur+1} generato`)};
  const cb=$('#mClose');if(cb)cb.onclick=async()=>{if(cb.textContent.indexOf('Conferma')<0){cb.textContent='Conferma chiusura'+(cur<R?` (mancano ${R-cur} turni)`:'');return}await W(sb.from('tournaments').update({status:'closed',final:standings(t).map(s=>s.id)}).eq('id',t.id),'Torneo chiuso: punti assegnati')}}
+
+/* ---------- ruoli ---------- */
+async function loadRoles(){if(!sb||!isOrgUser)return;const [o,l]=await Promise.all([sb.from('organizers').select('*'),sb.from('club_leaders').select('*')]);
+ ROLES={orgs:o.data||[],leads:l.data||[],missing:!!l.error};drawRoles()}
+function drawRoles(){const f=$('#fRole');if(!f)return;const ed=canW(),who=uid=>{const p=nickOf(uid);return p?`${avatar(p.nick,p.avatar,30)}<b>${esc(p.nick)}</b>`:'<b>Account senza profilo blader</b>'};
+ if(ROLES.missing){$('#gOrgs').innerHTML='<p class="warn">Esegui lo script <b>supabase/ruoli.sql</b> in Supabase per attivare i ruoli.</p>';$('#gLeads').innerHTML='';[...f.elements].forEach(x=>x.disabled=true);return}
+ const pv=f.pid.value,cv=f.club.value;
+ f.pid.innerHTML='<option value="">Scegli…</option>'+D.players.filter(p=>p.user_id).sort((a,b)=>a.nick.localeCompare(b.nick)).map(p=>`<option value="${esc(p.id)}">${esc(p.nick)} · ${esc(cn(p.club))}</option>`).join('');f.pid.value=pv;
+ f.club.innerHTML=pubClubs().map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');if(cv)f.club.value=cv;
+ $('#fRoleClub').hidden=f.role.value!=='leader';[...f.elements].forEach(x=>x.disabled=!ed);
+ $('#gOrgs').innerHTML=ROLES.orgs.map(o=>`<div class="li"><div class="who">${who(o.user_id)}${o.user_id===me?.id?' <span class="tag f">Tu</span>':''}</div>${ed&&ROLES.orgs.length>1?`<button class="mini del" data-rmorg="${esc(o.user_id)}">Togli</button>`:''}</div>`).join('')||'<p class="note">Nessuno.</p>';
+ $('#gLeads').innerHTML=ROLES.leads.map(l=>`<div class="li"><div class="who">${who(l.user_id)}<span class="meta">${esc(cn(l.club_id))}</span></div>${ed?`<button class="mini del" data-rmlead="${esc(l.user_id)}" data-club="${esc(l.club_id)}">Togli</button>`:''}</div>`).join('')||'<p class="note">Nessun club leader.</p>'}
+$('#fRole').onchange=e=>{const f=e.currentTarget;if(e.target.name==='pid'){const p=D.players.find(x=>x.id===f.pid.value);if(p?.club&&pubClubs().some(c=>c.id===p.club))f.club.value=p.club}$('#fRoleClub').hidden=f.role.value!=='leader'};
+$('#fRole').onsubmit=async e=>{e.preventDefault();const f=e.target,p=D.players.find(x=>x.id===f.pid.value);if(!p?.user_id)return toast('Scegli un blader con account');
+ const r=f.role.value==='org'?await sb.from('organizers').insert({user_id:p.user_id}):await sb.from('club_leaders').insert({club_id:f.club.value,user_id:p.user_id});
+ if(r.error)return toast(r.error.code==='23505'?'Ha già questo ruolo':errMsg(r.error));toast(`${p.nick} ora è ${f.role.value==='org'?'amministratore':'club leader di '+cn(f.club.value)}`);f.pid.value='';loadRoles()};
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-rmorg],[data-rmlead]');if(!t)return;if(t.textContent!=='Conferma'){t.textContent='Conferma';return}
+ const r=t.dataset.rmorg?await sb.from('organizers').delete().eq('user_id',t.dataset.rmorg):await sb.from('club_leaders').delete().eq('user_id',t.dataset.rmlead).eq('club_id',t.dataset.club);
+ if(r.error)return toast(/almeno un amministratore/.test(r.error.message)?'Deve restare almeno un amministratore':errMsg(r.error));toast('Ruolo tolto');loadRoles()});
 
 /* ---------- live ---------- */
 const F=[['Spin',1],['Over',2],['Burst',2],['Xtreme',3]];let S={A:0,B:0},hist=[],raw=[];
@@ -1288,7 +1324,7 @@ function countUp(){if(RM)return;$$('#stats b').forEach(b=>{const end=parseInt(b.
 if(countIO)countIO.observe($('#stats'));
 
 /* ---------- avvio ---------- */
-function renderAll(){drawClubs();drawHome();drawT();drawR();drawStats();drawG();drawAccount();drawContent();drawMarket();drawListing();drawEditor();drawGMarket();drawConvs();drawBlader();drawPlayers();drawChat();drawGChat();chBadge();drawGParts();setAccess();reveal()}
+function renderAll(){drawClubs();drawHome();drawT();drawR();drawStats();drawG();drawAccount();drawContent();drawMarket();drawListing();drawEditor();drawGMarket();drawConvs();drawBlader();drawPlayers();drawChat();drawGChat();chBadge();drawRoles();drawGParts();setAccess();reveal()}
 renderAll();route();
 if(sb){
  const h=location.hash;if(/error_description=/.test(h)){const m=decodeURIComponent((h.match(/error_description=([^&]*)/)||[])[1]||'').replace(/\+/g,' ');toast(/expired/i.test(m)?'Il link è scaduto o è già stato usato: richiedine uno nuovo.':'Errore: '+m)}

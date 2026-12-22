@@ -170,4 +170,7 @@ alter table public.tournaments add constraint tournaments_type_check
 -- insert into public.organizers (user_id)
 -- select id from auth.users where email = 'tua@email.it'
 -- on conflict do nothing;
+--
+-- Gli altri amministratori e i club leader si assegnano poi dal sito,
+-- in Gestione > Ruoli (serve aver eseguito ruoli.sql).
 -- =====================================================================
