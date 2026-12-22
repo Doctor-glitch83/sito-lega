@@ -1041,9 +1041,9 @@ addEventListener('resize',fitNav);document.fonts?.ready.then(fitNav);new Mutatio
 new MutationObserver(fitNav).observe($('#loginBtn'),{childList:true,subtree:true,characterData:true});fitNav();
 
 /* ---------- copertina animata: le trottole entrano dai lati e si scontrano ---------- */
-function heroAnim(){const art=$('.heroArt'),img=art?.querySelector('.heroImg'),fx=art?.querySelector('.heroFx');if(!art||!img||!fx||heroAnim.busy)return;
- if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- const ratio=img.naturalWidth/img.naturalHeight;if(!img.naturalWidth||ratio<1.838||ratio>1.852)return; // solo con la copertina delle due trottole
+function heroAnim(force){const art=$('.heroArt'),img=art?.querySelector('.heroImg'),fx=art?.querySelector('.heroFx');if(!art||!img||!fx||heroAnim.busy)return;
+ if(!force&&matchMedia('(prefers-reduced-motion: reduce)').matches)return console.info('[copertina] animazione automatica spenta: il sistema chiede di ridurre le animazioni (clicca la copertina per vederla)');
+ const ratio=img.naturalWidth/img.naturalHeight;if(!img.naturalWidth||ratio<1.80||ratio>1.89)return console.info('[copertina] animazione non avviata: l\'immagine '+img.naturalWidth+'x'+img.naturalHeight+' non è la copertina delle due trottole'); // solo con la copertina delle due trottole
  heroAnim.busy=true;const A=fx.querySelector('.bA'),B=fx.querySelector('.bB'),fl=fx.querySelector('.flash'),cv=fx.querySelector('canvas'),ctx=cv.getContext('2d');
  fx.hidden=false;const W=fx.clientWidth,H=fx.clientHeight,dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
  img.style.transition='none';img.style.filter='blur(28px) brightness(.35) saturate(1.4)';[A,B].forEach(x=>{x.style.transition='none';x.style.opacity=1});
@@ -1064,7 +1064,7 @@ function heroAnim(){const art=$('.heroArt'),img=art?.querySelector('.heroImg'),f
 {const art=$('.heroArt'),img=art?.querySelector('.heroImg');let played=false;
  const tryPlay=()=>{if(played||!img.complete||!img.naturalWidth)return;const r=art.getBoundingClientRect();if(r.width&&r.top<innerHeight*.8&&r.bottom>innerHeight*.2&&!document.hidden){played=true;heroAnim()}};
  if(art){img.addEventListener('load',()=>{played=false;tryPlay()});addEventListener('scroll',tryPlay,{passive:true});addEventListener('hashchange',()=>setTimeout(tryPlay,50));document.addEventListener('visibilitychange',tryPlay);setTimeout(tryPlay,300);
-  art.addEventListener('click',()=>heroAnim())}}
+  art.addEventListener('click',()=>heroAnim(true))}}
 
 /* ---------- live ---------- */
 $('#coinLive').onclick=()=>{const b=$('#coinLive'),o=$('#coinRes');b.disabled=true;o.hidden=false;o.textContent='Testa o croce…';
