@@ -633,11 +633,15 @@ function drawAccount(){const box=$('#accBox');if(!box)return;
  const off=$('#mfaOff');if(off)off.onclick=async()=>{if(off.textContent!=='Conferma disattivazione'){off.textContent='Conferma disattivazione';return}const {error}=await sb.auth.mfa.unenroll({factorId:factors[0].id});if(error)return toast(aal.cur!=='aal2'?'Esci e rientra con il codice, poi riprova.':errMsg(error));await sb.auth.refreshSession();toast('Verifica in due passaggi disattivata');refreshAuth()}}
 
 /* ---------- svizzera ---------- */
-function standings(t){const S={};(t.entrants||[]).forEach(id=>S[id]={id,w:0,l:0,pd:0,opp:[],bye:false});
- (t.matches||[]).forEach(m=>{if(m.sa==null)return;const A=S[m.a];if(!A)return;if(m.b==null){A.w++;A.bye=true;return}const B=S[m.b];if(!B)return;
-  A.opp.push(m.b);B.opp.push(m.a);A.pd+=m.sa-m.sb;B.pd+=m.sb-m.sa;if(m.sa>m.sb){A.w++;B.l++}else{B.w++;A.l++}});
- const L=Object.values(S);L.forEach(s=>s.bh=s.opp.reduce((a,o)=>a+(S[o]?.w||0),0));
- return L.sort((x,y)=>y.w-x.w||y.bh-x.bh||y.pd-x.pd||pn(x.id).localeCompare(pn(y.id)))}
+function standings(t){const S={};(t.entrants||[]).forEach(id=>S[id]={id,w:0,l:0,pd:0,pf:0,opp:[],byes:0,bye:false,beat:new Set()});
+ (t.matches||[]).forEach(m=>{if(m.sa==null)return;const A=S[m.a];if(!A)return;if(m.b==null){A.w++;A.byes++;A.bye=true;return}const B=S[m.b];if(!B)return;
+  A.opp.push(m.b);B.opp.push(m.a);A.pd+=m.sa-m.sb;B.pd+=m.sb-m.sa;A.pf+=m.sa;B.pf+=m.sb;if(m.sa>m.sb){A.w++;B.l++;A.beat.add(m.b)}else{B.w++;A.l++;B.beat.add(m.a)}});
+ // Buchholz: somma delle vittorie degli avversari; ogni turno di riposo vale come un avversario di forza media (la media degli avversari reali)
+ const L=Object.values(S);L.forEach(s=>{const sum=s.opp.reduce((a,o)=>a+(S[o]?.w||0),0);s.bh=sum+(s.opp.length?s.byes*sum/s.opp.length:0)});
+ L.sort(stCmp);L.forEach((s,i)=>s.pos=i&&stCmp(L[i-1],s)===0?L[i-1].pos:i+1);return L}
+// vittorie, Buchholz, differenza punti, scontro diretto, punti fatti; se tutto è uguale è pari merito
+function stCmp(x,y){const bh=y.bh-x.bh;return y.w-x.w||(Math.abs(bh)>1e-9?bh:0)||y.pd-x.pd||(x.beat.has(y.id)&&!y.beat.has(x.id)?-1:y.beat.has(x.id)&&!x.beat.has(y.id)?1:0)||y.pf-x.pf}
+const fmtBh=v=>String(Math.round(v*10)/10).replace('.',',');
 const plannedRounds=t=>t.rounds||Math.max(1,Math.ceil(Math.log2(Math.max(2,(t.entrants||[]).length))));
 function pairRound(t){let st=standings(t);if(!t.round)st=st.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
  const key=(a,b)=>[a,b].sort().join('|'),played=new Set((t.matches||[]).filter(m=>m.b!=null).map(m=>key(m.a,m.b)));
@@ -650,9 +654,9 @@ function pairRound(t){let st=standings(t);if(!t.round)st=st.map(v=>[Math.random(
 
 /* ---------- classifica ---------- */
 function ranking(){if(demo())return demoRank;const R={};D.players.forEach(p=>R[p.id]={id:p.id,name:p.nick,avatar:p.avatar,club:p.club,t:0,w:0,p:0,mw:0,ml:0,pts:0});
- D.tours.filter(t=>t.status==='closed'&&COUNTS(t.type)).forEach(t=>{(t.final||[]).forEach((id,i)=>{const r=R[id];if(!r)return;r.t++;r.pts+=PTS(i+1);if(i===0)r.w++;if(i<3)r.p++});
+ D.tours.filter(t=>t.status==='closed'&&COUNTS(t.type)).forEach(t=>{const P={};standings(t).forEach(s=>P[s.id]=s.pos);(t.final||[]).forEach((id,i)=>{const r=R[id];if(!r)return;const pos=P[id]||i+1;r.t++;r.pts+=PTS(pos);if(pos===1)r.w++;if(pos<=3)r.p++});
   (t.matches||[]).forEach(m=>{if(m.b==null||m.sa==null)return;const aw=m.sa>m.sb,a=R[m.a],b=R[m.b];if(a)aw?a.mw++:a.ml++;if(b)aw?b.ml++:b.mw++})});
- return Object.values(R).map(r=>({...r,wr:r.mw+r.ml?Math.round(r.mw/(r.mw+r.ml)*100):0})).sort((a,b)=>b.pts-a.pts||(b.mw+b.ml?b.mw/(b.mw+b.ml):0)-(a.mw+a.ml?a.mw/(a.mw+a.ml):0)||a.name.localeCompare(b.name)).map((r,i)=>({...r,pos:i+1}))}
+ return Object.values(R).map(r=>({...r,wr:r.mw+r.ml?Math.round(r.mw/(r.mw+r.ml)*100):0})).map(r=>({...r,ratio:r.mw+r.ml?r.mw/(r.mw+r.ml):0})).sort((a,b)=>b.pts-a.pts||b.ratio-a.ratio||a.name.localeCompare(b.name)).map((r,i,A)=>{r.pos=i&&A[i-1].pts===r.pts&&A[i-1].ratio===r.ratio?A[i-1].pos:i+1;return r})}
 
 /* ---------- navigazione ---------- */
 const views=$$('[data-view]').map(v=>v.dataset.view);
@@ -797,8 +801,8 @@ function drawMgr(){const box=$('#tmgr'),t=D.tours.find(x=>x.id===selT);const kee
    if(curDone)h+=`<button class="btn" id="mClose">Chiudi torneo${COUNTS(t.type)?' e assegna i punti':''}</button>`;
    h+='</div>'}
   const st=t.status==='closed'&&t.final?.length?t.final.map(id=>standings(t).find(s=>s.id===id)).filter(Boolean):standings(t);
-  h+=`<h3 style="margin-top:22px">${t.status==='closed'?'Classifica finale':'Classifica provvisoria'}</h3><div class="scroll"><table class="stack"><thead><tr><th>Pos.</th><th>Blader</th><th class="n">V</th><th class="n">S</th><th class="n">Buchholz</th><th class="n">Diff.</th>${COUNTS(t.type)?'<th class="n">Punti lega</th>':''}</tr></thead><tbody>${st.map((s,i)=>`<tr><td class="pos">${i<3?`<span class="medal">${i+1}</span>`:'#'+(i+1)}</td><td><b>${esc(pn(s.id))}</b></td><td class="n">${s.w}</td><td class="n">${s.l}</td><td class="n">${s.bh}</td><td class="n">${s.pd>0?'+':''}${s.pd}</td>${COUNTS(t.type)?`<td class="n">${PTS(i+1)}</td>`:''}</tr>`).join('')}</tbody></table></div>
-  <p class="note">Ordinamento: vittorie, poi Buchholz (somma delle vittorie degli avversari), poi differenza punti.</p>`}
+  h+=`<h3 style="margin-top:22px">${t.status==='closed'?'Classifica finale':'Classifica provvisoria'}</h3><div class="scroll"><table class="stack"><thead><tr><th>Pos.</th><th>Blader</th><th class="n">V</th><th class="n">S</th><th class="n">Buchholz</th><th class="n">Diff.</th>${COUNTS(t.type)?'<th class="n">Punti lega</th>':''}</tr></thead><tbody>${st.map((s,i)=>`<tr><td class="pos">${s.pos<=3?`<span class="medal">${s.pos}</span>`:'#'+s.pos}</td><td><b>${esc(pn(s.id))}</b></td><td class="n">${s.w}</td><td class="n">${s.l}</td><td class="n">${fmtBh(s.bh)}</td><td class="n">${s.pd>0?'+':''}${s.pd}</td>${COUNTS(t.type)?`<td class="n">${PTS(s.pos)}</td>`:''}</tr>`).join('')}</tbody></table></div>
+  <p class="note">Ordinamento: vittorie, poi Buchholz (somma delle vittorie degli avversari; il turno di riposo conta come un avversario di forza media), poi differenza punti, scontro diretto e punti fatti. Se tutto è uguale è pari merito: stessa posizione e stessi punti lega.</p>`}
  box.innerHTML=h+'</div>';
  for(const[k,v]of Object.entries(keep)){const i=document.getElementById(k);if(i&&String(i.value)!==v){i.value=v;i.dataset.dirty=1}}
  box.querySelectorAll('.sc').forEach(i=>i.oninput=()=>i.dataset.dirty=1);
