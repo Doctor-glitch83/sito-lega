@@ -188,7 +188,7 @@ footer{background:radial-gradient(60% 120% at 50% 0,color-mix(in srgb,var(--bran
 .bey h3{margin:4px 0 10px;font-size:20px}.plist{list-style:none;margin:0;padding:0;display:grid;gap:6px}.plist li{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.plist .meta{font-size:13px}
 .pick{display:flex;gap:8px;align-items:center}.pick select{flex:1;min-width:0}.pprev{width:52px;height:52px;flex:none;object-fit:contain;border-radius:10px;background:rgba(127,127,127,.08)}.pimg{width:40px;height:40px;object-fit:contain;flex:none;vertical-align:middle}
 .bhead{display:flex;gap:24px;align-items:center;flex-wrap:wrap}.bstats{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.bstats span{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:14px;color:var(--soft)}.bstats b{display:block;font:700 22px "Chakra Petch",sans-serif;color:var(--ink)}
-a.plink{text-decoration:none}a.plink:hover b{text-decoration:underline}
+a.plink{text-decoration:none}.pcard{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit}.pcard h3{margin:0;overflow-wrap:anywhere}.pcard .mini3{display:flex;gap:4px;margin-top:8px}.pcard .mini3 img{width:30px;height:30px;object-fit:contain}a.plink:hover b{text-decoration:underline}
 [data-view]{display:none}[data-view].show{display:block}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 14px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft)}.stack td:empty{display:none}.bar{grid-template-columns:6.5em minmax(0,1fr) 3em}}
 </style>
@@ -199,7 +199,7 @@ a.plink{text-decoration:none}a.plink:hover b{text-decoration:underline}
  <a class="brand" href="#home"><img class="logoImg" src="logo-titans.webp" alt="Logo del club"><span><span data-s="name">Katanè Titans</span><small data-s="subtitle">Club Beyblade Catania</small></span></a>
  <button id="burger" aria-label="Apri menu" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
  <div class="menu" id="menu">
-  <a href="#home">Home</a><a href="#classifica">Classifica</a><a href="#tornei">Tornei</a><a href="#club">Club</a><a href="#live">Live</a><a href="#statistiche">Statistiche</a><a href="#regolamento">Regolamento</a><a href="#sfide" class="ug">Sfide libere</a><a href="#supporto">Supporto</a><a href="#articoli" id="artLink" hidden>Articoli</a><a href="#mercatino" id="mkLink" hidden>Mercatino</a><a href="#gestione" id="gestLink" hidden>Gestione</a>
+  <a href="#home">Home</a><a href="#classifica">Classifica</a><a href="#giocatori">Giocatori</a><a href="#tornei">Tornei</a><a href="#club">Club</a><a href="#live">Live</a><a href="#statistiche">Statistiche</a><a href="#regolamento">Regolamento</a><a href="#sfide" class="ug">Sfide libere</a><a href="#supporto">Supporto</a><a href="#articoli" id="artLink" hidden>Articoli</a><a href="#mercatino" id="mkLink" hidden>Mercatino</a><a href="#gestione" id="gestLink" hidden>Gestione</a>
  </div>
  <a class="btn" id="loginBtn" href="#account">Accedi</a>
 </nav></header>
@@ -483,6 +483,14 @@ a.plink{text-decoration:none}a.plink:hover b{text-decoration:underline}
  <div class="msgs"><div class="convs" id="convList"></div><div class="card thread" id="thread"><p class="note">Scegli una conversazione.</p></div></div>
 </div></section>
 
+<!-- GIOCATORI -->
+<section data-view="giocatori" class="band"><div class="wrap">
+ <div class="head"><div><h1>Giocatori</h1><p class="sub">Cerca un blader e apri il suo profilo, con statistiche e deck.</p></div></div>
+ <div class="tools"><input id="plQ" type="search" placeholder="Cerca per nickname o città" aria-label="Cerca un giocatore"><select id="plClub" aria-label="Filtra per club"></select><select id="plSort" aria-label="Ordina"><option value="pos">Ordina per classifica</option><option value="name">Ordina per nome</option><option value="t">Più tornei giocati</option></select></div>
+ <p class="note" id="plCount"></p><div class="grid" id="plGrid"></div>
+ <div style="text-align:center;margin-top:16px"><button class="chip" id="plMore" hidden>Mostra altri</button></div>
+</div></section>
+
 <!-- BLADER -->
 <section data-view="blader" class="band"><div class="wrap" id="bladerView" style="max-width:1100px"></div></section>
 
@@ -659,13 +667,27 @@ function ranking(){if(demo())return demoRank;const R={};D.players.forEach(p=>R[p
   (t.matches||[]).forEach(m=>{if(m.b==null||m.sa==null)return;const aw=m.sa>m.sb,a=R[m.a],b=R[m.b];if(a)aw?a.mw++:a.ml++;if(b)aw?b.ml++:b.mw++})});
  return Object.values(R).map(r=>({...r,wr:r.mw+r.ml?Math.round(r.mw/(r.mw+r.ml)*100):0})).map(r=>({...r,ratio:(r.mw+1)/(r.mw+r.ml+2)})).sort((a,b)=>b.pts-a.pts||b.w-a.w||b.p-a.p||b.ratio-a.ratio||a.name.localeCompare(b.name)).map((r,i,A)=>{const q=A[i-1];r.pos=i&&q.pts===r.pts&&q.w===r.w&&q.p===r.p&&q.ratio===r.ratio?q.pos:i+1;return r})}
 
+/* ---------- giocatori ---------- */
+let plShow=24;
+function deckThumbs(pid){return deckOf(pid).map(b=>{const L=LINES[b?.line];if(!L)return'';const s=L.slots.find(k=>['blade','lock_chip','main_blade','metal_blade'].includes(k)&&b.parts?.[k]?.id);if(!s)return'';const sel=b.parts[s],p=partById(sel.id),img=safeUrl(varById(sel.v)?.image_url)||safeUrl(p?.image_url);return img?`<img src="${esc(img)}" alt="${esc(p?.name||'')}" title="${esc(comboName(b))}" loading="lazy">`:''}).join('')}
+function drawPlayers(){const g=$('#plGrid');if(!g)return;
+ const cs=$('#plClub'),cv=cs.value;cs.innerHTML='<option value="">Tutti i club</option>'+pubClubs().map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');cs.value=cv;
+ if(demo()){g.innerHTML='<p class="card">I profili dei giocatori compaiono qui appena i blader si iscrivono.</p>';$('#plCount').textContent='';$('#plMore').hidden=true;return}
+ const q=$('#plQ').value.trim().toLowerCase(),R={};ranking().forEach(r=>R[r.id]=r);
+ let L=D.players.filter(p=>(!cs.value||p.club===cs.value)&&(!q||p.nick.toLowerCase().includes(q)||(p.city||'').toLowerCase().includes(q)||cn(p.club).toLowerCase().includes(q)));
+ const so=$('#plSort').value;L.sort((a,b)=>so==='name'?a.nick.localeCompare(b.nick):so==='t'?(R[b.id]?.t||0)-(R[a.id]?.t||0)||a.nick.localeCompare(b.nick):(R[a.id]?.pos||1e9)-(R[b.id]?.pos||1e9)||a.nick.localeCompare(b.nick));
+ $('#plCount').textContent=L.length===1?'1 giocatore':`${L.length} giocatori`;
+ g.innerHTML=L.slice(0,plShow).map(p=>{const r=R[p.id];return`<a class="card pcard" href="#blader-${esc(p.id)}">${avatar(p.nick,p.avatar,64)}<div style="min-width:0"><h3>${esc(p.nick)}</h3><p class="meta">${esc(cn(p.club))}${p.city?' · '+esc(p.city):''}</p><p class="meta">${r?`#${r.pos} · ${r.pts} punti · ${r.t===1?'1 torneo':r.t+' tornei'}`:''}</p><div class="mini3">${deckThumbs(p.id)}</div></div></a>`}).join('')||'<p class="card">Nessun giocatore trovato.</p>';
+ $('#plMore').hidden=L.length<=plShow}
+$('#plQ').oninput=()=>{plShow=24;drawPlayers()};$('#plClub').onchange=()=>{plShow=24;drawPlayers()};$('#plSort').onchange=drawPlayers;$('#plMore').onclick=()=>{plShow+=24;drawPlayers()};
+
 /* ---------- navigazione ---------- */
 const views=$$('[data-view]').map(v=>v.dataset.view);
 function route(){let h=location.hash.slice(1)||'home';if(h.includes('=')){h=/error/.test(h)?'account':'home'}
  let sec=h==='home-champ'?'home':h.startsWith('articolo-')?'articolo':h.startsWith('annuncio-')?'annuncio':h.startsWith('chat-')?'messaggi':h.startsWith('blader-')?'blader':h;if(!views.includes(sec))sec='home';if(sec==='articolo')drawArticle();
  if(sec==='annuncio')drawListing?.();if(sec==='blader')drawBlader?.();if(sec==='vendi')drawEditor?.();if(h==='vendi'||h==='mercatino')mkEditReset?.(h);if(sec==='messaggi'){drawConvs?.();if(h.startsWith('chat-'))openConv?.(h.slice(5))}
  $$('[data-view]').forEach(v=>v.classList.toggle('show',v.dataset.view===sec));
- $$('.menu a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+(sec==='articolo'?'articoli':sec==='annuncio'||sec==='vendi'?'mercatino':sec==='blader'?'classifica':sec)));$('#loginBtn').classList.toggle('dark',sec==='account');
+ $$('.menu a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+(sec==='articolo'?'articoli':sec==='annuncio'||sec==='vendi'?'mercatino':sec==='blader'?'giocatori':sec)));$('#loginBtn').classList.toggle('dark',sec==='account');
  $('#menu').classList.remove('open');$('#burger').setAttribute('aria-expanded','false');
  if(h===sec)window.scrollTo(0,0);else document.getElementById(h)?.scrollIntoView()}
 addEventListener('hashchange',route);
@@ -1127,7 +1149,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-pvar
  if(t.textContent!=='Conferma'){t.textContent='Conferma';return}const r=await sb.from('parts').delete().eq('id',t.dataset.pdel);if(r.error)return toast(errMsg(r.error));toast('Componente eliminato');loadDeckData()});
 
 async function loadDeckData(){if(!sb)return;const [p,v,d]=await Promise.all([sb.from('parts').select('*').order('sort').limit(2000),sb.from('part_variants').select('*'),sb.from('decks').select('*')]);
- PARTS=p.data||[];PV=v.data||[];DECKS=d.data||[];DDRAFT=null;drawDeckEditor();drawBlader();drawGParts()}
+ PARTS=p.data||[];PV=v.data||[];DECKS=d.data||[];DDRAFT=null;drawDeckEditor();drawBlader();drawPlayers();drawGParts()}
 
 function mkEditReset(h){if(h==='mercatino'){mkEdit=null;const f=$('#fMk');if(f)f.dataset.loaded=''}}
 /* ---------- effetti: scintille, comparsa, contatori ---------- */
@@ -1153,7 +1175,7 @@ function countUp(){if(RM)return;$$('#stats b').forEach(b=>{const end=parseInt(b.
 if(countIO)countIO.observe($('#stats'));
 
 /* ---------- avvio ---------- */
-function renderAll(){drawClubs();drawHome();drawT();drawR();drawStats();drawG();drawAccount();drawContent();drawMarket();drawListing();drawEditor();drawGMarket();drawConvs();drawBlader();drawGParts();setAccess();reveal()}
+function renderAll(){drawClubs();drawHome();drawT();drawR();drawStats();drawG();drawAccount();drawContent();drawMarket();drawListing();drawEditor();drawGMarket();drawConvs();drawBlader();drawPlayers();drawGParts();setAccess();reveal()}
 renderAll();route();
 if(sb){
  const h=location.hash;if(/error_description=/.test(h)){const m=decodeURIComponent((h.match(/error_description=([^&]*)/)||[])[1]||'').replace(/\+/g,' ');toast(/expired/i.test(m)?'Il link è scaduto o è già stato usato: richiedine uno nuovo.':'Errore: '+m)}
