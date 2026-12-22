@@ -186,7 +186,7 @@ footer{background:radial-gradient(60% 120% at 50% 0,color-mix(in srgb,var(--bran
 .deckslot .combo{font:700 16px "Chakra Petch",sans-serif;color:var(--gold2)}.deckslot label select+select{margin-top:6px}
 .sw{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #0003;vertical-align:middle;margin:0 4px}
 .bey h3{margin:4px 0 10px;font-size:20px}.plist{list-style:none;margin:0;padding:0;display:grid;gap:6px}.plist li{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.plist .meta{font-size:13px}
-.pimg{width:40px;height:40px;object-fit:contain;flex:none;vertical-align:middle}
+.pick{display:flex;gap:8px;align-items:center}.pick select{flex:1;min-width:0}.pprev{width:52px;height:52px;flex:none;object-fit:contain;border-radius:10px;background:rgba(127,127,127,.08)}.pimg{width:40px;height:40px;object-fit:contain;flex:none;vertical-align:middle}
 .bhead{display:flex;gap:24px;align-items:center;flex-wrap:wrap}.bstats{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.bstats span{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:14px;color:var(--soft)}.bstats b{display:block;font:700 22px "Chakra Petch",sans-serif;color:var(--ink)}
 a.plink{text-decoration:none}a.plink:hover b{text-decoration:underline}
 [data-view]{display:none}[data-view].show{display:block}
@@ -1079,11 +1079,11 @@ function drawDeckEditor(){const box=$('#deckEd');if(!box)return;if(!DDRAFT)DDRAF
  if(!PARTS.length){box.innerHTML='<p class="warn">L\'elenco dei componenti non è ancora disponibile: chiedi a un organizzatore di eseguire lo script dei componenti.</p>';return}
  box.innerHTML=DDRAFT.map((b,i)=>{const L=LINES[b.line];return`<div class="deckslot"><div class="head" style="margin:0 0 8px"><b>Trottola ${i+1}</b><span class="combo">${esc(comboName(b))}</span></div>
   <label>Linea<select data-line="${i}"><option value="">Scegli…</option>${Object.entries(LINES).map(([k,v])=>`<option value="${k}"${b.line===k?' selected':''}>${v.label}</option>`).join('')}</select></label>
-  ${L?`<div class="form" style="margin-top:8px">${L.slots.map(s=>{const sel=b.parts?.[s]||{},used=usedIds({bey:i,slot:s}),vars=PV.filter(v=>v.part_id===sel.id);
-   return`<label>${CAT[s]}<select data-bey="${i}" data-slot="${s}"><option value="">—</option>${partOptions(s,sel.id,used)}</select>${vars.length?`<select data-bey="${i}" data-var="${s}" aria-label="Colore ${CAT[s]}"><option value="">Colore standard</option>${vars.map(v=>`<option value="${esc(v.id)}"${v.id===sel.v?' selected':''}>${esc(v.label)}</option>`).join('')}</select>`:''}</label>`}).join('')}</div>`:''}</div>`}).join('');
+  ${L?`<div class="form" style="margin-top:8px">${L.slots.map(s=>{const sel=b.parts?.[s]||{},used=usedIds({bey:i,slot:s}),vars=PV.filter(v=>v.part_id===sel.id),pp=partById(sel.id),img=safeUrl(varById(sel.v)?.image_url)||safeUrl(pp?.image_url);
+   return`<label>${CAT[s]}<span class="pick">${img?`<img class="pprev" src="${esc(img)}" alt="${esc(pp?.name||'')}">`:'<span class="pprev"></span>'}<select data-bey="${i}" data-slot="${s}"><option value="">—</option>${partOptions(s,sel.id,used)}</select></span>${vars.length?`<select data-bey="${i}" data-var="${s}" aria-label="Colore ${CAT[s]}"><option value="">Colore standard</option>${vars.map(v=>`<option value="${esc(v.id)}"${v.id===sel.v?' selected':''}>${esc(v.label)}</option>`).join('')}</select>`:''}</label>`}).join('')}</div>`:''}</div>`}).join('');
  box.querySelectorAll('[data-line]').forEach(x=>x.onchange=()=>{const b=DDRAFT[+x.dataset.line];const keep={};const L=LINES[x.value];if(L)L.slots.forEach(s=>{if(b.parts?.[s])keep[s]=b.parts[s]});b.line=x.value;b.parts=keep;drawDeckEditor()});
  box.querySelectorAll('[data-slot]').forEach(x=>x.onchange=()=>{const b=DDRAFT[+x.dataset.bey];b.parts=b.parts||{};b.parts[x.dataset.slot]=x.value?{id:x.value}:undefined;drawDeckEditor()});
- box.querySelectorAll('[data-var]').forEach(x=>x.onchange=()=>{const b=DDRAFT[+x.dataset.bey],s=x.dataset.var;if(b.parts[s])b.parts[s].v=x.value||undefined});
+ box.querySelectorAll('[data-var]').forEach(x=>x.onchange=()=>{const b=DDRAFT[+x.dataset.bey],s=x.dataset.var;if(b.parts[s])b.parts[s].v=x.value||undefined;drawDeckEditor()});
  const sv=$('#deckSave');if(sv)sv.onclick=saveDeck}
 async function saveDeck(){const beys=DDRAFT.map(b=>{const L=LINES[b.line];if(!L)return{line:'',parts:{}};const parts={};L.slots.forEach(s=>{const v=b.parts?.[s];if(v?.id)parts[s]=v.v?{id:v.id,v:v.v}:{id:v.id}});return{line:b.line,parts}});
  const ids=beys.flatMap(b=>Object.values(b.parts).map(v=>v.id));if(new Set(ids).size!==ids.length)return toast('Nel deck non si possono usare parti ripetute');
