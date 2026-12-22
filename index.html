@@ -564,6 +564,9 @@ let me=null,myPlayer=null,isOrgUser=false,LEAD=[],ROLES={orgs:[],leads:[],owner:
 const canW=()=>isOrgUser&&aal.cur==='aal2';
 const canL=()=>!!me&&LEAD.length>0&&aal.cur==='aal2';
 const canT=t=>canW()||(canL()&&!!t&&LEAD.includes(t.club));
+const isJudge=t=>!!myPlayer&&!!t&&(t.judges||[]).includes(myPlayer.id);
+const canJ=t=>!!me&&isJudge(t)&&t.status==='running';
+const judgeTours=()=>D.tours.filter(t=>t.status!=='closed'&&isJudge(t));
 const demo=()=>!live||(!D.clubs.length&&!D.players.length&&!D.tours.length);
 const pubClubs=()=>D.clubs.filter(c=>c.approved);
 const C=()=>demo()?demoClubs:pubClubs(),T=()=>demo()?demoTours:D.tours;
@@ -575,12 +578,12 @@ const errMsg=e=>{const c=e?.code||'';if(c==='42501'||/row-level security/i.test(
 async function W(q,ok){const r=await q;if(r.error){toast(errMsg(r.error));return false}if(ok)toast(ok);await load();return true}
 
 async function load(){if(!sb)return;
- const [c,p,t,r,m]=await Promise.all([sb.from('clubs').select('*'),sb.from('players').select('*'),sb.from('tournaments').select('*'),sb.from('registrations').select('*').order('created_at'),sb.from('matches').select('*').order('created_at')]);
+ const [c,p,t,r,m,jg]=await Promise.all([sb.from('clubs').select('*'),sb.from('players').select('*'),sb.from('tournaments').select('*'),sb.from('registrations').select('*').order('created_at'),sb.from('matches').select('*').order('created_at'),sb.from('tournament_judges').select('*')]);
  const err=[c,p,t,r,m].find(x=>x.error);if(err){toast('Non riesco a leggere i dati della lega.');return}
  D.clubs=c.data.map(x=>({id:x.id,name:x.name,city:x.city,prov:x.prov,desc:x.descr,insta:x.insta,contact:x.contact,approved:x.approved,owner:x.owner}));
  D.players=p.data.map(x=>({id:x.id,nick:x.nick,city:x.city,club:x.club_id,user_id:x.user_id,avatar:/^https:\/\//.test(x.avatar_url||'')?x.avatar_url:null}));
  D.tours=t.data.map(x=>({id:x.id,name:x.name,date:x.starts_at,where:x.place,type:x.type,fee:+x.fee,max:x.max_players,rounds:x.rounds,club:x.club_id,status:x.status,round:x.round,final:x.final||[],
-  entrants:r.data.filter(y=>y.tournament_id===x.id).map(y=>y.player_id),
+  entrants:r.data.filter(y=>y.tournament_id===x.id).map(y=>y.player_id),judges:(jg.data||[]).filter(y=>y.tournament_id===x.id).map(y=>y.player_id),
   matches:m.data.filter(y=>y.tournament_id===x.id).map(y=>({id:y.id,r:y.round,a:y.a,b:y.b,sa:y.sa,sb:y.sb}))}));
  live=true;myPlayer=me?D.players.find(p=>p.user_id===me.id)||null:null;renderAll()}
 
@@ -794,12 +797,15 @@ let selT=null,gtab='tornei';
 function setAccess(){const a=$('#access');a.className='warn';
  if(!sb){a.textContent='Database non raggiungibile in questa anteprima.';a.hidden=false}
  else if(!me){a.innerHTML='Area riservata agli organizzatori: <a href="#account">accedi</a> con il tuo account.';a.hidden=false}
- else if(!isOrgUser&&!LEAD.length){a.textContent='Il tuo account non è abilitato come organizzatore.';a.hidden=false}
+ else if(!isOrgUser&&!LEAD.length&&!judgeTours().length){a.textContent='Il tuo account non è abilitato come organizzatore.';a.hidden=false}
+ else if(!isOrgUser&&!LEAD.length){a.innerHTML=`Sei giudice (VAR) di <b>${esc(judgeTours().map(t=>t.name).join(', '))}</b>: mentre il torneo è in corso puoi inserire e correggere i risultati dei match.`;a.className='note';a.hidden=false}
  else if(aal.cur!=='aal2'){a.innerHTML='Per modificare i dati attiva e usa la verifica in due passaggi dal <a href="#account">tuo profilo</a>.';a.hidden=false}
  else if(!isOrgUser){a.innerHTML=`Sei club leader di <b>${esc(LEAD.map(cn).join(', '))}</b>: puoi creare e gestire i tornei del tuo club e iscrivere giocatori senza account.`;a.className='note';a.hidden=false}
  else a.hidden=true;
- const leadOnly=!isOrgUser&&LEAD.length>0;
- $$('#gtabs [data-g]').forEach(b=>b.hidden=leadOnly&&!['tornei','giocatori'].includes(b.dataset.g));
+ const judgeOnly=!!me&&!isOrgUser&&!LEAD.length&&judgeTours().length>0,leadOnly=!isOrgUser&&LEAD.length>0;
+ $('#gestLink').hidden=!(isOrgUser||LEAD.length||judgeTours().length);$('#fTour').hidden=judgeOnly;
+ if(judgeOnly){$$('#gtabs [data-g]').forEach(b=>b.hidden=b.dataset.g!=='tornei');if(gtab!=='tornei')$('#gtabs [data-g="tornei"]').click()}
+ if(!judgeOnly)$$('#gtabs [data-g]').forEach(b=>b.hidden=leadOnly&&!['tornei','giocatori'].includes(b.dataset.g));
  if(leadOnly&&!['tornei','giocatori'].includes(gtab))$('#gtabs [data-g="tornei"]').click();
  if(leadOnly)['#fTour','#fPlayer'].forEach(f=>{const sel=$(f+' select[name=club]');if(sel){const v=sel.value;sel.innerHTML=LEAD.map(id=>`<option value="${esc(id)}">${esc(cn(id))}</option>`).join('');if(LEAD.includes(v))sel.value=v}});
  $$('form.w button, form.w input, form.w select, form.w textarea').forEach(x=>x.disabled=!(canW()||(canL()&&x.closest('#fTour,#fPlayer'))));
@@ -818,7 +824,7 @@ function drawG(){
  $('#gClubs').innerHTML=cl.map(c=>`<div class="li"><div><b>${esc(c.name)}</b> ${c.approved?'':'<span class="tag">Da approvare</span>'}<div class="meta">${esc(c.city)} (${esc(c.prov)})${c.contact?' · '+esc(c.contact):''}${c.insta?' · '+esc(c.insta):''} · ${D.players.filter(p=>p.club===c.id).length} giocatori</div></div>${canW()?`<div style="display:flex;gap:6px">${c.approved?'':`<button class="mini btn" data-appc="${esc(c.id)}">Approva</button>`}<button class="mini del" data-delc="${esc(c.id)}">Elimina</button></div>`:''}</div>`).join('')||'<p class="note">Nessun club iscritto.</p>';
  const q=($('#gpq').value||'').toLowerCase();
  $('#gPlayers').innerHTML=D.players.filter(p=>(p.nick+' '+(p.city||'')).toLowerCase().includes(q)).sort((a,b)=>a.nick.localeCompare(b.nick)).map(p=>`<div class="li"><div class="who">${avatar(p.nick,p.avatar,40)}<div><b>${esc(p.nick)}</b> ${p.user_id?'<span class="tag f">Con account</span>':''}<div class="meta">${esc(p.city||'')} · ${esc(cn(p.club))}</div></div></div>${canW()?`<div style="display:flex;gap:6px">${p.avatar?`<button class="mini chip" data-rmav="${esc(p.id)}">Rimuovi foto</button>`:''}<button class="mini del" data-delp="${esc(p.id)}">Elimina</button></div>`:''}</div>`).join('')||'<p class="note">Nessun giocatore.</p>';
- $('#gTours').innerHTML=D.tours.filter(t=>isOrgUser||LEAD.includes(t.club)).sort((a,b)=>dt(b.date)-dt(a.date)).map(t=>`<div class="li"><div><b>${esc(t.name)}</b><div class="meta">${dt(t.date).toLocaleDateString('it-IT')} · ${esc(t.type)} · ${(t.entrants||[]).length}/${esc(t.max)} iscritti</div></div><div style="display:flex;gap:8px;align-items:center">${stTag(t)}<button class="mini btn" data-man="${esc(t.id)}">Gestisci</button></div></div>`).join('')||'<p class="note">Nessun torneo creato.</p>';
+ $('#gTours').innerHTML=D.tours.filter(t=>isOrgUser||LEAD.includes(t.club)||isJudge(t)).sort((a,b)=>dt(b.date)-dt(a.date)).map(t=>`<div class="li"><div><b>${esc(t.name)}</b><div class="meta">${dt(t.date).toLocaleDateString('it-IT')} · ${esc(t.type)} · ${(t.entrants||[]).length}/${esc(t.max)} iscritti</div></div><div style="display:flex;gap:8px;align-items:center">${stTag(t)}<button class="mini btn" data-man="${esc(t.id)}">Gestisci</button></div></div>`).join('')||'<p class="note">Nessun torneo creato.</p>';
  drawMgr()}
 $('#gpq').oninput=drawG;
 let confirmDel=null;
@@ -831,10 +837,13 @@ document.addEventListener('click',async e=>{const rm=e.target.closest('[data-rma
 
 function drawMgr(){const box=$('#tmgr'),t=D.tours.find(x=>x.id===selT);const keep={};box.querySelectorAll('.sc[data-dirty]').forEach(i=>keep[i.id]=i.value);
  $('#tlistWrap').hidden=!!t;if(!t){box.innerHTML='';return}
- const E=t.entrants||[],R=plannedRounds(t),cur=t.round||0,ms=t.matches||[],curDone=ms.filter(m=>m.r===cur).every(m=>m.sa!=null),dis=canT(t)&&t.status!=='closed'?'':' disabled';
+ const E=t.entrants||[],R=plannedRounds(t),cur=t.round||0,ms=t.matches||[],curDone=ms.filter(m=>m.r===cur).every(m=>m.sa!=null),dis=(canT(t)||canJ(t))&&t.status!=='closed'?'':' disabled';
  let h=`<div class="card" style="margin-bottom:20px"><div class="head" style="margin-bottom:8px"><div><div style="display:flex;gap:6px">${stTag(t)}<span class="tag ${tCls(t.type)}">${esc(t.type)}</span></div><h2 style="margin-top:10px">${esc(t.name)}</h2>
   <p class="meta">${dt(t.date).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})} · ${fmtT(dt(t.date))} · ${esc(t.where)} · ${E.length}/${esc(t.max)} iscritti · ${R} turni di svizzera${t.rounds?'':' (automatico)'}</p></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="mBack">Tutti i tornei</button>${canT(t)?'<button class="btn del" id="mDel">Elimina torneo</button>':''}</div></div>`;
+ const J=t.judges||[],jfree=D.players.filter(p=>p.user_id&&!J.includes(p.id)).sort((a,b)=>a.nick.localeCompare(b.nick));
+ h+=`<h3>Giudici (VAR)</h3><div class="chips">${J.map(id=>`<span>${esc(pn(id))}${canT(t)&&t.status!=='closed'?`<button data-unjudge="${esc(id)}" aria-label="Togli ${esc(pn(id))} dai giudici">✕</button>`:''}</span>`).join('')||'<span class="note" style="background:none">Nessun giudice.</span>'}</div>`;
+ if(canT(t)&&t.status!=='closed')h+=`<div class="tools"><select id="mJudge" aria-label="Scegli un giudice"><option value="">Aggiungi un giudice…</option>${jfree.map(p=>`<option value="${esc(p.id)}">${esc(p.nick)} · ${esc(cn(p.club))}</option>`).join('')}</select><button class="btn" id="mJudgeBtn" style="flex:0 0 auto">Aggiungi giudice</button></div><p class="note">Il giudice deve avere un account: durante il torneo inserisce e corregge i risultati dei match, senza poter generare turni o chiudere il torneo.</p>`;
  if(t.status==='open'){const free=D.players.filter(p=>!E.includes(p.id)).sort((a,b)=>a.nick.localeCompare(b.nick));
   h+=`<h3>Iscritti</h3><div class="chips">${E.map(id=>`<span>${esc(pn(id))}${canT(t)?`<button data-unreg="${esc(id)}" aria-label="Rimuovi ${esc(pn(id))}">✕</button>`:''}</span>`).join('')||'<span class="note" style="background:none">Ancora nessun iscritto.</span>'}</div>`;
   if(canT(t))h+=`<div class="tools"><select id="mAdd"><option value="">Aggiungi un giocatore…</option>${free.map(p=>`<option value="${esc(p.id)}">${esc(p.nick)} · ${esc(cn(p.club))}</option>`).join('')}</select><button class="btn" id="mAddBtn" style="flex:0 0 auto">Iscrivi</button><button class="btn dark" id="mStart" style="flex:0 0 auto"${E.length<2?' disabled':''}>Chiudi iscrizioni e genera turno 1</button></div>`}
@@ -863,7 +872,9 @@ function drawMgr(){const box=$('#tmgr'),t=D.tours.find(x=>x.id===selT);const kee
   await W(sb.from('tournaments').update({status:'running',round:1}).eq('id',t.id),'Turno 1 generato')};
  box.querySelectorAll('[data-save]').forEach(b=>b.onclick=async()=>{const id=b.dataset.save,a=$('#sa_'+id).value,c=$('#sb_'+id).value;
   if(a===''||c==='')return toast('Inserisci i punti di entrambi');if(+a===+c)return toast('Il match non può finire in parità');
-  b.disabled=true;$('#sa_'+id).removeAttribute('data-dirty');$('#sb_'+id).removeAttribute('data-dirty');await W(sb.from('matches').update({sa:+a,sb:+c}).eq('id',id),'Risultato salvato')});
+  b.disabled=true;$('#sa_'+id).removeAttribute('data-dirty');$('#sb_'+id).removeAttribute('data-dirty');await W(canT(t)?sb.from('matches').update({sa:+a,sb:+c}).eq('id',id):sb.rpc('judge_save_result',{mid:id,a_score:+a,b_score:+c}),'Risultato salvato')});
+ const jb=$('#mJudgeBtn');if(jb)jb.onclick=async()=>{const id=$('#mJudge').value;if(!id)return toast('Scegli un giocatore');await W(sb.from('tournament_judges').insert({tournament_id:t.id,player_id:id}),'Giudice aggiunto')};
+ box.querySelectorAll('[data-unjudge]').forEach(b=>b.onclick=()=>W(sb.from('tournament_judges').delete().eq('tournament_id',t.id).eq('player_id',b.dataset.unjudge),'Giudice tolto'));
  const nb=$('#mNext');if(nb)nb.onclick=async()=>{nb.disabled=true;const m=ms.some(x=>x.r===cur+1)?[]:pairRound(t);const r1=m.length?await sb.from('matches').insert(m):{};if(r1.error){nb.disabled=false;return toast(errMsg(r1.error))}
   await W(sb.from('tournaments').update({round:cur+1}).eq('id',t.id),`Turno ${cur+1} generato`)};
  const cb=$('#mClose');if(cb)cb.onclick=async()=>{if(cb.textContent.indexOf('Conferma')<0){cb.textContent='Conferma chiusura'+(cur<R?` (mancano ${R-cur} turni)`:'');return}await W(sb.from('tournaments').update({status:'closed',final:standings(t).map(s=>s.id)}).eq('id',t.id),'Torneo chiuso: punti assegnati')}}

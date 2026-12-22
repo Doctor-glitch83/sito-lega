@@ -10,6 +10,7 @@
 -- · Amministratori (tabella organizers): gestiscono tutto il sito. Deve restarne sempre almeno uno.
 -- · Club leader: creano e gestiscono i tornei del proprio club (iscritti, turni, risultati,
 --   chiusura) e possono iscrivere al proprio club giocatori senza account.
+-- · Giudici (VAR): scelti torneo per torneo, inseriscono e correggono i risultati mentre è in corso.
 -- Come per gli amministratori, i permessi valgono solo con la verifica in due passaggi attiva.
 -- =====================================================================
 
@@ -114,11 +115,52 @@ drop policy if exists players_leader_insert on public.players;
 create policy players_leader_insert on public.players for insert to authenticated
   with check (user_id is null and public.is_club_leader(club_id));
 
+-- ---------- Giudici (VAR) dei tornei ----------
+-- Li sceglie chi gestisce il torneo. Un giudice con account può inserire e correggere
+-- i risultati dei match di quel torneo mentre è in corso, e nient'altro.
+create table if not exists public.tournament_judges (
+  tournament_id uuid not null references public.tournaments on delete cascade,
+  player_id     uuid not null references public.players on delete cascade,
+  created_at    timestamptz not null default now(),
+  primary key (tournament_id, player_id)
+);
+alter table public.tournament_judges enable row level security;
+drop policy if exists tj_read   on public.tournament_judges;
+drop policy if exists tj_insert on public.tournament_judges;
+drop policy if exists tj_delete on public.tournament_judges;
+create policy tj_read   on public.tournament_judges for select using (true);
+create policy tj_insert on public.tournament_judges for insert to authenticated
+  with check (public.is_org() or public.is_tour_leader(tournament_id));
+create policy tj_delete on public.tournament_judges for delete to authenticated
+  using (public.is_org() or public.is_tour_leader(tournament_id));
+
+create or replace function public.judge_save_result(mid uuid, a_score int, b_score int) returns void
+language plpgsql security definer set search_path = public as $$
+declare m public.matches;
+begin
+  select * into m from public.matches where id = mid;
+  if m.id is null then raise exception 'Match non trovato'; end if;
+  if not exists (select 1 from public.tournament_judges j join public.players p on p.id = j.player_id
+                 where j.tournament_id = m.tournament_id and p.user_id = auth.uid()) then
+    raise exception 'Non sei giudice di questo torneo'; end if;
+  if not exists (select 1 from public.tournaments where id = m.tournament_id and status = 'running') then
+    raise exception 'Il torneo non è in corso'; end if;
+  if m.b is null then raise exception 'Il turno di riposo non ha un risultato da inserire'; end if;
+  if a_score is null or b_score is null or a_score not between 0 and 99 or b_score not between 0 and 99 then
+    raise exception 'Punteggio non valido'; end if;
+  if a_score = b_score then raise exception 'Il match non può finire in parità'; end if;
+  update public.matches set sa = a_score, sb = b_score where id = mid;
+end $$;
+
 -- ---------- Permessi per l'API del sito ----------
 grant select on public.club_leaders to anon, authenticated;
 grant insert, delete on public.club_leaders to authenticated;
 grant insert, delete on public.organizers to authenticated;
 grant execute on function public.is_club_leader(uuid), public.is_tour_leader(uuid) to anon, authenticated;
+grant select on public.tournament_judges to anon, authenticated;
+grant insert, delete on public.tournament_judges to authenticated;
+revoke execute on function public.judge_save_result(uuid, int, int) from public, anon;
+grant execute on function public.judge_save_result(uuid, int, int) to authenticated;
 
 -- =====================================================================
 -- Per controllare chi è il titolare:
