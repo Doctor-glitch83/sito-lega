@@ -652,7 +652,7 @@ function pairRound(t){let st=standings(t);if(!t.round)st=st.map(v=>[Math.random(
 function ranking(){if(demo())return demoRank;const R={};D.players.forEach(p=>R[p.id]={id:p.id,name:p.nick,avatar:p.avatar,club:p.club,t:0,w:0,p:0,mw:0,ml:0,pts:0});
  D.tours.filter(t=>t.status==='closed'&&COUNTS(t.type)).forEach(t=>{(t.final||[]).forEach((id,i)=>{const r=R[id];if(!r)return;r.t++;r.pts+=PTS(i+1);if(i===0)r.w++;if(i<3)r.p++});
   (t.matches||[]).forEach(m=>{if(m.b==null||m.sa==null)return;const aw=m.sa>m.sb,a=R[m.a],b=R[m.b];if(a)aw?a.mw++:a.ml++;if(b)aw?b.ml++:b.mw++})});
- return Object.values(R).map(r=>({...r,wr:r.mw+r.ml?Math.round(r.mw/(r.mw+r.ml)*100):0})).sort((a,b)=>b.pts-a.pts||b.wr-a.wr||a.name.localeCompare(b.name)).map((r,i)=>({...r,pos:i+1}))}
+ return Object.values(R).map(r=>({...r,wr:r.mw+r.ml?Math.round(r.mw/(r.mw+r.ml)*100):0})).sort((a,b)=>b.pts-a.pts||(b.mw+b.ml?b.mw/(b.mw+b.ml):0)-(a.mw+a.ml?a.mw/(a.mw+a.ml):0)||a.name.localeCompare(b.name)).map((r,i)=>({...r,pos:i+1}))}
 
 /* ---------- navigazione ---------- */
 const views=$$('[data-view]').map(v=>v.dataset.view);
@@ -806,15 +806,15 @@ function drawMgr(){const box=$('#tmgr'),t=D.tours.find(x=>x.id===selT);const kee
  const del=$('#mDel');if(del)del.onclick=async()=>{if(del.textContent!=='Conferma eliminazione'){del.textContent='Conferma eliminazione';return}const id=t.id;selT=null;await W(sb.from('tournaments').delete().eq('id',id),'Torneo eliminato')};
  const ab=$('#mAddBtn');if(ab)ab.onclick=async()=>{const id=$('#mAdd').value;if(!id)return;if(E.length>=+t.max)return toast('Torneo al completo');await W(sb.from('registrations').insert({tournament_id:t.id,player_id:id}))};
  box.querySelectorAll('[data-unreg]').forEach(b=>b.onclick=()=>W(sb.from('registrations').delete().eq('tournament_id',t.id).eq('player_id',b.dataset.unreg)));
- const sbtn=$('#mStart');if(sbtn)sbtn.onclick=async()=>{sbtn.disabled=true;const m=pairRound({...t,round:0,matches:[]});
-  const r1=await sb.from('matches').insert(m);if(r1.error){sbtn.disabled=false;return toast(errMsg(r1.error))}
+ const sbtn=$('#mStart');if(sbtn)sbtn.onclick=async()=>{sbtn.disabled=true;const m=ms.some(x=>x.r===1)?[]:pairRound({...t,round:0,matches:[]});
+  const r1=m.length?await sb.from('matches').insert(m):{};if(r1.error){sbtn.disabled=false;return toast(errMsg(r1.error))}
   await W(sb.from('tournaments').update({status:'running',round:1}).eq('id',t.id),'Turno 1 generato')};
  box.querySelectorAll('[data-save]').forEach(b=>b.onclick=async()=>{const id=b.dataset.save,a=$('#sa_'+id).value,c=$('#sb_'+id).value;
   if(a===''||c==='')return toast('Inserisci i punti di entrambi');if(+a===+c)return toast('Il match non può finire in parità');
   b.disabled=true;$('#sa_'+id).removeAttribute('data-dirty');$('#sb_'+id).removeAttribute('data-dirty');await W(sb.from('matches').update({sa:+a,sb:+c}).eq('id',id),'Risultato salvato')});
- const nb=$('#mNext');if(nb)nb.onclick=async()=>{nb.disabled=true;const m=pairRound(t);const r1=await sb.from('matches').insert(m);if(r1.error){nb.disabled=false;return toast(errMsg(r1.error))}
+ const nb=$('#mNext');if(nb)nb.onclick=async()=>{nb.disabled=true;const m=ms.some(x=>x.r===cur+1)?[]:pairRound(t);const r1=m.length?await sb.from('matches').insert(m):{};if(r1.error){nb.disabled=false;return toast(errMsg(r1.error))}
   await W(sb.from('tournaments').update({round:cur+1}).eq('id',t.id),`Turno ${cur+1} generato`)};
- const cb=$('#mClose');if(cb)cb.onclick=async()=>{if(cb.textContent.indexOf('Conferma')<0){cb.textContent='Conferma chiusura';return}await W(sb.from('tournaments').update({status:'closed',final:standings(t).map(s=>s.id)}).eq('id',t.id),'Torneo chiuso: punti assegnati')}}
+ const cb=$('#mClose');if(cb)cb.onclick=async()=>{if(cb.textContent.indexOf('Conferma')<0){cb.textContent='Conferma chiusura'+(cur<R?` (mancano ${R-cur} turni)`:'');return}await W(sb.from('tournaments').update({status:'closed',final:standings(t).map(s=>s.id)}).eq('id',t.id),'Torneo chiuso: punti assegnati')}}
 
 /* ---------- live ---------- */
 const F=[['Spin',1],['Over',2],['Burst',2],['Xtreme',3]];let S={A:0,B:0},hist=[],raw=[];
