@@ -344,6 +344,21 @@ drop trigger if exists matches_score_check on public.matches;
 create trigger matches_score_check before insert or update of sa, sb on public.matches
 for each row execute function public.match_score_check();
 
+-- ---------- Etichette dei ruoli visibili a tutti (sotto i nomi dei blader) ----------
+-- Restituisce solo chi ha quale ruolo, niente altri dati. Il titolare compare come 'owner'.
+create or replace function public.public_role_badges() returns table (user_id uuid, role text, club_id uuid)
+language sql stable security definer set search_path = public as $$
+  select o.user_id, 'owner', null::uuid from public.site_owner o
+  union all
+  select g.user_id, 'org', null::uuid from public.organizers g where g.user_id not in (select user_id from public.site_owner)
+  union all
+  select l.user_id, coalesce(l.role, 'leader'), l.club_id from public.club_leaders l
+  union all
+  select r.user_id, r.role, r.club_id from public.site_roles r
+$$;
+revoke execute on function public.public_role_badges() from public;
+grant execute on function public.public_role_badges() to anon, authenticated;
+
 -- ---------- Permessi per l'API del sito ----------
 grant select on public.club_leaders to anon, authenticated;
 grant select, insert, delete on public.site_roles to authenticated;
