@@ -10,6 +10,14 @@
 -- · Amministratori (tabella organizers): gestiscono tutto il sito. Deve restarne sempre almeno uno.
 -- · Club leader: creano e gestiscono i tornei del proprio club (iscritti, turni, risultati,
 --   chiusura) e possono iscrivere al proprio club giocatori senza account.
+-- · Vice club leader: stessi permessi del club leader sul suo club. Lo nomina il titolare oppure
+--   il club leader del club, scegliendo tra gli iscritti a quel club.
+-- · Redattore: articoli, galleria e collegamenti social.
+-- · Moderatore: approva i gruppi della chat, gestisce le segnalazioni di chat e mercatino, nasconde gli annunci.
+-- · Arbitro di lega: fa da giudice in tutti i tornei del suo club, senza essere aggiunto ogni volta.
+-- I ruoli si sommano. Nessuno inserisce i risultati dei propri match come giudice o arbitro,
+-- e nessun moderatore chiude le segnalazioni che riguardano un suo messaggio o un suo annuncio.
+-- Esegui gli script in quest'ordine: schema.sql, contenuti.sql, mercatino.sql, chat.sql, ruoli.sql.
 -- · Giudici (VAR): scelti torneo per torneo, inseriscono e correggono i risultati mentre è in corso.
 -- Contiene anche le arene disponibili dei tornei e il lancio della moneta per scegliere il lato.
 -- Come per gli amministratori, i permessi valgono solo con la verifica in due passaggi attiva.
@@ -22,6 +30,7 @@ create table if not exists public.club_leaders (
   primary key (club_id, user_id)
 );
 create index if not exists club_leaders_user on public.club_leaders (user_id);
+alter table public.club_leaders add column if not exists role text not null default 'leader' check (role in ('leader','vice'));
 
 -- true se l'utente è club leader di quel club E ha fatto l'accesso con la verifica in due passaggi
 create or replace function public.is_club_leader(cid uuid) returns boolean
@@ -91,8 +100,126 @@ drop policy if exists cl_read   on public.club_leaders;
 drop policy if exists cl_insert on public.club_leaders;
 drop policy if exists cl_delete on public.club_leaders;
 create policy cl_read   on public.club_leaders for select using (true);
-create policy cl_insert on public.club_leaders for insert to authenticated with check (public.is_owner());
-create policy cl_delete on public.club_leaders for delete to authenticated using (public.is_owner());
+-- il titolare nomina leader e vice; il club leader (non il vice) nomina e toglie i vice del suo club,
+-- scegliendo tra chi è iscritto a quel club
+create or replace function public.is_club_head(cid uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.club_leaders where club_id = cid and user_id = auth.uid() and role = 'leader')
+     and coalesce(auth.jwt() ->> 'aal', '') = 'aal2'
+$$;
+create or replace function public.in_club(uid uuid, cid uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.players where user_id = uid and club_id = cid)
+$$;
+create policy cl_insert on public.club_leaders for insert to authenticated with check (
+  public.is_owner() or (role = 'vice' and user_id <> auth.uid() and public.is_club_head(club_id) and public.in_club(user_id, club_id)));
+create policy cl_delete on public.club_leaders for delete to authenticated using (
+  public.is_owner() or (role = 'vice' and public.is_club_head(club_id)));
+
+-- ---------- Redattori, moderatori e arbitri di lega ----------
+create table if not exists public.site_roles (
+  id         uuid primary key default gen_random_uuid(),
+  user_id    uuid not null references auth.users on delete cascade,
+  role       text not null check (role in ('editor','moderator','referee')),
+  club_id    uuid references public.clubs on delete cascade,
+  created_at timestamptz not null default now(),
+  check ((role = 'referee') = (club_id is not null))
+);
+create unique index if not exists site_roles_unique on public.site_roles (user_id, role, coalesce(club_id, '00000000-0000-0000-0000-000000000000'));
+alter table public.site_roles enable row level security;
+drop policy if exists sr_read   on public.site_roles;
+drop policy if exists sr_insert on public.site_roles;
+drop policy if exists sr_delete on public.site_roles;
+create policy sr_read   on public.site_roles for select to authenticated using (true);
+create policy sr_insert on public.site_roles for insert to authenticated with check (public.is_owner());
+create policy sr_delete on public.site_roles for delete to authenticated using (public.is_owner());
+
+-- con la verifica in due passaggi (l'arbitro, come il giudice, non ne ha bisogno)
+create or replace function public.is_editor() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.site_roles where user_id = auth.uid() and role = 'editor')
+     and coalesce(auth.jwt() ->> 'aal', '') = 'aal2'
+$$;
+create or replace function public.is_moderator() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.site_roles where user_id = auth.uid() and role = 'moderator')
+     and coalesce(auth.jwt() ->> 'aal', '') = 'aal2'
+$$;
+create or replace function public.is_tour_referee(tid uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.tournaments t join public.site_roles r on r.club_id = t.club_id
+                 where t.id = tid and r.role = 'referee' and r.user_id = auth.uid())
+$$;
+
+-- Redattori: articoli (anche le bozze), galleria, collegamenti social e caricamento delle immagini
+drop policy if exists articles_editor_read on public.articles;
+drop policy if exists articles_editor      on public.articles;
+drop policy if exists gallery_editor       on public.gallery;
+drop policy if exists links_editor         on public.links;
+drop policy if exists media_editor_insert  on storage.objects;
+drop policy if exists media_editor_delete  on storage.objects;
+create policy articles_editor_read on public.articles for select to authenticated using (public.is_editor());
+create policy articles_editor on public.articles for all to authenticated using (public.is_editor()) with check (public.is_editor());
+create policy gallery_editor  on public.gallery  for all to authenticated using (public.is_editor()) with check (public.is_editor());
+create policy links_editor    on public.links    for all to authenticated using (public.is_editor()) with check (public.is_editor());
+create policy media_editor_insert on storage.objects for insert to authenticated
+  with check (bucket_id = 'media' and public.is_editor() and (storage.foldername(name))[1] in ('articoli','galleria','articles','gallery'));
+create policy media_editor_delete on storage.objects for delete to authenticated
+  using (bucket_id = 'media' and public.is_editor() and (storage.foldername(name))[1] in ('articoli','galleria','articles','gallery'));
+
+-- Moderatori: mercatino (annunci, conversazioni segnalate o con minorenni, segnalazioni) e chat
+do $$ begin
+  if to_regclass('public.listings') is not null then
+    execute 'drop policy if exists l_mod_read on public.listings';
+    execute 'drop policy if exists l_mod_update on public.listings';
+    execute 'drop policy if exists l_mod_delete on public.listings';
+    execute 'drop policy if exists c_mod_read on public.conversations';
+    execute 'drop policy if exists m_mod_read on public.messages';
+    execute 'drop policy if exists m_mod_delete on public.messages';
+    execute 'drop policy if exists r_mod_read on public.reports';
+    execute 'drop policy if exists r_mod_update on public.reports';
+    execute 'create policy l_mod_read on public.listings for select to authenticated using (public.is_moderator())';
+    execute 'create policy l_mod_update on public.listings for update to authenticated using (public.is_moderator() and owner <> auth.uid()) with check (public.is_moderator() and owner <> auth.uid())';
+    execute 'create policy l_mod_delete on public.listings for delete to authenticated using (public.is_moderator())';
+    execute 'create policy c_mod_read on public.conversations for select to authenticated using (public.is_moderator() and (public.conv_has_minor(id) or public.conv_reported(id)))';
+    execute 'create policy m_mod_read on public.messages for select to authenticated using (public.is_moderator() and (public.conv_has_minor(conversation_id) or public.conv_reported(conversation_id)))';
+    execute 'create policy m_mod_delete on public.messages for delete to authenticated using (public.is_moderator() and sender <> auth.uid())';
+    execute 'create policy r_mod_read on public.reports for select to authenticated using (public.is_moderator())';
+    -- non chiude le segnalazioni sui propri annunci o sulle proprie conversazioni
+    execute $p$create policy r_mod_update on public.reports for update to authenticated
+      using (public.is_moderator()
+             and not exists (select 1 from public.listings l where l.id = listing_id and l.owner = auth.uid())
+             and not exists (select 1 from public.conversations c where c.id = conversation_id and auth.uid() in (c.buyer, c.seller)))
+      with check (public.is_moderator())$p$;
+  end if;
+  if to_regclass('public.chat_messages') is not null then
+    execute 'drop policy if exists chc_mod_read on public.chat_channels';
+    execute 'drop policy if exists chc_mod_update on public.chat_channels';
+    execute 'drop policy if exists chc_mod_delete on public.chat_channels';
+    execute 'drop policy if exists chm_mod_read on public.chat_members';
+    execute 'drop policy if exists chmsg_mod_read on public.chat_messages';
+    execute 'drop policy if exists chmsg_mod_delete on public.chat_messages';
+    execute 'drop policy if exists chrep_mod_read on public.chat_reports';
+    execute 'drop policy if exists chrep_mod_update on public.chat_reports';
+    execute $p$create policy chc_mod_read on public.chat_channels for select to authenticated using (public.is_moderator() and kind in ('club','group'))$p$;
+    execute $p$create policy chc_mod_update on public.chat_channels for update to authenticated using (public.is_moderator() and kind = 'group') with check (public.is_moderator() and kind = 'group')$p$;
+    execute $p$create policy chc_mod_delete on public.chat_channels for delete to authenticated using (public.is_moderator() and kind = 'group')$p$;
+    execute 'create policy chm_mod_read on public.chat_members for select to authenticated using (public.is_moderator())';
+    execute $p$create policy chmsg_mod_read on public.chat_messages for select to authenticated using (public.is_moderator() and exists (
+      select 1 from public.chat_channels c where c.id = channel_id and (c.kind = 'club' or (c.kind in ('group','dm') and public.chat_reported(c.id)))))$p$;
+    execute $p$create policy chmsg_mod_delete on public.chat_messages for delete to authenticated using (public.is_moderator() and sender <> auth.uid() and exists (
+      select 1 from public.chat_channels c where c.id = channel_id and (c.kind in ('public','club') or public.chat_reported(c.id))))$p$;
+    execute 'create policy chrep_mod_read on public.chat_reports for select to authenticated using (public.is_moderator())';
+    execute $p$create policy chrep_mod_update on public.chat_reports for update to authenticated
+      using (public.is_moderator() and not exists (select 1 from public.chat_messages m where m.id = message_id and m.sender = auth.uid()))
+      with check (public.is_moderator())$p$;
+    -- vale anche per gli amministratori: nessuno chiude la segnalazione di un proprio messaggio
+    execute 'drop policy if exists chrep_update on public.chat_reports';
+    execute $p$create policy chrep_update on public.chat_reports for update to authenticated
+      using (public.is_org() and not exists (select 1 from public.chat_messages m where m.id = message_id and m.sender = auth.uid()))
+      with check (public.is_org())$p$;
+  end if;
+end $$;
 
 -- ---------- Permessi dei club leader (si aggiungono a quelli degli amministratori) ----------
 drop policy if exists t_leader_insert on public.tournaments;
@@ -141,9 +268,12 @@ declare m public.matches;
 begin
   select * into m from public.matches where id = mid;
   if m.id is null then raise exception 'Match non trovato'; end if;
-  if not exists (select 1 from public.tournament_judges j join public.players p on p.id = j.player_id
-                 where j.tournament_id = m.tournament_id and p.user_id = auth.uid()) then
+  if not (exists (select 1 from public.tournament_judges j join public.players p on p.id = j.player_id
+                  where j.tournament_id = m.tournament_id and p.user_id = auth.uid())
+          or public.is_tour_referee(m.tournament_id)) then
     raise exception 'Non sei giudice di questo torneo'; end if;
+  if exists (select 1 from public.players p where p.user_id = auth.uid() and p.id in (m.a, m.b)) then
+    raise exception 'Non puoi inserire il risultato di un tuo match: chiedi a un altro giudice o all''organizzatore'; end if;
   if not exists (select 1 from public.tournaments where id = m.tournament_id and status = 'running') then
     raise exception 'Il torneo non è in corso'; end if;
   if m.b is null then raise exception 'Il turno di riposo non ha un risultato da inserire'; end if;
@@ -166,7 +296,7 @@ declare m public.matches; res text;
 begin
   select * into m from public.matches where id = mid;
   if m.id is null then raise exception 'Match non trovato'; end if;
-  if not (public.is_org() or public.is_tour_leader(m.tournament_id)
+  if not (public.is_org() or public.is_tour_leader(m.tournament_id) or public.is_tour_referee(m.tournament_id)
           or exists (select 1 from public.tournament_judges j join public.players p on p.id = j.player_id
                      where j.tournament_id = m.tournament_id and p.user_id = auth.uid())) then
     raise exception 'Non puoi lanciare la moneta per questo match'; end if;
@@ -216,6 +346,8 @@ for each row execute function public.match_score_check();
 
 -- ---------- Permessi per l'API del sito ----------
 grant select on public.club_leaders to anon, authenticated;
+grant select, insert, delete on public.site_roles to authenticated;
+grant execute on function public.is_editor(), public.is_moderator(), public.is_tour_referee(uuid), public.is_club_head(uuid), public.in_club(uuid, uuid) to authenticated;
 grant insert, delete on public.club_leaders to authenticated;
 grant insert, delete on public.organizers to authenticated;
 grant execute on function public.is_club_leader(uuid), public.is_tour_leader(uuid) to anon, authenticated;
