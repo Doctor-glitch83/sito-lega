@@ -199,7 +199,7 @@ a.plink{text-decoration:none}button.lnk{background:none;border:0;padding:0;min-h
  <a class="brand" href="#home"><img class="logoImg" src="logo-titans.webp" alt="Logo del club"><span><span data-s="name">Katanè Titans</span><small data-s="subtitle">Club Beyblade Catania</small></span></a>
  <button id="burger" aria-label="Apri menu" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
  <div class="menu" id="menu">
-  <a href="#home">Home</a><a href="#classifica">Classifica</a><a href="#giocatori">Giocatori</a><a href="#tornei">Tornei</a><a href="#club">Club</a><a href="#live">Live</a><a href="#statistiche">Statistiche</a><a href="#regolamento">Regolamento</a><a href="#sfide" class="ug">Sfide libere</a><a href="#supporto">Supporto</a><a href="#articoli" id="artLink" hidden>Articoli</a><a href="#mercatino" id="mkLink" hidden>Mercatino</a><a href="#chat" id="chatLink" hidden>Chat</a><a href="#gestione" id="gestLink" hidden>Gestione</a>
+  <a href="#home">Home</a><a href="#classifica">Classifica</a><a href="#giocatori">Giocatori</a><a href="#tornei">Tornei</a><a href="#club">Club</a><a href="#live">Live</a><a href="#statistiche">Statistiche</a><a href="#regolamento">Regolamento</a><a href="#underground" class="ug">Underground</a><a href="#supporto">Supporto</a><a href="#articoli" id="artLink" hidden>Articoli</a><a href="#mercatino" id="mkLink" hidden>Mercatino</a><a href="#chat" id="chatLink" hidden>Chat</a><a href="#gestione" id="gestLink" hidden>Gestione</a>
  </div>
  <a class="btn" id="loginBtn" href="#account">Accedi</a>
 </nav></header>
@@ -223,7 +223,7 @@ a.plink{text-decoration:none}button.lnk{background:none;border:0;padding:0;min-h
   <div class="grid">
    <a class="card" href="#tornei" style="text-decoration:none"><svg viewBox="0 0 44 44"><path d="M12 6h20v10a10 10 0 0 1-20 0z" style="fill:var(--gold)"/><path d="M16 32h12v6H16z" style="fill:var(--brown)"/><path d="M20 26h4v6h-4z" style="fill:var(--brown)"/></svg><h3>Tornei a punti</h3><p class="sub">Ogni torneo Ranked porta punti in classifica: più giochi, più sali.</p></a>
    <a class="card" href="#live" style="text-decoration:none"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" style="stroke:var(--gold)" stroke-width="4"/><circle cx="22" cy="22" r="7" style="fill:var(--red)"/></svg><h3>Arena live</h3><p class="sub">Il tabellone digitale da usare a bordo stadio: tocchi il finish e il punteggio si aggiorna.</p></a>
-   <a class="card" href="#sfide" style="text-decoration:none"><svg viewBox="0 0 44 44"><path d="M6 36L22 6l16 30z" style="fill:var(--brown)"/><path d="M22 16v10" style="stroke:var(--gold)" stroke-width="4" stroke-linecap="round"/><circle cx="22" cy="31" r="2.5" style="fill:var(--gold)"/></svg><h3>Sfide libere</h3><p class="sub">Duelli improvvisati e serate organizzate da voi, senza pressione e senza classifica.</p></a>
+   <a class="card" href="#underground" style="text-decoration:none"><svg viewBox="0 0 44 44"><path d="M6 36L22 6l16 30z" style="fill:var(--brown)"/><path d="M22 16v10" style="stroke:var(--gold)" stroke-width="4" stroke-linecap="round"/><circle cx="22" cy="31" r="2.5" style="fill:var(--gold)"/></svg><h3>Underground zone</h3><p class="sub">Sfide spontanee e serate autogestite, fuori dalla classifica ufficiale.</p></a>
    <a class="card" href="#home-champ" style="text-decoration:none"><svg viewBox="0 0 44 44"><path d="M22 4l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" style="fill:var(--gold)"/></svg><h3>Titans Masters</h3><p class="sub">Gli appuntamenti più grandi dell'anno, dove si decide chi porta a casa il titolo.</p></a>
   </div>
  </div></div>
@@ -307,9 +307,9 @@ a.plink{text-decoration:none}button.lnk{background:none;border:0;padding:0;min-h
  <p class="note">Testo di esempio da sostituire con il vostro regolamento.</p>
 </div></section>
 
-<!-- SFIDE LIBERE -->
-<section data-view="sfide"><div class="band" style="background:var(--black);color:var(--cream)"><div class="wrap">
- <span class="tag u">Sfide libere</span><h1 style="margin:14px 0 10px">Si gioca anche fuori dai tornei</h1><p style="max-width:36em;font-size:18px">Una sfida al volo con un amico, una serata tra club o un torneo improvvisato: qui trovi i formati per giocare senza iscrizioni e senza quota.</p>
+<!-- UNDERGROUND -->
+<section data-view="underground"><div class="band" style="background:var(--black);color:var(--cream)"><div class="wrap">
+ <span class="tag u">Underground zone</span><h1 style="margin:14px 0 10px">Sfide libere, rispetto di strada</h1><p style="max-width:36em;font-size:18px">Niente quote, niente vincoli di club: una sfida al volo con un amico, una serata tra club o un torneo improvvisato, fuori dalla classifica ufficiale.</p>
 </div></div>
 <div class="band"><div class="wrap">
  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
@@ -317,7 +317,7 @@ a.plink{text-decoration:none}button.lnk{background:none;border:0;padding:0;min-h
   <div class="card"><h3>Sfida a due</h3><p class="sub">Due blader, le regole le decidete voi: al meglio di tre match, a 7 punti o con un deck a tema.</p></div>
   <div class="card"><h3>Serata di club</h3><p class="sub">Il vostro club vuole organizzare una serata aperta? Chiedete a un organizzatore e la mettiamo in calendario.</p></div>
  </div>
- <h2 style="margin:32px 0 14px">I più attivi nelle sfide libere</h2>
+ <h2 style="margin:32px 0 14px">I dominatori della strada</h2>
  <div class="scroll"><table class="stack" id="ugT"><thead><tr><th>Pos.</th><th>Blader</th><th>Livello</th><th class="n">Vittorie</th></tr></thead><tbody></tbody></table></div>
 </div></div></section>
 
@@ -333,7 +333,7 @@ a.plink{text-decoration:none}button.lnk{background:none;border:0;padding:0;min-h
     <label class="full">Nome<input name="name" required></label>
     <label>Data<input type="date" name="date" required></label><label>Ora<input type="time" name="time" value="17:00" required></label>
     <label class="full">Luogo<input name="where" required placeholder="Locale, indirizzo, città"></label>
-    <label>Tipo<select name="type"><option>Ranked</option><option>Amichevole</option><option>Sfida libera</option><option>Masters</option></select></label>
+    <label>Tipo<select name="type"><option>Ranked</option><option>Amichevole</option><option>Underground</option><option>Masters</option></select></label>
     <label>Quota €<input type="number" name="fee" min="0" step="0.5" value="5"></label>
     <label>Posti<input type="number" name="max" min="2" value="32"></label>
     <label>Turni svizzera<input type="number" name="rounds" min="1" max="12" placeholder="Automatico"></label>
@@ -550,7 +550,7 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clea
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,detectSessionInUrl:true}}):null;
 
 /* ---------- dati di esempio (finché il database è vuoto) ---------- */
-const demoClubs=[{id:'sbum',name:'Titans HQ',city:'Catania',prov:'Catania',desc:'Il club fondatore della lega. Ritrovo ogni venerdì sera.'},{id:'vor',name:'Vortex Crew',city:'Palermo',prov:'Palermo',desc:'Allenamenti aperti a tutti il martedì.'},{id:'gal',name:'Galassia Bladers',city:'Messina',prov:'Messina',desc:'Club giovane, molto attivo nei tornei amichevoli.'},{id:'fen',name:'Fenice Rotante',city:'Siracusa',prov:'Siracusa',desc:'Specialisti di resistenza e difesa.'},{id:'tor',name:'Tornado Team',city:'Trapani',prov:'Trapani',desc:'Organizza ogni mese una serata di sfide libere.'}];
+const demoClubs=[{id:'sbum',name:'Titans HQ',city:'Catania',prov:'Catania',desc:'Il club fondatore della lega. Ritrovo ogni venerdì sera.'},{id:'vor',name:'Vortex Crew',city:'Palermo',prov:'Palermo',desc:'Allenamenti aperti a tutti il martedì.'},{id:'gal',name:'Galassia Bladers',city:'Messina',prov:'Messina',desc:'Club giovane, molto attivo nei tornei amichevoli.'},{id:'fen',name:'Fenice Rotante',city:'Siracusa',prov:'Siracusa',desc:'Specialisti di resistenza e difesa.'},{id:'tor',name:'Tornado Team',city:'Trapani',prov:'Trapani',desc:'Organizza le serate Underground del mese.'}];
 const demoTours=[
  {id:'d1',date:'2026-12-04T18:00',name:'Torneo Ranked di dicembre',type:'Ranked',club:'sbum',fee:6,where:'Sede Titans, sala grande',entrants:Array(18),max:32,status:'open'},
  {id:'d2',date:'2026-12-11T20:30',name:'Serata amichevole Vortex',type:'Amichevole',club:'vor',fee:5,where:'Fumetteria Vortex',entrants:Array(9),max:24,status:'open'},
@@ -708,7 +708,7 @@ $('#plQ').oninput=()=>{plShow=24;drawPlayers()};$('#plClub').onchange=()=>{plSho
 
 /* ---------- navigazione ---------- */
 const views=$$('[data-view]').map(v=>v.dataset.view);
-function route(){let h=location.hash.slice(1)||'home';if(h.includes('=')){h=/error/.test(h)?'account':'home'}
+function route(){let h=location.hash.slice(1)||'home';if(h==='sfide'){h='underground';history.replaceState(null,'','#underground')}if(h.includes('=')){h=/error/.test(h)?'account':'home'}
  let sec=h==='home-champ'?'home':h.startsWith('articolo-')?'articolo':h.startsWith('annuncio-')?'annuncio':h.startsWith('chat-')?'messaggi':h.startsWith('canale-')?'chat':h.startsWith('blader-')?'blader':h;if(!views.includes(sec))sec='home';if(sec==='articolo')drawArticle();
  if(sec==='annuncio')drawListing?.();if(sec==='blader')drawBlader?.();if(sec==='vendi')drawEditor?.();if(h==='vendi'||h==='mercatino')mkEditReset?.(h);if(sec==='chat'){drawChat();if(h.startsWith('canale-'))openCh(h.slice(7))}if(sec==='messaggi'){drawConvs?.();if(h.startsWith('chat-'))openConv?.(h.slice(5))}
  $$('[data-view]').forEach(v=>v.classList.toggle('show',v.dataset.view===sec));
@@ -725,7 +725,7 @@ $('#burger').onclick=()=>{const o=$('#menu').classList.toggle('open');$('#burger
 /* ---------- home e tornei ---------- */
 const upcoming=()=>T().filter(t=>t.status!=='closed').sort((a,b)=>dt(a.date)-dt(b.date));
 const stTag=t=>t.status==='closed'?'<span class="tag f">Concluso</span>':t.status==='running'?'<span class="tag u">In corso</span>':'<span class="tag f">Iscrizioni aperte</span>';
-const tCls=t=>t==='Ranked'||t==='Masters'?'':t==='Sfida libera'?'u':'f';
+const tCls=t=>t==='Ranked'||t==='Masters'?'':t==='Underground'?'u':'f';
 const sameDay=(a,b)=>a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();
 const alerts=t=>{if(t.status==='closed')return'';const n=(t.entrants||[]).length,m=+t.max||0,free=m-n;let h='';
  if(sameDay(dt(t.date),new Date()))h+='<span class="tag today">Oggi!</span>';
@@ -738,7 +738,7 @@ let nextT=null;
 function tick(){const el=$('#cd');if(!nextT){el.innerHTML='<div style="width:auto;padding:12px 16px">Nessun torneo in programma</div>';return}
  let s=Math.max(0,(dt(nextT.date)-new Date())/1000|0);el.innerHTML=[[86400,'Giorni'],[3600,'Ore'],[60,'Minuti'],[1,'Secondi']].map(([k,l])=>{const v=Math.floor(s/k);s-=v*k;return`<div><b>${String(v).padStart(2,'0')}</b><span>${l}</span></div>`}).join('')}
 setInterval(tick,1000);
-let tf='Tutti';const types=['Tutti','Ranked','Amichevole','Sfida libera','Masters'];
+let tf='Tutti';const types=['Tutti','Ranked','Amichevole','Underground','Masters'];
 function drawHome(){const up=upcoming();nextT=up.find(t=>dt(t.date)>new Date())||null;
  $('#nextName').textContent=nextT?nextT.name+' · '+dt(nextT.date).getDate()+' '+MESI[dt(nextT.date).getMonth()]:'In arrivo nuove date';tick();
  const closed=T().filter(t=>t.status==='closed').length;
@@ -917,11 +917,11 @@ function replay(){S={A:0,B:0};hist=[];for(const[p,v,n]of raw){S[p]+=v;const nm=$
 $$('.fin').forEach(f=>f.onclick=e=>{const b=e.target.closest('button');if(!b||S.A>=4||S.B>=4)return;raw.push([f.dataset.p,+b.dataset.f,b.dataset.n]);replay()});
 $('#undo').onclick=()=>{raw.pop();replay()};$('#reset').onclick=()=>{raw=[];replay();$('#coinRes').hidden=true};replay();
 
-/* ---------- sfide libere, galleria, contatti ---------- */
+/* ---------- underground, galleria, contatti ---------- */
 const gradi=['Veterano','Lanciatore','Apprendista'];
 $('#ugT tbody').innerHTML=demoRank.slice().sort((a,b)=>b.wr-a.wr).slice(0,8).map((p,i)=>`<tr><td class="pos">${i<3?`<span class="medal">${i+1}</span>`:'#'+(i+1)}</td><td><b>${esc(p.name)}</b></td><td class="city">${gradi[Math.min(2,Math.floor(i/3))]}</td><td class="n"><b>${42-i*4}</b></td></tr>`).join('');
 const pal=[['#9bd94a','#2a1145'],['#2a1145','#eef3dc'],['#160b24','#9bd94a'],['#eef3dc','#2a1145'],['#a83bd1','#eef3dc']];
-const caps=['Finale Ranked di ottobre','Serata amichevole','Sfide libere in piazza','Premiazione di stagione','Allenamento aperto'];
+const caps=['Finale Ranked di ottobre','Serata amichevole','Serata Underground in piazza','Premiazione di stagione','Allenamento aperto'];
 const gs=d=>{const g=$('#gal');g.scrollBy({left:d*g.clientWidth*.8,behavior:'smooth'})};$('#gPrev').onclick=()=>gs(-1);$('#gNext').onclick=()=>gs(1);
 $('#gal').tabIndex=0;$('#gal').onkeydown=e=>{if(e.key==='ArrowRight')gs(1);if(e.key==='ArrowLeft')gs(-1)};
 $('#contact').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const txt=`Argomento: ${f.get('a')}\nDa: ${f.get('n')} (${f.get('e')})\n\n${f.get('m')}`;
