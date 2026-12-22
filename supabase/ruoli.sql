@@ -3,8 +3,11 @@
 -- Incolla tutto in Supabase > SQL Editor > New query e premi Run (dopo schema.sql).
 -- Si può rieseguire senza perdere i ruoli già assegnati.
 --
--- · Amministratori (tabella organizers): gestiscono tutto il sito e assegnano i ruoli
---   dalla scheda Gestione > Ruoli. Deve restarne sempre almeno uno.
+-- · Titolare del sito (tabella site_owner): è l'unico che assegna e toglie i ruoli dalla
+--   scheda Gestione > Ruoli, e nessuno può togliergli il ruolo di amministratore.
+--   La prima volta diventa titolare l'amministratore registrato per primo.
+--   Per cambiarlo si usa solo l'SQL Editor (vedi in fondo).
+-- · Amministratori (tabella organizers): gestiscono tutto il sito. Deve restarne sempre almeno uno.
 -- · Club leader: creano e gestiscono i tornei del proprio club (iscritti, turni, risultati,
 --   chiusura) e possono iscrivere al proprio club giocatori senza account.
 -- Come per gli amministratori, i permessi valgono solo con la verifica in due passaggi attiva.
@@ -32,17 +35,46 @@ language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.tournaments t where t.id = tid and public.is_club_leader(t.club_id))
 $$;
 
--- ---------- Amministratori: gli amministratori vedono, aggiungono e tolgono gli altri ----------
+-- ---------- Titolare del sito ----------
+create table if not exists public.site_owner (
+  id         boolean primary key default true check (id),   -- una sola riga
+  user_id    uuid not null references auth.users on delete restrict,
+  created_at timestamptz not null default now()
+);
+insert into public.site_owner (user_id)
+select user_id from public.organizers order by created_at limit 1
+on conflict (id) do nothing;
+-- il titolare è sempre anche amministratore
+insert into public.organizers (user_id) select user_id from public.site_owner on conflict do nothing;
+
+alter table public.site_owner enable row level security;
+drop policy if exists owner_read on public.site_owner;
+create policy owner_read on public.site_owner for select to authenticated using (true);
+grant select on public.site_owner to authenticated;
+revoke insert, update, delete on public.site_owner from anon, authenticated;
+
+-- true se l'utente è il titolare E ha fatto l'accesso con la verifica in due passaggi
+create or replace function public.is_owner() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.site_owner where user_id = auth.uid())
+     and coalesce(auth.jwt() ->> 'aal', '') = 'aal2'
+$$;
+grant execute on function public.is_owner() to authenticated;
+
+-- ---------- Amministratori: li vedono gli amministratori, li assegna solo il titolare ----------
 drop policy if exists org_admin_read   on public.organizers;
 drop policy if exists org_admin_insert on public.organizers;
 drop policy if exists org_admin_delete on public.organizers;
 create policy org_admin_read   on public.organizers for select to authenticated using (public.is_org());
-create policy org_admin_insert on public.organizers for insert to authenticated with check (public.is_org());
-create policy org_admin_delete on public.organizers for delete to authenticated using (public.is_org());
+create policy org_admin_insert on public.organizers for insert to authenticated with check (public.is_owner());
+create policy org_admin_delete on public.organizers for delete to authenticated using (public.is_owner());
 
 create or replace function public.keep_last_organizer() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
+  if exists (select 1 from public.site_owner where user_id = old.user_id) then
+    raise exception 'Il titolare del sito non può essere tolto dagli amministratori';
+  end if;
   if (select count(*) from public.organizers) <= 1 then
     raise exception 'Deve restare almeno un amministratore';
   end if;
@@ -57,8 +89,8 @@ drop policy if exists cl_read   on public.club_leaders;
 drop policy if exists cl_insert on public.club_leaders;
 drop policy if exists cl_delete on public.club_leaders;
 create policy cl_read   on public.club_leaders for select using (true);
-create policy cl_insert on public.club_leaders for insert to authenticated with check (public.is_org());
-create policy cl_delete on public.club_leaders for delete to authenticated using (public.is_org());
+create policy cl_insert on public.club_leaders for insert to authenticated with check (public.is_owner());
+create policy cl_delete on public.club_leaders for delete to authenticated using (public.is_owner());
 
 -- ---------- Permessi dei club leader (si aggiungono a quelli degli amministratori) ----------
 drop policy if exists t_leader_insert on public.tournaments;
@@ -87,3 +119,11 @@ grant select on public.club_leaders to anon, authenticated;
 grant insert, delete on public.club_leaders to authenticated;
 grant insert, delete on public.organizers to authenticated;
 grant execute on function public.is_club_leader(uuid), public.is_tour_leader(uuid) to anon, authenticated;
+
+-- =====================================================================
+-- Per controllare chi è il titolare:
+--   select u.email from public.site_owner o join auth.users u on u.id = o.user_id;
+-- Per cambiarlo (sostituisci l'email) esegui solo queste righe:
+--   insert into public.organizers (user_id) select id from auth.users where email = 'nuovo@email.it' on conflict do nothing;
+--   update public.site_owner set user_id = (select id from auth.users where email = 'nuovo@email.it');
+-- =====================================================================

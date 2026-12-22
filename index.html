@@ -422,6 +422,7 @@ a.plink{text-decoration:none}button.lnk{background:none;border:0;padding:0;min-h
  <div data-gp="chat" hidden><div id="gChat"></div></div>
  <div data-gp="ruoli" hidden><div class="two">
   <form class="card form" id="fRole"><h3 class="full">Assegna un ruolo</h3>
+   <p class="warn full" id="fRoleNote" hidden></p>
    <p class="note full">Si possono promuovere solo i blader che hanno un account. Il nuovo ruolo funziona dopo che la persona attiva la verifica in due passaggi dal suo profilo.</p>
    <label class="full">Blader<select name="pid" required></select></label>
    <label class="full">Ruolo<select name="role"><option value="leader">Club leader: crea e gestisce i tornei del suo club</option><option value="org">Amministratore: gestisce tutto il sito</option></select></label>
@@ -559,7 +560,7 @@ const demoRank=nick.map((n,i)=>{const t=2+Math.floor(rnd()*8),w=Math.floor(rnd()
 
 /* ---------- stato ---------- */
 let live=false,D={clubs:[],players:[],tours:[]};
-let me=null,myPlayer=null,isOrgUser=false,LEAD=[],ROLES={orgs:[],leads:[]},aal={cur:'aal1',next:'aal1'},factors=[],recovery=false,enrolling=null;
+let me=null,myPlayer=null,isOrgUser=false,LEAD=[],ROLES={orgs:[],leads:[],owner:null},aal={cur:'aal1',next:'aal1'},factors=[],recovery=false,enrolling=null;
 const canW=()=>isOrgUser&&aal.cur==='aal2';
 const canL=()=>!!me&&LEAD.length>0&&aal.cur==='aal2';
 const canT=t=>canW()||(canL()&&!!t&&LEAD.includes(t.club));
@@ -868,15 +869,17 @@ function drawMgr(){const box=$('#tmgr'),t=D.tours.find(x=>x.id===selT);const kee
  const cb=$('#mClose');if(cb)cb.onclick=async()=>{if(cb.textContent.indexOf('Conferma')<0){cb.textContent='Conferma chiusura'+(cur<R?` (mancano ${R-cur} turni)`:'');return}await W(sb.from('tournaments').update({status:'closed',final:standings(t).map(s=>s.id)}).eq('id',t.id),'Torneo chiuso: punti assegnati')}}
 
 /* ---------- ruoli ---------- */
-async function loadRoles(){if(!sb||!isOrgUser)return;const [o,l]=await Promise.all([sb.from('organizers').select('*'),sb.from('club_leaders').select('*')]);
- ROLES={orgs:o.data||[],leads:l.data||[],missing:!!l.error};drawRoles()}
-function drawRoles(){const f=$('#fRole');if(!f)return;const ed=canW(),who=uid=>{const p=nickOf(uid);return p?`${avatar(p.nick,p.avatar,30)}<b>${esc(p.nick)}</b>`:'<b>Account senza profilo blader</b>'};
+async function loadRoles(){if(!sb||!isOrgUser)return;const [o,l,w]=await Promise.all([sb.from('organizers').select('*'),sb.from('club_leaders').select('*'),sb.from('site_owner').select('user_id').maybeSingle()]);
+ ROLES={orgs:o.data||[],leads:l.data||[],owner:w.data?.user_id||null,missing:!!l.error||!!w.error};drawRoles()}
+const isOwner=()=>!!me&&ROLES.owner===me.id&&aal.cur==='aal2';
+function drawRoles(){const f=$('#fRole');if(!f)return;const ed=isOwner(),who=uid=>{const p=nickOf(uid);return p?`${avatar(p.nick,p.avatar,30)}<b>${esc(p.nick)}</b>`:'<b>Account senza profilo blader</b>'};
  if(ROLES.missing){$('#gOrgs').innerHTML='<p class="warn">Esegui lo script <b>supabase/ruoli.sql</b> in Supabase per attivare i ruoli.</p>';$('#gLeads').innerHTML='';[...f.elements].forEach(x=>x.disabled=true);return}
  const pv=f.pid.value,cv=f.club.value;
  f.pid.innerHTML='<option value="">Scegli…</option>'+D.players.filter(p=>p.user_id).sort((a,b)=>a.nick.localeCompare(b.nick)).map(p=>`<option value="${esc(p.id)}">${esc(p.nick)} · ${esc(cn(p.club))}</option>`).join('');f.pid.value=pv;
  f.club.innerHTML=pubClubs().map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');if(cv)f.club.value=cv;
  $('#fRoleClub').hidden=f.role.value!=='leader';[...f.elements].forEach(x=>x.disabled=!ed);
- $('#gOrgs').innerHTML=ROLES.orgs.map(o=>`<div class="li"><div class="who">${who(o.user_id)}${o.user_id===me?.id?' <span class="tag f">Tu</span>':''}</div>${ed&&ROLES.orgs.length>1?`<button class="mini del" data-rmorg="${esc(o.user_id)}">Togli</button>`:''}</div>`).join('')||'<p class="note">Nessuno.</p>';
+ $('#fRoleNote').innerHTML=ed?'':(ROLES.owner===me?.id?'Attiva la verifica in due passaggi per assegnare i ruoli.':`Solo il titolare del sito${nickOf(ROLES.owner)?' (<b>'+esc(nickOf(ROLES.owner).nick)+'</b>)':''} può assegnare e togliere i ruoli.`);$('#fRoleNote').hidden=ed;
+ $('#gOrgs').innerHTML=ROLES.orgs.map(o=>`<div class="li"><div class="who">${who(o.user_id)}${o.user_id===ROLES.owner?' <span class="tag">Titolare</span>':''}${o.user_id===me?.id?' <span class="tag f">Tu</span>':''}</div>${ed&&o.user_id!==ROLES.owner?`<button class="mini del" data-rmorg="${esc(o.user_id)}">Togli</button>`:''}</div>`).join('')||'<p class="note">Nessuno.</p>';
  $('#gLeads').innerHTML=ROLES.leads.map(l=>`<div class="li"><div class="who">${who(l.user_id)}<span class="meta">${esc(cn(l.club_id))}</span></div>${ed?`<button class="mini del" data-rmlead="${esc(l.user_id)}" data-club="${esc(l.club_id)}">Togli</button>`:''}</div>`).join('')||'<p class="note">Nessun club leader.</p>'}
 $('#fRole').onchange=e=>{const f=e.currentTarget;if(e.target.name==='pid'){const p=D.players.find(x=>x.id===f.pid.value);if(p?.club&&pubClubs().some(c=>c.id===p.club))f.club.value=p.club}$('#fRoleClub').hidden=f.role.value!=='leader'};
 $('#fRole').onsubmit=async e=>{e.preventDefault();const f=e.target,p=D.players.find(x=>x.id===f.pid.value);if(!p?.user_id)return toast('Scegli un blader con account');
