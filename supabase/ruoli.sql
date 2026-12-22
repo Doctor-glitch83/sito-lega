@@ -344,6 +344,101 @@ drop trigger if exists matches_score_check on public.matches;
 create trigger matches_score_check before insert or update of sa, sb on public.matches
 for each row execute function public.match_score_check();
 
+-- ---------- Diretta dei match (pagina Live) ----------
+-- Punteggio in tempo reale di un match. Lo aggiornano solo chi gestisce il torneo, i giudici e gli arbitri
+-- (mai sui propri match); lo vedono tutti. A 4 punti (7 in eliminazione diretta) il risultato si salva nel torneo.
+create table if not exists public.match_live (
+  match_id   uuid primary key references public.matches on delete cascade,
+  sa         int not null default 0,
+  sb         int not null default 0,
+  wa         int not null default 0,   -- ammonizioni
+  wb         int not null default 0,
+  events     jsonb not null default '[]',
+  updated_at timestamptz not null default now(),
+  updated_by uuid references auth.users on delete set null
+);
+alter table public.match_live enable row level security;
+drop policy if exists live_read on public.match_live;
+create policy live_read on public.match_live for select using (true);
+grant select on public.match_live to anon, authenticated;
+
+create or replace function public.can_score(mid uuid) returns boolean
+language plpgsql stable security definer set search_path = public as $$
+declare m public.matches;
+begin
+  select * into m from public.matches where id = mid;
+  if m.id is null or m.b is null then return false; end if;
+  if not exists (select 1 from public.tournaments where id = m.tournament_id and status = 'running') then return false; end if;
+  if public.is_org() or public.is_tour_leader(m.tournament_id) then return true; end if;
+  if exists (select 1 from public.players p where p.user_id = auth.uid() and p.id in (m.a, m.b)) then return false; end if;
+  return public.is_tour_referee(m.tournament_id)
+      or exists (select 1 from public.tournament_judges j join public.players p on p.id = j.player_id
+                 where j.tournament_id = m.tournament_id and p.user_id = auth.uid());
+end $$;
+
+-- ricalcola punti e ammonizioni dagli eventi e, se qualcuno ha vinto, salva il risultato nel torneo
+create or replace function public.live_apply(mid uuid) returns public.match_live
+language plpgsql security definer set search_path = public as $$
+declare m public.matches; l public.match_live; tgt int; e jsonb; pa int := 0; pb int := 0; xa int := 0; xb int := 0;
+begin
+  select * into m from public.matches where id = mid;
+  select * into l from public.match_live where match_id = mid for update;
+  tgt := case when m.stage = 'ko' then 7 else 4 end;
+  for e in select * from jsonb_array_elements(l.events) loop
+    if e->>'k' = 'warn' then
+      if e->>'s' = 'a' then xa := xa + 1; else xb := xb + 1; end if;
+    elsif e->>'s' = 'a' then pa := pa + (e->>'p')::int; else pb := pb + (e->>'p')::int; end if;
+  end loop;
+  update public.match_live set sa = pa, sb = pb, wa = xa, wb = xb, updated_at = now(), updated_by = auth.uid()
+   where match_id = mid returning * into l;
+  if xa >= 2 then update public.matches set sa = least(pa, tgt - 1), sb = greatest(pb, tgt) where id = mid;      -- due ammonizioni: perde A
+  elsif xb >= 2 then update public.matches set sa = greatest(pa, tgt), sb = least(pb, tgt - 1) where id = mid; -- due ammonizioni: perde B
+  elsif pa >= tgt or pb >= tgt then update public.matches set sa = pa, sb = pb where id = mid;
+  else update public.matches set sa = null, sb = null where id = mid and sa is not null;
+  end if;
+  return l;
+end $$;
+
+-- aggiunge un finish (spin 1, over 2, burst 2, xtreme 3) o un'ammonizione al lato 'a' o 'b'
+create or replace function public.live_event(mid uuid, side text, kind text) returns public.match_live
+language plpgsql security definer set search_path = public as $$
+declare m public.matches; pts int; v_nick text;
+begin
+  if not public.can_score(mid) then raise exception 'Non puoi aggiornare questo match'; end if;
+  if side not in ('a','b') then raise exception 'Lato non valido'; end if;
+  pts := case kind when 'spin' then 1 when 'over' then 2 when 'burst' then 2 when 'xtreme' then 3 when 'warn' then 0 else null end;
+  if pts is null then raise exception 'Tipo di punto non valido'; end if;
+  select * into m from public.matches where id = mid;
+  if m.sa is not null then raise exception 'Il match è già concluso: per correggerlo usa Annulla ultimo'; end if;
+  select p.nick into v_nick from public.players p where p.user_id = auth.uid();
+  insert into public.match_live (match_id) values (mid) on conflict do nothing;
+  update public.match_live set events = events || jsonb_build_object('s', side, 'k', kind, 'p', pts, 't', now(), 'by', coalesce(v_nick, 'Giudice'))
+   where match_id = mid;
+  return public.live_apply(mid);
+end $$;
+
+create or replace function public.live_undo(mid uuid) returns public.match_live
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.can_score(mid) then raise exception 'Non puoi aggiornare questo match'; end if;
+  if not exists (select 1 from public.match_live where match_id = mid and jsonb_array_length(events) > 0) then
+    raise exception 'Non c''è niente da annullare'; end if;
+  update public.match_live set events = events - (jsonb_array_length(events) - 1) where match_id = mid;
+  return public.live_apply(mid);
+end $$;
+
+revoke execute on function public.can_score(uuid), public.live_apply(uuid), public.live_event(uuid, text, text), public.live_undo(uuid) from public, anon;
+grant execute on function public.can_score(uuid), public.live_event(uuid, text, text), public.live_undo(uuid) to authenticated;
+
+do $$ begin
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'match_live') then
+    alter publication supabase_realtime add table public.match_live;
+  end if;
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'matches') then
+    alter publication supabase_realtime add table public.matches;
+  end if;
+end $$;
+
 -- ---------- Etichette dei ruoli visibili a tutti (sotto i nomi dei blader) ----------
 -- Restituisce solo chi ha quale ruolo, niente altri dati. Il titolare compare come 'owner'.
 create or replace function public.public_role_badges() returns table (user_id uuid, role text, club_id uuid)
