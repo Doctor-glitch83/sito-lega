@@ -194,9 +194,11 @@ a.plink{text-decoration:none}.cnOv{position:fixed;inset:0;z-index:90;background:
 .cnBox{background:var(--card,#fff);border-radius:22px;padding:22px 26px 18px;text-align:center;width:min(380px,100%);box-shadow:0 20px 60px #0006}
 body.kiosk .cnBox{background:#1c1130;color:#fff;width:min(620px,90vw)}.cnLab{font-weight:800;color:var(--brand);font-size:15px}body.kiosk .cnLab{color:var(--gold);font-size:clamp(20px,2vw,34px)}
 .cnStage{perspective:900px;height:clamp(220px,34vh,420px);display:flex;align-items:flex-end;justify-content:center;position:relative;padding-bottom:14px}
-.cnLift{transition:transform .95s cubic-bezier(.3,.9,.4,1)}.cnCoin{width:clamp(150px,22vh,300px);aspect-ratio:1;position:relative;transform-style:preserve-3d;transition:transform 1.9s cubic-bezier(.2,.65,.25,1)}
+.cnLift{transition:transform .95s cubic-bezier(.3,.9,.4,1)}.cnCoin{--cw:clamp(150px,22vh,300px);width:var(--cw);aspect-ratio:1;position:relative;transform-style:preserve-3d;transition:transform 1.9s cubic-bezier(.2,.65,.25,1)}
 .cnCoin.wob{animation:cnWob .5s ease-in-out infinite alternate}@keyframes cnWob{from{transform:rotateX(-12deg)}to{transform:rotateX(12deg)}}
-.cnF{position:absolute;inset:0;backface-visibility:hidden}.cnF svg{width:100%;height:100%;display:block}.cnF.b{transform:rotateX(180deg)}
+.cnTilt{transform-style:preserve-3d;transform:rotateX(22deg) rotateY(-16deg)}.cnCoin{--th:calc(var(--cw) * .09)}
+.cnF{position:absolute;inset:0;backface-visibility:hidden;transform:translateZ(calc(var(--th) / 2))}.cnF svg{width:100%;height:100%;display:block}.cnF.b{transform:rotateX(180deg) translateZ(calc(var(--th) / 2))}
+.cnE{position:absolute;inset:.6%;border-radius:50%;transform:translateZ(calc(var(--th) * (var(--k) / 14 - .5)));background:repeating-conic-gradient(from 0deg,#0003 0 2deg,#fff2 2deg 4deg),linear-gradient(135deg,#f6dc8c,#b4841f 45%,#6a470a 70%,#3a2604)}
 .cnF.a .r1{fill:#b8862a}.cnF.a .zig{stroke:#6b4a10}.cnF.a .r2{fill:#e8b83c}.cnF.a .r3{fill:#f8dc7a}.cnF.a .nm{fill:#3d2806}
 .cnF.b .r1{fill:#3b1d63}.cnF.b .zig{stroke:#1e0d36}.cnF.b .r2{fill:var(--brand)}.cnF.b .r3{fill:#d9c8f2}.cnF.b .nm{fill:#1e0d36}.cnF.b .top{color:#3b1d63}
 .cnSh{position:absolute;bottom:6px;width:60%;height:14px;border-radius:50%;background:#0003;transition:transform .95s ease,opacity .95s ease}.cnSh.far{transform:scale(.55);opacity:.5}
@@ -1175,14 +1177,24 @@ $('#coinLive').onclick=()=>{const b=$('#coinLive'),o=$('#coinRes');b.disabled=tr
 /* moneta animata: una faccia con il logo del club e il blader A, l'altra con la trottola e il blader B.
    Il risultato lo decide sempre il database: l'animazione parte e atterra sulla faccia arrivata da lì. */
 const COINTOP='<g><circle cx="50" cy="42" r="14" fill="currentColor" opacity=".9"/><path d="M50 28 L56 38 L63 36 L60 44 L66 50 L57 51 L53 57 L48 50 L39 52 L42 45 L36 39 L45 39 Z" fill="#fff" opacity=".85"/><circle cx="50" cy="42" r="4.5" fill="currentColor"/><circle cx="50" cy="42" r="1.6" fill="#fff"/><path d="M47 56 L50 61 L53 56 Z" fill="currentColor"/></g>';
-function coinFace(side,name){const nm=String(name||'');const short=nm.length>13?nm.slice(0,12)+'…':nm;
- return`<div class="cnF ${side}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" class="r1"/><circle cx="50" cy="50" r="46.5" fill="none" class="zig" stroke-width="3" stroke-dasharray="1.2 1.6"/><circle cx="50" cy="50" r="42" class="r2"/><circle cx="50" cy="50" r="36.5" class="r3"/>
- ${side==='a'?'<image href="logo-titans.webp" x="31" y="23" width="38" height="38" preserveAspectRatio="xMidYMid meet"/>':`<g class="top">${COINTOP}</g>`}
- <text x="50" y="74" text-anchor="middle" font-size="8.5" font-weight="800" class="nm">${esc(short)}</text></svg></div>`}
+function coinFace(side,name){const nm=String(name||'');const short=nm.length>13?nm.slice(0,12)+'…':nm,A=side==='a';
+ const c=A?{hi:'#fff3c4',mid:'#e9b93a',lo:'#8a5d0d',dk:'#4a3205',in1:'#fbe7a0',in2:'#d9a22a',txt:'#3d2806'}:{hi:'#e6d8ff',mid:'#7d4fc0',lo:'#3b1d63',dk:'#1e0d36',in1:'#e9defb',in2:'#a585d6',txt:'#1e0d36'};
+ return`<div class="cnF ${side}"><svg viewBox="0 0 100 100" aria-hidden="true"><defs>
+ <radialGradient id="cg${side}1" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="${c.hi}"/><stop offset=".45" stop-color="${c.mid}"/><stop offset="1" stop-color="${c.lo}"/></radialGradient>
+ <linearGradient id="cg${side}2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.hi}"/><stop offset=".5" stop-color="${c.lo}"/><stop offset="1" stop-color="${c.dk}"/></linearGradient>
+ <linearGradient id="cg${side}3" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${c.hi}"/><stop offset=".55" stop-color="${c.mid}"/><stop offset="1" stop-color="${c.dk}"/></linearGradient>
+ <radialGradient id="cg${side}4" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="${c.in1}"/><stop offset="1" stop-color="${c.in2}"/></radialGradient>
+ <linearGradient id="cg${side}5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+ <circle cx="50" cy="50" r="49.5" fill="url(#cg${side}1)"/><circle cx="50" cy="50" r="46.6" fill="none" stroke="${c.dk}" stroke-width="2.6" stroke-dasharray="1.1 1.5" opacity=".55"/>
+ <circle cx="50" cy="50" r="43" fill="url(#cg${side}2)"/><circle cx="50" cy="50" r="40.6" fill="url(#cg${side}3)"/><circle cx="50" cy="50" r="38.4" fill="url(#cg${side}4)"/>
+ <circle cx="50" cy="50" r="34.5" fill="none" stroke="${c.lo}" stroke-width=".6" opacity=".6"/>
+ ${A?`<circle cx="50" cy="42" r="19.5" fill="${c.lo}" opacity=".25"/><image href="logo-titans.webp" x="31" y="23" width="38" height="38" preserveAspectRatio="xMidYMid meet"/>`:`<g class="top" style="color:${c.lo}" transform="translate(0 .8)" opacity=".35"><g style="color:#000">${COINTOP}</g></g><g class="top" style="color:${c.lo}">${COINTOP}</g>`}
+ <text x="50" y="75" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff" opacity=".55">${esc(short)}</text><text x="50" y="74.3" text-anchor="middle" font-size="8.5" font-weight="800" fill="${c.txt}">${esc(short)}</text>
+ <ellipse cx="42" cy="26" rx="30" ry="16" fill="url(#cg${side}5)" transform="rotate(-25 42 26)"/></svg></div>`}
 let COIN={rot:0,el:null,t:null};
 function coinShow(o){/* o: {a,b,res (promise o lettera), label} */clearTimeout(COIN.t);COIN.el?.remove();
  const el=document.createElement('div');el.className='cnOv';el.setAttribute('role','dialog');el.setAttribute('aria-label','Lancio della moneta');
- el.innerHTML=`<div class="cnBox">${o.label?`<div class="cnLab">${esc(o.label)}</div>`:''}<div class="cnStage"><div class="cnSh"></div><div class="cnLift"><div class="cnCoin">${coinFace('a',o.a)}${coinFace('b',o.b)}</div></div></div><div class="cnRes" aria-live="polite">Testa o croce…</div><button class="btn ghost cnX" type="button">Chiudi</button></div>`;
+ el.innerHTML=`<div class="cnBox">${o.label?`<div class="cnLab">${esc(o.label)}</div>`:''}<div class="cnStage"><div class="cnSh"></div><div class="cnLift"><div class="cnTilt"><div class="cnCoin">${Array.from({length:15},(_,k)=>`<i class="cnE" style="--k:${k}"></i>`).join('')}${coinFace('a',o.a)}${coinFace('b',o.b)}</div></div></div></div><div class="cnRes" aria-live="polite">Testa o croce…</div><button class="btn ghost cnX" type="button">Chiudi</button></div>`;
  document.body.appendChild(el);COIN.el=el;const coin=el.querySelector('.cnCoin'),lift=el.querySelector('.cnLift'),sh=el.querySelector('.cnSh'),res=el.querySelector('.cnRes');
  const close=()=>{clearTimeout(COIN.t);el.remove();if(COIN.el===el)COIN.el=null};el.querySelector('.cnX').onclick=close;el.onclick=e=>{if(e.target===el)close()};
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;coin.classList.add('wob');
