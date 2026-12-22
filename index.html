@@ -188,7 +188,7 @@ footer{background:radial-gradient(60% 120% at 50% 0,color-mix(in srgb,var(--bran
 .bey h3{margin:4px 0 10px;font-size:20px}.plist{list-style:none;margin:0;padding:0;display:grid;gap:6px}.plist li{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.plist .meta{font-size:13px}
 .pick{display:flex;gap:8px;align-items:center}.pick select{flex:1;min-width:0}.pprev{width:52px;height:52px;flex:none;object-fit:contain;border-radius:10px;background:rgba(127,127,127,.08)}.pimg{width:40px;height:40px;object-fit:contain;flex:none;vertical-align:middle}
 .bhead{display:flex;gap:24px;align-items:center;flex-wrap:wrap}.bstats{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.bstats span{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:14px;color:var(--soft)}.bstats b{display:block;font:700 22px "Chakra Petch",sans-serif;color:var(--ink)}
-a.plink{text-decoration:none}.pcard{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit}.pcard h3{margin:0;overflow-wrap:anywhere}.pcard .mini3{display:flex;gap:4px;margin-top:8px}.pcard .mini3 img{width:30px;height:30px;object-fit:contain}a.plink:hover b{text-decoration:underline}
+a.plink{text-decoration:none}button.lnk{background:none;border:0;padding:0;min-height:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}.pcard{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit}.pcard h3{margin:0;overflow-wrap:anywhere}.pcard .mini3{display:flex;gap:4px;margin-top:8px}.pcard .mini3 img{width:30px;height:30px;object-fit:contain}a.plink:hover b{text-decoration:underline}
 [data-view]{display:none}[data-view].show{display:block}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 14px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft)}.stack td:empty{display:none}.bar{grid-template-columns:6.5em minmax(0,1fr) 3em}}
 </style>
@@ -199,7 +199,7 @@ a.plink{text-decoration:none}.pcard{display:flex;gap:14px;align-items:center;tex
  <a class="brand" href="#home"><img class="logoImg" src="logo-titans.webp" alt="Logo del club"><span><span data-s="name">Katanè Titans</span><small data-s="subtitle">Club Beyblade Catania</small></span></a>
  <button id="burger" aria-label="Apri menu" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
  <div class="menu" id="menu">
-  <a href="#home">Home</a><a href="#classifica">Classifica</a><a href="#giocatori">Giocatori</a><a href="#tornei">Tornei</a><a href="#club">Club</a><a href="#live">Live</a><a href="#statistiche">Statistiche</a><a href="#regolamento">Regolamento</a><a href="#sfide" class="ug">Sfide libere</a><a href="#supporto">Supporto</a><a href="#articoli" id="artLink" hidden>Articoli</a><a href="#mercatino" id="mkLink" hidden>Mercatino</a><a href="#gestione" id="gestLink" hidden>Gestione</a>
+  <a href="#home">Home</a><a href="#classifica">Classifica</a><a href="#giocatori">Giocatori</a><a href="#tornei">Tornei</a><a href="#club">Club</a><a href="#live">Live</a><a href="#statistiche">Statistiche</a><a href="#regolamento">Regolamento</a><a href="#sfide" class="ug">Sfide libere</a><a href="#supporto">Supporto</a><a href="#articoli" id="artLink" hidden>Articoli</a><a href="#mercatino" id="mkLink" hidden>Mercatino</a><a href="#chat" id="chatLink" hidden>Chat</a><a href="#gestione" id="gestLink" hidden>Gestione</a>
  </div>
  <a class="btn" id="loginBtn" href="#account">Accedi</a>
 </nav></header>
@@ -324,7 +324,7 @@ a.plink{text-decoration:none}.pcard{display:flex;gap:14px;align-items:center;tex
 <section data-view="gestione" class="band"><div class="wrap">
  <div class="head"><div><h1>Area organizzatori</h1><p class="sub">Approva i club, iscrivi i giocatori senza account, crea tornei e gestiscili con i turni alla svizzera.</p></div></div>
  <p id="access" class="warn"></p>
- <div class="tools" id="gtabs"><button class="chip on" data-g="tornei" style="flex:0 0 auto">Tornei</button><button class="chip" data-g="giocatori" style="flex:0 0 auto">Giocatori</button><button class="chip" data-g="club" style="flex:0 0 auto">Club</button><button class="chip" data-g="sito" style="flex:0 0 auto">Sito</button><button class="chip" data-g="articoli" style="flex:0 0 auto">Articoli</button><button class="chip" data-g="galleria" style="flex:0 0 auto">Galleria</button><button class="chip" data-g="mercatino" style="flex:0 0 auto">Mercatino</button><button class="chip" data-g="componenti" style="flex:0 0 auto">Componenti</button></div>
+ <div class="tools" id="gtabs"><button class="chip on" data-g="tornei" style="flex:0 0 auto">Tornei</button><button class="chip" data-g="giocatori" style="flex:0 0 auto">Giocatori</button><button class="chip" data-g="club" style="flex:0 0 auto">Club</button><button class="chip" data-g="sito" style="flex:0 0 auto">Sito</button><button class="chip" data-g="articoli" style="flex:0 0 auto">Articoli</button><button class="chip" data-g="galleria" style="flex:0 0 auto">Galleria</button><button class="chip" data-g="mercatino" style="flex:0 0 auto">Mercatino</button><button class="chip" data-g="componenti" style="flex:0 0 auto">Componenti</button><button class="chip" data-g="chat" style="flex:0 0 auto">Chat</button></div>
  <div data-gp="tornei">
   <div id="tmgr"></div>
   <div class="two" id="tlistWrap">
@@ -419,6 +419,7 @@ a.plink{text-decoration:none}.pcard{display:flex;gap:14px;align-items:center;tex
   <div class="two"><div><h3>Segnalazioni aperte</h3><div class="list" id="gRep"></div><p class="note" style="margin-top:12px">Le conversazioni con un minorenne e quelle segnalate sono leggibili dagli organizzatori nella pagina <a href="#messaggi">Messaggi</a>.</p></div>
   <div><h3>Tutti gli annunci</h3><div class="list" id="gMk"></div></div></div>
  </div>
+ <div data-gp="chat" hidden><div id="gChat"></div></div>
  <div data-gp="galleria" hidden>
   <div class="two">
    <form class="card form w" id="fGal"><h3 class="full">Aggiungi foto</h3>
@@ -481,6 +482,12 @@ a.plink{text-decoration:none}.pcard{display:flex;gap:14px;align-items:center;tex
 <section data-view="messaggi" class="band"><div class="wrap">
  <div class="head"><div><h1>Messaggi</h1><p class="sub">Le conversazioni sugli annunci del mercatino.</p></div></div>
  <div class="msgs"><div class="convs" id="convList"></div><div class="card thread" id="thread"><p class="note">Scegli una conversazione.</p></div></div>
+</div></section>
+
+<!-- CHAT -->
+<section data-view="chat" class="band"><div class="wrap">
+ <div class="head"><div><h1>Chat</h1><p class="sub">Il canale generale, quello del tuo club, i gruppi e i messaggi privati.</p></div><div id="chatActs" style="display:flex;gap:8px;flex-wrap:wrap"></div></div>
+ <div class="msgs"><div class="convs" id="chList"></div><div class="card thread" id="chThread"></div></div>
 </div></section>
 
 <!-- GIOCATORI -->
@@ -684,8 +691,8 @@ $('#plQ').oninput=()=>{plShow=24;drawPlayers()};$('#plClub').onchange=()=>{plSho
 /* ---------- navigazione ---------- */
 const views=$$('[data-view]').map(v=>v.dataset.view);
 function route(){let h=location.hash.slice(1)||'home';if(h.includes('=')){h=/error/.test(h)?'account':'home'}
- let sec=h==='home-champ'?'home':h.startsWith('articolo-')?'articolo':h.startsWith('annuncio-')?'annuncio':h.startsWith('chat-')?'messaggi':h.startsWith('blader-')?'blader':h;if(!views.includes(sec))sec='home';if(sec==='articolo')drawArticle();
- if(sec==='annuncio')drawListing?.();if(sec==='blader')drawBlader?.();if(sec==='vendi')drawEditor?.();if(h==='vendi'||h==='mercatino')mkEditReset?.(h);if(sec==='messaggi'){drawConvs?.();if(h.startsWith('chat-'))openConv?.(h.slice(5))}
+ let sec=h==='home-champ'?'home':h.startsWith('articolo-')?'articolo':h.startsWith('annuncio-')?'annuncio':h.startsWith('chat-')?'messaggi':h.startsWith('canale-')?'chat':h.startsWith('blader-')?'blader':h;if(!views.includes(sec))sec='home';if(sec==='articolo')drawArticle();
+ if(sec==='annuncio')drawListing?.();if(sec==='blader')drawBlader?.();if(sec==='vendi')drawEditor?.();if(h==='vendi'||h==='mercatino')mkEditReset?.(h);if(sec==='chat'){drawChat();if(h.startsWith('canale-'))openCh(h.slice(7))}if(sec==='messaggi'){drawConvs?.();if(h.startsWith('chat-'))openConv?.(h.slice(5))}
  $$('[data-view]').forEach(v=>v.classList.toggle('show',v.dataset.view===sec));
  $$('.menu a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+(sec==='articolo'?'articoli':sec==='annuncio'||sec==='vendi'?'mercatino':sec==='blader'?'giocatori':sec)));$('#loginBtn').classList.toggle('dark',sec==='account');
  $('#menu').classList.remove('open');$('#burger').setAttribute('aria-expanded','false');
@@ -1073,6 +1080,111 @@ async function loadMarket(){if(!sb)return;const l=await sb.from('listings').sele
  drawMarket();drawListing();drawEditor();drawGMarket();drawConvs()}
 setInterval(()=>{if(document.hidden||!me)return;if(location.hash.startsWith('#chat-')&&curConv){openConv(curConv);loadConvs()}else loadConvs()},20000);
 
+/* ---------- chat: canale generale, club, gruppi, privati ---------- */
+let CH=[],CHM=[],CHR={},CHMSG=[],curCh=null,CHREP=[],CHREPMSG=[],chRT=null,chMissing=false;
+const chMine=c=>CHM.some(m=>m.channel_id===c.id&&m.user_id===me?.id);
+const chNickU=uid=>nickOf(uid)?.nick||'Blader';
+function chName(c){if(!c)return'';if(c.kind==='public')return'Generale';if(c.kind==='club')return D.clubs.find(x=>x.id===c.club_id)?.name||'Club';if(c.kind==='group')return c.name||'Gruppo';
+ const others=CHM.filter(m=>m.channel_id===c.id&&m.user_id!==me?.id).map(m=>chNickU(m.user_id));return chMine(c)?(others[0]||'Chat privata'):others.join(' ↔ ')||'Chat privata'}
+const chUnread=c=>{if(c.kind==='club'&&c.club_id!==myPlayer?.club)return false;if(['group','dm'].includes(c.kind)&&!chMine(c))return false;const r=CHR[c.id];return r?new Date(c.last_at)>new Date(r):new Date(c.last_at)-new Date(c.created_at)>2000};
+const chAdult=()=>!!myPlayer&&MYAGE===false;
+function chCanWrite(c){if(!c||!myPlayer)return false;if(c.kind==='public')return true;if(c.kind==='club')return c.club_id===myPlayer.club;return c.approved&&chMine(c)&&MYAGE===false}
+async function loadChat(){if(!sb||!me){CH=[];CHM=[];CHR={};CHREP=[];if(chRT){sb.removeChannel(chRT);chRT=null}drawChat();drawGChat();chBadge();return}
+ const [c,m,r,a]=await Promise.all([sb.from('chat_channels').select('*'),sb.from('chat_members').select('*'),sb.from('chat_reads').select('*').eq('user_id',me.id),sb.from('user_private').select('is_minor').eq('user_id',me.id).maybeSingle()]);
+ chMissing=!!c.error;CH=c.data||[];CHM=m.data||[];CHR=Object.fromEntries((r.data||[]).map(x=>[x.channel_id,x.last_read_at]));MYAGE=a.data?a.data.is_minor:null;
+ if(canW()&&!chMissing){const rp=await sb.from('chat_reports').select('*').order('created_at',{ascending:false});CHREP=rp.data||[];const ids=[...new Set(CHREP.map(x=>x.message_id).filter(Boolean))];CHREPMSG=ids.length?((await sb.from('chat_messages').select('*').in('id',ids)).data||[]):[]}else{CHREP=[];CHREPMSG=[]}
+ if(!chRT&&!chMissing)chRT=sb.channel('chat-messaggi').on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages'},p=>chIncoming(p.new)).subscribe();
+ drawChat();drawGChat();chBadge();if(curCh&&location.hash==='#canale-'+curCh)drawChThread(true)}
+function chIncoming(m){const c=CH.find(x=>x.id===m.channel_id);if(!c){loadChat();return}c.last_at=m.created_at;
+ if(m.channel_id===curCh&&location.hash==='#canale-'+curCh){if(!CHMSG.some(x=>x.id===m.id)){CHMSG.push(m);drawChThread(true)}chMarkRead(curCh)}else{drawChList();chBadge()}}
+function chBadge(){const l=$('#chatLink');if(!l)return;l.hidden=!me;const n=CH.filter(chUnread).length;l.innerHTML='Chat'+(n?' <span class="dot" title="Nuovi messaggi"></span>':'')}
+function chMarkRead(id){const t=new Date().toISOString();CHR[id]=t;sb.from('chat_reads').upsert({channel_id:id,user_id:me.id,last_read_at:t}).then(()=>{});drawChList();chBadge()}
+async function openCh(id,quiet){if(!sb||!me)return;curCh=id;if(!CH.some(c=>c.id===id))await loadChat();
+ const r=await sb.from('chat_messages').select('*').eq('channel_id',id).order('created_at',{ascending:false}).limit(100);
+ if(curCh!==id)return;CHMSG=(r.data||[]).reverse();drawChThread(quiet);if(CH.some(c=>c.id===id))chMarkRead(id)}
+function drawChat(){drawChList();if(!curCh||location.hash!=='#canale-'+curCh){const t=$('#chThread');if(t)t.innerHTML=me&&!chMissing?'<p class="note">Scegli un canale o una conversazione.</p>':''}}
+function drawChList(){const box=$('#chList'),acts=$('#chatActs');if(!box)return;
+ if(!me){box.innerHTML='<p class="card"><a href="#account">Accedi</a> per usare la chat.</p>';acts.innerHTML='';return}
+ if(chMissing){box.innerHTML='<p class="warn">La chat non è ancora attiva: un organizzatore deve eseguire lo script <b>supabase/chat.sql</b> in Supabase.</p>';acts.innerHTML='';return}
+ acts.innerHTML=chAdult()?'<button class="btn" id="chNewGroup">Nuovo gruppo</button><button class="btn ghost" id="chNewDm">Messaggio privato</button>':'';
+ const item=c=>{const nm=chName(c),dm=c.kind==='dm'&&chMine(c),om=dm?CHM.find(m=>m.channel_id===c.id&&m.user_id!==me.id):null,op=om?nickOf(om.user_id):null;
+  const sub=c.kind==='public'?'Canale di tutta la lega':c.kind==='club'?'Canale del club':c.kind==='group'?`${CHM.filter(m=>m.channel_id===c.id).length} persone`:'Chat privata';
+  return`<a class="li conv ${c.id===curCh?'on':''}" href="#canale-${esc(c.id)}" style="text-decoration:none"><div class="who">${avatar(nm,op?.avatar,36)}<div><b>${esc(nm)}</b>${chUnread(c)?' <span class="dot" title="Nuovi messaggi"></span>':''}${c.kind==='group'&&!c.approved?' <span class="tag f">In attesa</span>':''}<div class="meta">${esc(sub)}</div></div></div></a>`};
+ const byLast=(a,b)=>new Date(b.last_at)-new Date(a.last_at);
+ const chans=CH.filter(c=>c.kind==='public'||(c.kind==='club'&&c.club_id===myPlayer?.club));
+ const groups=CH.filter(c=>c.kind==='group'&&chMine(c)).sort(byLast),dms=CH.filter(c=>c.kind==='dm'&&chMine(c)).sort(byLast);
+ const mod=canW()?CH.filter(c=>c.kind==='club'&&c.club_id!==myPlayer?.club):[];
+ const sec=(t,L,empty)=>`<h3 style="margin:10px 0 2px;font-size:15px">${t}</h3>`+(L.map(item).join('')||`<p class="note">${empty}</p>`);
+ let h=sec('Canali',chans,'Nessun canale.');
+ if(!myPlayer)h+='<p class="warn">Completa il <a href="#account">profilo blader</a> per scrivere nella chat.</p>';
+ else if(!myPlayer.club)h+='<p class="note">Scegli un club nel <a href="#account">profilo</a> per vedere il canale del tuo club.</p>';
+ if(chAdult())h+=sec('Gruppi',groups,'Nessun gruppo: creane uno con “Nuovo gruppo”.')+sec('Privati',dms,'Nessuna chat privata.');
+ else if(myPlayer)h+=`<p class="note">${MYAGE===true?'Gruppi e messaggi privati sono riservati ai maggiorenni: puoi scrivere nel canale generale e in quello del tuo club.':'Per usare gruppi e messaggi privati dichiara la tua età nel <a href="#account">profilo</a>.'}</p>`;
+ if(mod.length)h+=sec('Altri club (moderazione)',mod,'');
+ box.innerHTML=h;
+ const ng=$('#chNewGroup');if(ng)ng.onclick=()=>chGroupDialog();const nd=$('#chNewDm');if(nd)nd.onclick=()=>chDmDialog()}
+const chTime=s=>new Date(s).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function drawChThread(keep){const c=CH.find(x=>x.id===curCh),box=$('#chThread');if(!box)return;if(!c){box.innerHTML='<p class="note">Canale non trovato.</p>';return}
+ const old=$('#chMsgs'),atBottom=!old||old.scrollHeight-old.scrollTop-old.clientHeight<80,draft=$('#fCh')?.body?.value||'';
+ const mod=canW(),writer=chCanWrite(c);
+ const msgs=CHMSG.map(m=>{const mine=m.sender===me.id,who=nickOf(m.sender);
+  return`<div class="msg ${mine?'me':''}"><div class="bub">${esc(m.body).replace(/\n/g,'<br>')}</div><div class="meta">${mine?'Tu':who?`<a href="#blader-${esc(who.id)}">${esc(who.nick)}</a>`:'Blader'} · ${chTime(m.created_at)}${mine||mod?` · <button class="lnk" data-chdel="${esc(m.id)}">elimina</button>`:''}${mine?'':` · <button class="lnk" data-chrep="${esc(m.id)}">segnala</button>`}</div></div>`}).join('')||'<p class="note">Nessun messaggio: scrivi il primo.</p>';
+ const sub=c.kind==='public'?'Tutti i blader della lega':c.kind==='club'?'Solo i membri del club':c.kind==='group'?`Gruppo · ${CHM.filter(m=>m.channel_id===c.id).length} persone`:'Chat privata';
+ let comp='';
+ if(c.kind==='group'&&!c.approved)comp='<p class="warn">Il gruppo è in attesa di approvazione da parte di un organizzatore: potrete scrivere appena sarà approvato.</p>';
+ else if(writer)comp=`<form id="fCh" class="composer"><textarea name="body" rows="2" maxlength="1000" required placeholder="Scrivi un messaggio…" aria-label="Messaggio"></textarea><button class="btn">Invia</button></form><p class="note">${c.kind==='public'||c.kind==='club'?'Canale visibile a molti blader, anche giovani: niente numeri di telefono, indirizzi o altri dati personali.':'Invio con il tasto Invio, a capo con Maiusc+Invio.'}</p>`;
+ else if(['group','dm'].includes(c.kind)&&!chMine(c))comp='<p class="note">Stai leggendo questa conversazione come organizzatore perché è stata segnalata.</p>';
+ else if(c.kind==='club'&&mod)comp='<p class="note">Stai leggendo il canale di un altro club come organizzatore.</p>';
+ else comp='<p class="note">Non puoi scrivere in questo canale.</p>';
+ box.innerHTML=`<div class="head" style="margin-bottom:10px"><div><b>${esc(chName(c))}</b><div class="meta">${esc(sub)}</div></div>${c.kind==='group'&&(chMine(c)||mod)?'<button class="chip" id="chMembers">Persone</button>':''}</div><div class="msglist" id="chMsgs">${msgs}</div>${comp}`;
+ const ml=$('#chMsgs');if(!keep||atBottom)ml.scrollTop=ml.scrollHeight;
+ const f=$('#fCh');if(f){f.body.value=draft;
+  f.body.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();f.requestSubmit()}};
+  f.onsubmit=async e=>{e.preventDefault();const b=f.body.value.trim();if(!b)return;const btn=f.querySelector('button');btn.disabled=true;
+   const r=await sb.from('chat_messages').insert({channel_id:c.id,body:b}).select().single();btn.disabled=false;
+   if(r.error)return toast(/troppo velocemente/.test(r.error.message)?'Stai scrivendo troppo velocemente: aspetta qualche secondo':errMsg(r.error));
+   f.body.value='';if(!CHMSG.some(x=>x.id===r.data.id))CHMSG.push(r.data);c.last_at=r.data.created_at;drawChThread();chMarkRead(c.id);f.body?.focus()};
+  if(!keep)f.body.focus()}
+ const pm=$('#chMembers');if(pm)pm.onclick=()=>chMembersDialog(c)}
+document.addEventListener('click',async e=>{const d=e.target.closest('[data-chdel]'),rp=e.target.closest('[data-chrep]');
+ if(d){if(d.textContent!=='conferma'){d.textContent='conferma';return}const id=d.dataset.chdel;const r=await sb.from('chat_messages').delete().eq('id',id);if(r.error)return toast(errMsg(r.error));CHMSG=CHMSG.filter(m=>m.id!==id);CHREPMSG=CHREPMSG.filter(m=>m.id!==id);drawChThread(true);drawGChat();toast('Messaggio eliminato')}
+ if(rp){const m=CHMSG.find(x=>x.id===rp.dataset.chrep)||CHREPMSG.find(x=>x.id===rp.dataset.chrep);if(!m)return;
+  $('#dlgIn').innerHTML=`<h2>Segnala messaggio</h2><p class="sub">Un organizzatore leggerà il messaggio e la conversazione. Spiega in breve cosa non va.</p><blockquote class="card" style="margin:10px 0">${esc(m.body)}</blockquote><form class="form" id="fChRep"><label class="full">Motivo<textarea name="reason" rows="3" maxlength="500" required></textarea></label><button class="btn full">Invia segnalazione</button></form>`;$('#dlg').showModal();
+  $('#fChRep').onsubmit=async ev=>{ev.preventDefault();const r=await sb.from('chat_reports').insert({channel_id:m.channel_id,message_id:m.id,reason:ev.target.reason.value.trim()});if(r.error)return toast(errMsg(r.error));$('#dlg').close();toast('Segnalazione inviata: grazie!')}}});
+function chPlayerPicker(exclude,multi){const L=D.players.filter(p=>p.user_id&&p.user_id!==me.id&&!exclude.includes(p.user_id)).sort((a,b)=>a.nick.localeCompare(b.nick));
+ return`<input id="chPq" type="search" placeholder="Cerca un blader" aria-label="Cerca un blader" style="margin-bottom:8px"><div class="list" id="chPl" style="max-height:300px;overflow:auto">${L.map(p=>`<label class="li" data-pn="${esc(p.nick.toLowerCase())}" style="cursor:pointer;justify-content:flex-start"><input type="${multi?'checkbox':'radio'}" name="pid" value="${esc(p.id)}">${avatar(p.nick,p.avatar,30)}<b>${esc(p.nick)}</b><span class="meta">${esc(cn(p.club))}</span></label>`).join('')||'<p class="note">Nessun blader disponibile.</p>'}</div>`}
+function chPickerSearch(){const q=$('#chPq');if(q)q.oninput=()=>$$('#chPl [data-pn]').forEach(l=>l.hidden=!l.dataset.pn.includes(q.value.trim().toLowerCase()))}
+function chGroupDialog(){$('#dlgIn').innerHTML=`<h2>Nuovo gruppo</h2><p class="sub">Massimo 20 persone, solo maggiorenni. Il gruppo si attiva quando un organizzatore lo approva.</p><form class="form" id="fChG"><label class="full">Nome del gruppo<input name="name" required minlength="2" maxlength="40"></label><div class="full">${chPlayerPicker([],true)}<p class="note" id="chGn">Nessuno selezionato</p></div><button class="btn full">Crea il gruppo</button></form>`;$('#dlg').showModal();chPickerSearch();
+ const f=$('#fChG'),cnt=()=>[...f.querySelectorAll('input[name=pid]:checked')];f.onchange=()=>{const n=cnt().length;$('#chGn').textContent=n?`${n} selezionati (massimo 19 oltre a te)`:'Nessuno selezionato'};
+ f.onsubmit=async e=>{e.preventDefault();const ids=cnt().map(x=>x.value);if(ids.length>19)return toast('Puoi aggiungere al massimo 19 persone');
+  const r=await sb.rpc('chat_create_group',{gname:f.name.value.trim(),pids:ids});if(r.error)return toast(r.error.message||errMsg(r.error));$('#dlg').close();
+  toast('Gruppo creato: un organizzatore lo deve approvare. Chi non è maggiorenne o non ha un account non viene aggiunto.');await loadChat();location.hash='canale-'+r.data}}
+function chDmDialog(){$('#dlgIn').innerHTML=`<h2>Messaggio privato</h2><p class="sub">Puoi scrivere in privato ai blader maggiorenni con un account.</p><form class="form" id="fChD"><div class="full">${chPlayerPicker([],false)}</div><button class="btn full">Apri la chat</button></form>`;$('#dlg').showModal();chPickerSearch();
+ $('#fChD').onsubmit=async e=>{e.preventDefault();const p=e.target.querySelector('input[name=pid]:checked');if(!p)return toast('Scegli un blader');chStartDm(p.value)}}
+async function chStartDm(pid){const r=await sb.rpc('chat_start_dm',{pid});if(r.error)return toast(r.error.message||errMsg(r.error));$('#dlg').open&&$('#dlg').close();await loadChat();location.hash='canale-'+r.data}
+function chMembersDialog(c){const mem=CHM.filter(m=>m.channel_id===c.id),owner=c.created_by===me.id,mod=canW();
+ $('#dlgIn').innerHTML=`<h2>${esc(c.name)}</h2><p class="sub">${mem.length} persone su 20${c.approved?'':' · in attesa di approvazione'}</p><div class="list">${mem.map(m=>{const p=nickOf(m.user_id);return`<div class="li"><div class="who">${avatar(p?.nick||'?',p?.avatar,30)}<b>${esc(p?.nick||'Blader')}</b>${m.user_id===c.created_by?' <span class="tag f">Creatore</span>':''}</div>${(owner||mod)&&m.user_id!==me.id?`<button class="mini del" data-chkick="${esc(m.user_id)}">Togli</button>`:''}</div>`}).join('')}</div>
+  ${(owner||mod)&&mem.length<20?`<h3 style="margin-top:16px">Aggiungi</h3><form class="form" id="fChAdd"><div class="full">${chPlayerPicker(mem.map(m=>m.user_id),false)}</div><button class="btn full">Aggiungi al gruppo</button></form>`:''}
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">${chMine(c)?'<button class="btn ghost" id="chLeave">Esci dal gruppo</button>':''}${owner||mod?'<button class="btn del" id="chDelG">Elimina il gruppo</button>':''}</div>`;
+ if(!$('#dlg').open)$('#dlg').showModal();chPickerSearch();
+ $$('#dlgIn [data-chkick]').forEach(b=>b.onclick=async()=>{const r=await sb.from('chat_members').delete().eq('channel_id',c.id).eq('user_id',b.dataset.chkick);if(r.error)return toast(errMsg(r.error));await loadChat();chMembersDialog(CH.find(x=>x.id===c.id)||c)});
+ const fa=$('#fChAdd');if(fa)fa.onsubmit=async e=>{e.preventDefault();const p=fa.querySelector('input[name=pid]:checked');if(!p)return toast('Scegli un blader');const r=await sb.rpc('chat_add_member',{cid:c.id,pid:p.value});if(r.error)return toast(r.error.message||errMsg(r.error));toast('Aggiunto al gruppo');await loadChat();chMembersDialog(CH.find(x=>x.id===c.id)||c)};
+ const lv=$('#chLeave');if(lv)lv.onclick=async()=>{if(lv.textContent!=='Conferma uscita'){lv.textContent='Conferma uscita';return}const r=await sb.from('chat_members').delete().eq('channel_id',c.id).eq('user_id',me.id);if(r.error)return toast(errMsg(r.error));$('#dlg').close();curCh=null;await loadChat();location.hash='chat'};
+ const dg=$('#chDelG');if(dg)dg.onclick=async()=>{if(dg.textContent!=='Conferma eliminazione'){dg.textContent='Conferma eliminazione';return}const r=await sb.from('chat_channels').delete().eq('id',c.id);if(r.error)return toast(errMsg(r.error));$('#dlg').close();curCh=null;toast('Gruppo eliminato');await loadChat();location.hash='chat'}}
+function drawGChat(){const box=$('#gChat');if(!box)return;if(!canW()){box.innerHTML='<p class="note">Serve un account organizzatore con la verifica in due passaggi.</p>';return}
+ if(chMissing){box.innerHTML='<p class="warn">Esegui lo script <b>supabase/chat.sql</b> in Supabase per attivare la chat.</p>';return}
+ const pend=CH.filter(c=>c.kind==='group'&&!c.approved),open=CHREP.filter(r=>!r.resolved);
+ box.innerHTML=`<div class="two"><div><h3>Gruppi da approvare</h3><div class="list">${pend.map(c=>{const mem=CHM.filter(m=>m.channel_id===c.id).map(m=>chNickU(m.user_id));return`<div class="li"><div><b>${esc(c.name)}</b><div class="meta">Creato da ${esc(chNickU(c.created_by))} · ${chTime(c.created_at)}</div><div class="meta">${mem.length} persone: ${esc(mem.join(', '))}</div></div><div style="display:flex;gap:6px"><button class="mini btn" data-chok="${esc(c.id)}">Approva</button><button class="mini del" data-chno="${esc(c.id)}">Rifiuta</button></div></div>`}).join('')||'<p class="note">Nessun gruppo in attesa.</p>'}</div></div>
+  <div><h3>Messaggi segnalati</h3><div class="list">${open.map(r=>{const m=CHREPMSG.find(x=>x.id===r.message_id),c=CH.find(x=>x.id===r.channel_id);return`<div class="li" style="display:block"><div class="meta">${chTime(r.created_at)} · ${esc(c?chName(c):'Canale')} · segnalato da ${esc(chNickU(r.reporter))}</div>${m?`<p style="margin:6px 0"><b>${esc(chNickU(m.sender))}:</b> ${esc(m.body)}</p>`:'<p class="note">Messaggio già eliminato.</p>'}${r.reason?`<p class="meta">Motivo: ${esc(r.reason)}</p>`:''}<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><a class="mini chip" href="#canale-${esc(r.channel_id)}" style="display:inline-flex;align-items:center;text-decoration:none">Apri la conversazione</a>${m?`<button class="mini del" data-chdelr="${esc(m.id)}">Elimina messaggio</button>`:''}<button class="mini btn" data-chres="${esc(r.id)}">Chiudi segnalazione</button></div></div>`}).join('')||'<p class="note">Nessuna segnalazione aperta.</p>'}</div></div></div>
+  <p class="note" style="margin-top:12px">Gli organizzatori leggono i canali dei club; gruppi e chat private solo quando qualcuno segnala un messaggio.</p>`}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-chok],[data-chno],[data-chdelr],[data-chres]');if(!t)return;let r;
+ if(t.dataset.chok)r=await sb.from('chat_channels').update({approved:true}).eq('id',t.dataset.chok);
+ else if(t.dataset.chno){if(t.textContent!=='Conferma'){t.textContent='Conferma';return}r=await sb.from('chat_channels').delete().eq('id',t.dataset.chno)}
+ else if(t.dataset.chdelr){if(t.textContent!=='Conferma'){t.textContent='Conferma';return}r=await sb.from('chat_messages').delete().eq('id',t.dataset.chdelr)}
+ else r=await sb.from('chat_reports').update({resolved:true}).eq('id',t.dataset.chres);
+ if(r.error)return toast(errMsg(r.error));toast('Fatto');loadChat()});
+setInterval(()=>{if(document.hidden||!me||chMissing)return;if(curCh&&location.hash==='#canale-'+curCh)openCh(curCh,true);else loadChat()},30000);
+
 /* ---------- componenti e deck ---------- */
 const CAT={blade:'Blade',ratchet:'Ratchet',bit:'Bit',lock_chip:'Lock Chip',main_blade:'Main Blade',assist_blade:'Assist Blade',metal_blade:'Metal Blade',over_blade:'Over Blade'};
 const LINES={bx:{label:'Basic / Unique (BX, UX)',slots:['blade','ratchet','bit']},cx:{label:'Custom (CX)',slots:['lock_chip','main_blade','assist_blade','ratchet','bit']},cxe:{label:'Custom con Expand Blade',slots:['lock_chip','metal_blade','over_blade','assist_blade','ratchet','bit']}};
@@ -1123,7 +1235,8 @@ function drawBlader(){const h=location.hash.slice(1);if(!h.startsWith('blader-')
  const r=ranking().find(x=>x.id===id),deck=deckOf(id);
  box.innerHTML=`<div class="bhead">${avatar(p.nick,p.avatar,110,'big')}<div><h1>${esc(p.nick)}</h1><p class="meta">${esc(p.city||'')}${p.city?' · ':''}${esc(cn(p.club))}</p>
   ${r?`<div class="bstats"><span><b>#${r.pos}</b>in classifica</span><span><b>${r.pts}</b>punti</span><span><b>${r.t}</b>tornei</span><span><b>${r.w||0}</b>vittorie</span><span><b>${r.wr}%</b>match vinti</span></div>`:''}</div></div>
-  <h2 style="margin:28px 0 14px">Deck</h2>${deck.some(b=>LINES[b?.line])?`<div class="art-grid">${[0,1,2].map(i=>beyCard(deck[i],i)).join('')}</div>`:'<p class="card">Questo blader non ha ancora registrato il suo deck.</p>'}`}
+  <h2 style="margin:28px 0 14px">Deck</h2>${deck.some(b=>LINES[b?.line])?`<div class="art-grid">${[0,1,2].map(i=>beyCard(deck[i],i)).join('')}</div>`:'<p class="card">Questo blader non ha ancora registrato il suo deck.</p>'}`
+ if(me&&p.user_id&&p.user_id!==me.id&&chAdult()&&!chMissing){box.querySelector('.bhead>div:last-child').insertAdjacentHTML('beforeend','<button class="btn" id="dmBtn" style="margin-top:14px">Scrivi in privato</button>');$('#dmBtn').onclick=()=>chStartDm(p.id)}}
 
 /* gestione componenti */
 function drawGParts(){const box=$('#gParts');if(!box)return;const ed=canW(),cat=$('#gpCat').value,q=($('#gpQ').value||'').toLowerCase();
@@ -1175,14 +1288,14 @@ function countUp(){if(RM)return;$$('#stats b').forEach(b=>{const end=parseInt(b.
 if(countIO)countIO.observe($('#stats'));
 
 /* ---------- avvio ---------- */
-function renderAll(){drawClubs();drawHome();drawT();drawR();drawStats();drawG();drawAccount();drawContent();drawMarket();drawListing();drawEditor();drawGMarket();drawConvs();drawBlader();drawPlayers();drawGParts();setAccess();reveal()}
+function renderAll(){drawClubs();drawHome();drawT();drawR();drawStats();drawG();drawAccount();drawContent();drawMarket();drawListing();drawEditor();drawGMarket();drawConvs();drawBlader();drawPlayers();drawChat();drawGChat();chBadge();drawGParts();setAccess();reveal()}
 renderAll();route();
 if(sb){
  const h=location.hash;if(/error_description=/.test(h)){const m=decodeURIComponent((h.match(/error_description=([^&]*)/)||[])[1]||'').replace(/\+/g,' ');toast(/expired/i.test(m)?'Il link è scaduto o è già stato usato: richiedine uno nuovo.':'Errore: '+m)}
  sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){recovery=true;location.hash='account'}
   if(ev==='SIGNED_IN'&&/access_token|code=/.test(location.href)){history.replaceState(null,'',location.pathname+'#account');route()}
-  setTimeout(()=>{refreshAuth();if(ev==='SIGNED_IN'||ev==='SIGNED_OUT'){load();loadContent();setTimeout(loadMarket,600)}},0)});
- load().then(refreshAuth).then(loadMarket);loadContent();loadDeckData();
+  setTimeout(()=>{refreshAuth();if(ev==='SIGNED_IN'||ev==='SIGNED_OUT'){load();loadContent();setTimeout(()=>loadMarket().then(loadChat),600)}},0)});
+ load().then(refreshAuth).then(loadMarket).then(loadChat);loadContent();loadDeckData();
  setInterval(()=>{if(!document.hidden&&!$('#tmgr .sc[data-dirty]'))load()},60000);
 }
 
