@@ -72,7 +72,7 @@ html.narrow .nav{justify-content:flex-start;gap:12px}html.narrow #burger{display
 .stats{background:var(--black);color:var(--cream);margin-top:-3px;position:relative;z-index:1;box-shadow:0 -8px 0 var(--black)}
 .stats .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;text-align:center}
 .stats b{font:700 clamp(32px,5vw,48px) "Chakra Petch";color:var(--gold);display:block}
-@media(max-width:600px){.brand{font-size:15px;gap:4px}.brand img{width:84px}.nav{gap:8px}.brand small{display:none}#burger,#loginBtn{padding:0 12px}.stats .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .wrap{grid-template-columns:1fr}.art{order:-1}}
+@media(max-width:600px){.brand{font-size:15px;gap:4px}.brand img{width:84px}.nav{gap:8px}.brand small{display:none}#burger,#loginBtn{padding:0 12px}.stats .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .wrap{grid-template-columns:1fr}.art,.heroArt{order:-1}}
 .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
 a.card:hover,.tour:hover,.grid>.card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--gold) 70%,var(--line));box-shadow:0 14px 30px -14px color-mix(in srgb,var(--brand) 55%,transparent),0 0 0 3px color-mix(in srgb,var(--gold) 22%,transparent)}
@@ -190,7 +190,7 @@ footer{background:radial-gradient(60% 120% at 50% 0,color-mix(in srgb,var(--bran
 .bey h3{margin:4px 0 10px;font-size:20px}.plist{list-style:none;margin:0;padding:0;display:grid;gap:6px}.plist li{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.plist .meta{font-size:13px}
 .pick{display:flex;gap:8px;align-items:center}.pick select{flex:1;min-width:0}.pprev{width:52px;height:52px;flex:none;object-fit:contain;border-radius:10px;background:rgba(127,127,127,.08)}.pimg{width:40px;height:40px;object-fit:contain;flex:none;vertical-align:middle}
 .bhead{display:flex;gap:24px;align-items:center;flex-wrap:wrap}.bstats{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.bstats span{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:14px;color:var(--soft)}.bstats b{display:block;font:700 22px "Chakra Petch",sans-serif;color:var(--ink)}
-a.plink{text-decoration:none}.bracket{display:flex;gap:16px;overflow-x:auto;padding-bottom:8px}.bcol{min-width:240px;flex:0 0 240px;display:flex;flex-direction:column;justify-content:space-around;gap:12px}.bcol h4{margin:0 0 4px;font-size:15px}.kbox{border:1px solid var(--line);border-radius:12px;padding:10px;background:rgba(127,127,127,.05)}.krow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0}.krow span{overflow-wrap:anywhere}.krow.win span{font-weight:700}.krow .sc{width:64px}button.lnk{background:none;border:0;padding:0;min-height:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}.pcard{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit}.pcard h3{margin:0;overflow-wrap:anywhere}.pcard .mini3{display:flex;gap:4px;margin-top:8px}.pcard .mini3 img{width:30px;height:30px;object-fit:contain}a.plink:hover b{text-decoration:underline}
+a.plink{text-decoration:none}.heroArt{position:relative;cursor:pointer}.heroFx{position:absolute;inset:0;overflow:hidden;border-radius:24px;pointer-events:none}.heroFx .bey{position:absolute;will-change:transform,opacity}.heroFx .bA{left:21.96%;top:23.37%;width:29.62%;height:50.68%}.heroFx .bB{left:50.11%;top:24.73%;width:29.11%;height:48.64%}.heroFx canvas{position:absolute;inset:0;width:100%;height:100%}.heroFx .flash{position:absolute;left:50.85%;top:48.91%;width:12px;height:12px;border-radius:50%;transform:translate(-50%,-50%) scale(0);background:radial-gradient(circle,#fff 0,#e4ffa8 30%,rgba(155,217,74,0) 70%);opacity:0}.heroFx .flash.on{animation:heroFlash .7s ease-out}@keyframes heroFlash{0%{transform:translate(-50%,-50%) scale(0);opacity:1}35%{opacity:1}100%{transform:translate(-50%,-50%) scale(60);opacity:0}}.heroArt.shake{animation:heroShake .35s}@keyframes heroShake{20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-3px,2px)}80%{transform:translate(2px,-1px)}}.bracket{display:flex;gap:16px;overflow-x:auto;padding-bottom:8px}.bcol{min-width:240px;flex:0 0 240px;display:flex;flex-direction:column;justify-content:space-around;gap:12px}.bcol h4{margin:0 0 4px;font-size:15px}.kbox{border:1px solid var(--line);border-radius:12px;padding:10px;background:rgba(127,127,127,.05)}.krow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0}.krow span{overflow-wrap:anywhere}.krow.win span{font-weight:700}.krow .sc{width:64px}button.lnk{background:none;border:0;padding:0;min-height:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}.pcard{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit}.pcard h3{margin:0;overflow-wrap:anywhere}.pcard .mini3{display:flex;gap:4px;margin-top:8px}.pcard .mini3 img{width:30px;height:30px;object-fit:contain}a.plink:hover b{text-decoration:underline}
 [data-view]{display:none}[data-view].show{display:block}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 14px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft)}.stack td:empty{display:none}.bar{grid-template-columns:6.5em minmax(0,1fr) 3em}}
 </style>
@@ -217,7 +217,7 @@ a.plink{text-decoration:none}.bracket{display:flex;gap:16px;overflow-x:auto;padd
    <div class="cd" id="cd" aria-live="polite"></div>
    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn dark" href="#tornei">Iscriviti a un torneo</a><a class="btn ghost" href="#classifica">Vedi la classifica</a></div>
   </div>
-  <img class="art heroImg" src="hero-titans.webp" width="1408" height="768" alt="Due trottole, una rossa e una blu, si scontrano in un'arena piena di pubblico tra scintille e luci">
+  <div class="heroArt" title="Clicca per rivedere lo scontro"><img class="art heroImg" src="hero-titans.webp" width="1357" height="736" alt="Due trottole, una bianca e rossa e una azzurra, si scontrano in un'arena piena di pubblico tra scintille e luci"><div class="heroFx" aria-hidden="true" hidden><img class="bey bA" src="hero-bey-a.webp" alt=""><img class="bey bB" src="hero-bey-b.webp" alt=""><div class="flash"></div><canvas></canvas></div></div>
  </div></div>
  <div class="band stats"><div class="wrap" id="stats"></div></div>
  <div class="band feat"><div class="wrap">
@@ -1039,6 +1039,32 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-rmor
 function fitNav(){const h=document.documentElement,n=$('.nav');if(!n)return;h.classList.remove('narrow');const m=$('#menu');if(innerWidth>1280&&(n.scrollWidth>n.clientWidth+1||m.scrollWidth>m.clientWidth+1))h.classList.add('narrow')}
 addEventListener('resize',fitNav);document.fonts?.ready.then(fitNav);new MutationObserver(fitNav).observe($('#menu'),{subtree:true,attributes:true,attributeFilter:['hidden'],childList:true});
 new MutationObserver(fitNav).observe($('#loginBtn'),{childList:true,subtree:true,characterData:true});fitNav();
+
+/* ---------- copertina animata: le trottole entrano dai lati e si scontrano ---------- */
+function heroAnim(){const art=$('.heroArt'),img=art?.querySelector('.heroImg'),fx=art?.querySelector('.heroFx');if(!art||!img||!fx||heroAnim.busy)return;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const ratio=img.naturalWidth/img.naturalHeight;if(!img.naturalWidth||ratio<1.838||ratio>1.852)return; // solo con la copertina delle due trottole
+ heroAnim.busy=true;const A=fx.querySelector('.bA'),B=fx.querySelector('.bB'),fl=fx.querySelector('.flash'),cv=fx.querySelector('canvas'),ctx=cv.getContext('2d');
+ fx.hidden=false;const W=fx.clientWidth,H=fx.clientHeight,dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+ img.style.transition='none';img.style.filter='blur(28px) brightness(.35) saturate(1.4)';[A,B].forEach(x=>{x.style.transition='none';x.style.opacity=1});
+ const IN=1000,cx=W*.5085,cy=H*.489,ease=p=>1-Math.pow(1-p,3);let T0=null,hit=false,parts=[];
+ const spark=(x,y,n,pow)=>{for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=(1+Math.random()*pow)*W/700;parts.push({x,y,vx:Math.cos(a)*v*1.4,vy:Math.sin(a)*v-W/500,l:1,c:Math.random()<.55?'#c8ff6a':Math.random()<.5?'#fff3b0':'#ffffff',s:(1+Math.random()*2.4)*W/900})}};
+ function frame(now){if(T0==null)T0=now;const t=now-T0;
+  if(t<IN){const p=ease(t/IN),off=(1-p)*W*.62,rot=(1-p)*1260,wob=Math.sin(t/45)*(1-p)*4;
+   A.style.transform=`translate(${-off}px,${wob}px) rotate(${-rot}deg)`;B.style.transform=`translate(${off}px,${-wob}px) rotate(${rot}deg)`;
+   if(Math.random()<.5)spark(W*.3696-off,H*.74,1,3),spark(W*.6567+off,H*.74,1,3)}
+  else if(!hit){hit=true;A.style.transform=B.style.transform='none';spark(cx,cy,170,9);fl.classList.add('on');art.classList.add('shake');
+   img.style.transition='filter .5s ease-out';img.style.filter='none';
+   setTimeout(()=>{[A,B].forEach(x=>{x.style.transition='opacity .6s';x.style.opacity=0})},280);setTimeout(()=>art.classList.remove('shake'),400)}
+  ctx.clearRect(0,0,W,H);ctx.globalCompositeOperation='lighter';
+  for(const q of parts){q.x+=q.vx;q.y+=q.vy;q.vy+=W/6000;q.vx*=.985;q.l-=.017;if(q.l<=0)continue;ctx.globalAlpha=q.l;ctx.strokeStyle=q.c;ctx.lineWidth=q.s;ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(q.x-q.vx*2.4,q.y-q.vy*2.4);ctx.stroke()}
+  ctx.globalAlpha=1;parts=parts.filter(q=>q.l>0);
+  if(!hit||parts.length||t<IN+900)requestAnimationFrame(frame);else{fx.hidden=true;fl.classList.remove('on');[A,B].forEach(x=>{x.style.transition='';x.style.transform=''});heroAnim.busy=false}}
+ requestAnimationFrame(frame)}
+{const art=$('.heroArt'),img=art?.querySelector('.heroImg');let played=false;
+ const tryPlay=()=>{if(played||!img.complete||!img.naturalWidth)return;const r=art.getBoundingClientRect();if(r.width&&r.top<innerHeight*.8&&r.bottom>innerHeight*.2&&!document.hidden){played=true;heroAnim()}};
+ if(art){img.addEventListener('load',()=>{played=false;tryPlay()});addEventListener('scroll',tryPlay,{passive:true});addEventListener('hashchange',()=>setTimeout(tryPlay,50));document.addEventListener('visibilitychange',tryPlay);setTimeout(tryPlay,300);
+  art.addEventListener('click',()=>heroAnim())}}
 
 /* ---------- live ---------- */
 $('#coinLive').onclick=()=>{const b=$('#coinLive'),o=$('#coinRes');b.disabled=true;o.hidden=false;o.textContent='Testa o croce…';
