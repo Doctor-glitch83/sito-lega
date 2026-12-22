@@ -286,16 +286,22 @@ begin
   return k % greatest(n, 1) + 1;
 end $$;
 
--- l'utente è giudice di questo match: giudice del torneo, su tutte le arene o proprio su quella del match
+-- l'utente è giudice di questo match: giudice del torneo su tutte le arene o su quella del match.
+-- Se nessun VAR assegnato a quell'arena è libero (per esempio il VAR gioca proprio quel match), lo può segnare
+-- qualsiasi altro VAR del torneo. Che non sia un suo match lo controllano le funzioni che chiamano questa.
 create or replace function public.is_match_judge(mid uuid) returns boolean
 language plpgsql stable security definer set search_path = public as $$
-declare m public.matches;
+declare m public.matches; ar int;
 begin
   select * into m from public.matches where id = mid;
   if m.id is null then return false; end if;
+  ar := public.match_arena(mid);
   return exists (select 1 from public.tournament_judges j join public.players p on p.id = j.player_id
                  where j.tournament_id = m.tournament_id and p.user_id = auth.uid()
-                   and (j.arena is null or j.arena = public.match_arena(mid)));
+                   and (j.arena is null or j.arena = ar
+                        or not exists (select 1 from public.tournament_judges k
+                                        where k.tournament_id = m.tournament_id and k.arena = ar
+                                          and k.player_id <> m.a and k.player_id is distinct from m.b)));
 end $$;
 revoke execute on function public.match_arena(uuid), public.is_match_judge(uuid) from public, anon;
 grant execute on function public.match_arena(uuid), public.is_match_judge(uuid) to authenticated;
