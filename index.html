@@ -190,7 +190,11 @@ footer{background:radial-gradient(60% 120% at 50% 0,color-mix(in srgb,var(--bran
 .bey h3{margin:4px 0 10px;font-size:20px}.plist{list-style:none;margin:0;padding:0;display:grid;gap:6px}.plist li{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.plist .meta{font-size:13px}
 .pick{display:flex;gap:8px;align-items:center}.pick select{flex:1;min-width:0}.pprev{width:52px;height:52px;flex:none;object-fit:contain;border-radius:10px;background:rgba(127,127,127,.08)}.pimg{width:40px;height:40px;object-fit:contain;flex:none;vertical-align:middle}
 .bhead{display:flex;gap:24px;align-items:center;flex-wrap:wrap}.bstats{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.bstats span{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:14px;color:var(--soft)}.bstats b{display:block;font:700 22px "Chakra Petch",sans-serif;color:var(--ink)}
-a.plink{text-decoration:none}.meRow,.meRow td{background:color-mix(in srgb,var(--gold) 24%,#fff)!important}.stream{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;margin-bottom:16px;background:#000}.stream iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+a.plink{text-decoration:none}.kbWrap{overflow-x:auto;padding-bottom:6px}.kb{display:block;margin:0 auto;font-family:Figtree,Inter,sans-serif}.kb .kbL{fill:none;stroke:#3a2a55;stroke-width:1.6}.kb rect{fill:#fff;stroke:#3a2a55;stroke-width:1.4}
+.kb .kbN{font-size:13px;fill:#1b1030}.kb .kbP{font-size:13px;font-weight:700;fill:#1b1030}.kb .kbE{font-size:13px;fill:#9a90ab}.kb .kbT{font-size:13px;font-weight:700;fill:var(--brand)}.kb .kbC{font-size:18px;font-weight:800;fill:var(--brand)}
+.kb .w .kbN,.kb .w .kbP{font-weight:800}.kb .l{opacity:.5}.kb .lv rect{stroke:var(--red);stroke-width:2.4}.kb .lv .kbP{fill:var(--red)}.kb .me rect{fill:color-mix(in srgb,var(--gold) 30%,#fff)}
+.kb.dark .kbL,.kb.dark rect{stroke:#ffffff88}.kb.dark rect{fill:#ffffff12}.kb.dark .kbN,.kb.dark .kbP{fill:#fff}.kb.dark .kbE{fill:#ffffff66}.kb.dark .kbT,.kb.dark .kbC{fill:var(--gold)}.kb.dark .lv rect{stroke:var(--gold)}.kb.dark .lv .kbP{fill:var(--gold)}
+.scrKb .kb{max-height:56vh}.meRow,.meRow td{background:color-mix(in srgb,var(--gold) 24%,#fff)!important}.stream{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;margin-bottom:16px;background:#000}.stream iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 body.kiosk>header,body.kiosk>footer{display:none}body.kiosk{background:#0b0614}.scr{min-height:100vh;background:radial-gradient(80% 60% at 50% 0,color-mix(in srgb,var(--brand) 55%,#000),#0b0614 70%);color:#fff;padding:1.6vw 2vw;display:flex;flex-direction:column}
 .scr #scr{display:flex;flex-direction:column;gap:1.4vw;flex:1}.scrTop{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:clamp(18px,1.8vw,34px)}.scrTop .chip{color:#fff;background:#ffffff22;border-color:#ffffff44}.scrX{color:var(--gold);font-weight:700}.scrClock{font:700 clamp(20px,2.2vw,40px) Figtree,sans-serif;color:var(--gold)}
 .scrBody{display:grid;gap:1.4vw;flex:1}.scrBody.withS{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.scrStream .stream{margin:0}.scrSLab{margin-top:8px;color:var(--gold);font-weight:700;font-size:clamp(14px,1.2vw,24px)}
@@ -1144,6 +1148,29 @@ function embedUrl(u){try{const x=new URL(u),h=x.hostname.replace(/^(www|m)\./,''
  if(h==='twitch.tv'){const ch=x.pathname.split('/')[1];if(ch)return`https://player.twitch.tv/?channel=${encodeURIComponent(ch)}&parent=${encodeURIComponent(location.hostname||'localhost')}&muted=true`}
  return null}catch{return null}}
 function streamBox(u,label){if(!safeUrl(u))return'';const e=embedUrl(u);return e?`<div class="stream"><iframe src="${esc(e)}" title="Diretta: ${esc(label)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>`:`<p class="card" style="text-align:center"><a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Guarda la diretta di ${esc(label)} ↗</a></p>`}
+/* tabellone a specchio dell'eliminazione diretta: metà a sinistra, metà a destra, la finale al centro */
+function koSvg(t,o={}){const K=koM(t);if(!K.length)return'';const M=K.filter(m=>m.r===1).length,N=M*2,R=Math.log2(N);if(!Number.isInteger(R)||R<1)return'';
+ const me1=o.me||null,bw=o.bw||150,bh=o.bh||26,gap=o.gap||10,cw=o.cw||26,U=bh+gap,half=N/2,cols=R-1,fw=bw+16,mid=26;
+ const H=Math.max(half*U-gap,bh*3)+(o.title===false?0:44),top=o.title===false?0:44,W=2*cols*(bw+cw)+2*fw+mid;
+ const byR=r=>K.filter(m=>m.r===r).sort((a,b)=>a.slot-b.slot),tr=(x,n)=>{x=String(x||'');return x.length>n?x.slice(0,n-1)+'…':x};
+ const ent=(r,i)=>{const m=byR(r)[Math.floor(i/2)];if(!m)return{id:null};const id=i%2?m.b:m.a,sc=lvScore(m),live=m.sa==null&&sc.ev.length>0,done=m.sa!=null;
+  return{id,p:done||live?(i%2?sc.b:sc.a):null,win:done?(m.sa>m.sb?m.a:m.b)===id:null,live}};
+ const yOf=(c,i)=>top+(i*2**c+(2**c-1)/2)*U,yF=top+((half-1)/2)*U+bh/2-(bh+10)/2;
+ let g='';const box=(x,y,w,h,e,big)=>{const cls=['kbB',e.id&&e.id===me1?'me':'',e.win===true?'w':'',e.win===false?'l':'',e.live?'lv':''].join(' ');
+  return`<g class="${cls}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/>${e.id?`<text x="${x+9}" y="${y+h/2}" dominant-baseline="central" class="kbN"${big?' style="font-size:15px"':''}>${esc(tr(pn(e.id),big?16:15))}</text>${e.p!=null?`<text x="${x+w-9}" y="${y+h/2}" dominant-baseline="central" text-anchor="end" class="kbP">${e.p}</text>`:''}`:`<text x="${x+9}" y="${y+h/2}" dominant-baseline="central" class="kbE">—</text>`}</g>`};
+ const line=d=>`<path class="kbL" d="${d}"/>`;
+ for(const side of[0,1]){const X=c=>side?W-(c*(bw+cw))-bw:c*(bw+cw);
+  for(let c=0;c<cols;c++){const n=half/2**c,r=c+1;
+   for(let i=0;i<n;i++){const e=ent(r,side*n+i),x=X(c),y=yOf(c,i);g+=box(x,y,bw,bh,e);
+    if(i%2===0){const y2=yOf(c,i+1),py=(y+y2)/2+bh/2,ex=side?x:x+bw,dx=side?-cw/2:cw/2,nx=c+1<cols?(side?X(c+1)+bw:X(c+1)):(side?W-cols*(bw+cw)-fw+fw:cols*(bw+cw));
+     g+=line(`M${ex} ${y+bh/2}h${dx}V${y2+bh/2}h${-dx}M${ex+dx} ${py}H${c+1<cols?nx:(side?W-cols*(bw+cw):cols*(bw+cw))}`)}}}}
+ // finale al centro
+ const fx=cols*(bw+cw),fl=ent(R,0),fr=ent(R,1),fH=bh+10;g+=box(fx,yF,fw,fH,fl,1)+box(W-fx-fw,yF,fw,fH,fr,1);
+ const F=byR(R)[0],champ=F&&F.sa!=null?(F.sa>F.sb?F.a:F.b):null;
+ g+=`<text x="${W/2}" y="${yF-14}" text-anchor="middle" class="kbT">Finale</text>`;
+ if(champ)g+=`<text x="${W/2}" y="${yF+fH+26}" text-anchor="middle" class="kbC">Campione: ${esc(pn(champ))}</text>`;
+ if(o.title!==false){for(const side of[0,1])for(let c=0;c<cols;c++){const x=side?W-(c*(bw+cw))-bw/2:c*(bw+cw)+bw/2;g+=`<text x="${x}" y="18" text-anchor="middle" class="kbT">${koName(2**(R-c-1))}</text>`}}
+ return`<svg class="kb${o.dark?' dark':''}" viewBox="0 0 ${W} ${H+(champ?30:0)}" width="${o.fit?'100%':W}" ${o.fit?'':`height="${H+(champ?30:0)}"`} role="img" aria-label="Tabellone dell'eliminazione diretta">${g}</svg>`}
 /* segui il torneo: il tuo match, il turno in corso, la classifica e l'eliminazione diretta, aggiornati in diretta */
 let TV={tab:'turno'};
 function drawTour(){const box=$('#tv');if(!box)return;const t=D.tours.find(x=>x.id===LV.t);
@@ -1172,9 +1199,7 @@ function drawTour(){const box=$('#tv');if(!box)return;const t=D.tours.find(x=>x.
  if(TV.tab==='classifica'){const st=standings(t),pos=t.status==='closed'||ko?Object.fromEntries(tourPositions(t).map(x=>[x.id,x.pos])):null;
   body=`<p class="note">${t.status==='closed'?'Classifica finale.':'Classifica provvisoria: si aggiorna a ogni match concluso.'} A pari vittorie contano il Buchholz (forza degli avversari), poi la differenza punti e lo scontro diretto.</p><div class="scroll"><table><thead><tr>${pos?'<th>Pos.</th>':''}<th>${pos?'Svizzera':'Pos.'}</th><th>Blader</th><th class="n">V</th><th class="n">S</th><th class="n">Buchholz</th><th class="n">Diff.</th></tr></thead><tbody>${(pos?[...st].sort((a,b)=>pos[a.id]-pos[b.id]||a.pos-b.pos):st).map(x=>`<tr${hi(x.id)}>${pos?`<td><b>${pos[x.id]}°</b></td>`:''}<td>${pos?'':'<b>'}${x.pos}°${pos?'':'</b>'}</td><td>${nm(x.id)}${x.byes?' <span class="meta">(riposo)</span>':''}</td><td class="n">${x.w}</td><td class="n">${x.l}</td><td class="n">${fmtBh(x.bh)}</td><td class="n">${x.pd>0?'+':''}${x.pd}</td></tr>`).join('')}</tbody></table></div>
   ${t.top_cut&&!ko&&t.status==='running'?`<p class="note">Al termine della svizzera i primi ${t.top_cut} passano all'eliminazione diretta.</p>`:''}`}
- if(TV.tab==='ko'){const rs=[...new Set(K.map(m=>m.r))].sort((a,b)=>a-b);
-  body=`<div class="bracket" style="display:flex;gap:16px;overflow-x:auto">${rs.map(r=>{const rm=K.filter(m=>m.r===r).sort((a,b)=>a.slot-b.slot);return`<div style="min-width:220px"><h3>${koName(rm.length)}</h3>${rm.map(m=>{const w=m.sa!=null?(m.sa>m.sb?m.a:m.b):null,sc=lvScore(m),live=m.sa==null&&sc.ev.length;
-   return`<div class="card${m.a===me1||m.b===me1?' meRow':''}" style="padding:10px 12px;margin-bottom:10px">${[['a',m.a,sc.a],['b',m.b,sc.b]].map(([k,id,p])=>`<div style="display:flex;justify-content:space-between;gap:8px${w&&w!==id?';opacity:.55':''}"><span>${w===id?'<b>':''}${nm(id)}${w===id?'</b>':''}</span><b>${m.sa!=null||live?p:''}</b></div>`).join('')}<div class="meta">${m.sa!=null?'Concluso':live?'<span class="lvOn">● In corso</span>':'Da giocare'}</div></div>`}).join('')}</div>`}).join('')}</div>`}
+ if(TV.tab==='ko')body=`<p class="note">Tabellone dell'eliminazione diretta: i match si giocano a 7 punti e i punteggi si aggiornano da soli. Su telefono scorri di lato.</p><div class="kbWrap">${koSvg(t,{me:me1})}</div>`;
  if(TV.tab==='turni'){const rs=[...new Set(swissM(t).map(m=>m.r))].sort((a,b)=>b-a);
   body=rs.map(r=>{const rm=swissM(t).filter(m=>m.r===r);return`<details${r===t.round?' open':''}><summary><b>Turno ${r}</b>${r===t.round&&t.status==='running'&&!ko?' · in corso':''}</summary><div class="list">${rm.map(m=>m.b==null?`<div class="li${m.a===me1?' meRow':''}"><span>${esc(pn(m.a))} riposa</span><span class="meta">vittoria</span></div>`:`<div class="li${m.a===me1||m.b===me1?' meRow':''}"><span>${esc(pn(m.a))} – ${esc(pn(m.b))}</span><span class="meta">${m.sa!=null?m.sa+'-'+m.sb:'da giocare'}</span></div>`).join('')}</div></details>`}).join('')||'<p class="note">Nessun turno ancora.</p>'}
  box.innerHTML=`<div class="head" style="align-items:flex-start;flex-wrap:wrap;gap:10px"><div><div style="display:flex;gap:6px">${stTag(t)}<span class="tag ${tCls(t.type)}">${esc(t.type)}</span></div><h1 class="disp" style="margin:6px 0">${esc(t.name)}</h1><p class="meta" style="margin:0">${R?esc(R.name)+' · ':''}${(t.entrants||[]).length} blader${t.top_cut?` · Top ${t.top_cut}`:''}</p></div>
@@ -1200,10 +1225,10 @@ function drawScreen(){const box=$('#scr');if(!box)return;const t=D.tours.find(x=
    <div class="scrRow${w==='a'?' w':''}"><span>${esc(pn(c.m.a))}</span><b>${sc.a}</b></div><div class="scrRow${w==='b'?' w':''}"><span>${esc(pn(c.m.b))}</span><b>${sc.b}</b></div>
    <div class="scrSt">${done?'Concluso':sc.ev.length?'<span class="lvOn">● In corso</span>':'In attesa'}${(sc.wa||sc.wb)?` · ammonizioni ${sc.wa}-${sc.wb}`:''}</div></div>`}).join('');
  const panels=[];
- const st=standings(t).slice(0,8);if(st.length)panels.push(['Classifica della svizzera',`<div class="scrTable">${st.map(x=>`<div><b>${x.pos}°</b> ${esc(pn(x.id))}<span>${x.w} V · Buchholz ${fmtBh(x.bh)}</span></div>`).join('')}</div>`]);
+ const st=koM(t).length?[]:standings(t).slice(0,8);if(st.length)panels.push(['Classifica della svizzera',`<div class="scrTable">${st.map(x=>`<div><b>${x.pos}°</b> ${esc(pn(x.id))}<span>${x.w} V · Buchholz ${fmtBh(x.bh)}</span></div>`).join('')}</div>`]);
  const next=[...Array(R.N)].map((_,i)=>{const L=R.list.filter(x=>x.arena===i+1&&x.m.sa==null),c=lvCur(R,i+1),n=L.find(x=>x!==c);return n?`<div><b>Arena ${i+1}</b> ${esc(pn(n.m.a))} – ${esc(pn(n.m.b))}<span>${n.giro}° giro</span></div>`:''}).filter(Boolean);
  if(next.length)panels.push(['Prossimi match: preparatevi',`<div class="scrTable">${next.join('')}</div>`]);
- const K=koM(t);if(K.length){const kr=t.ko_round||1,rm=K.filter(m=>m.r===kr).sort((a,b)=>a.slot-b.slot);panels.push([koName(rm.length),`<div class="scrTable">${rm.map(m=>`<div>${esc(pn(m.a))} – ${esc(pn(m.b))}<span>${m.sa!=null?m.sa+'-'+m.sb:'da giocare'}</span></div>`).join('')}</div>`])}
+ const K=koM(t);if(K.length){const kr=t.ko_round||1,rm=K.filter(m=>m.r===kr).sort((a,b)=>a.slot-b.slot);panels.push(['Eliminazione diretta · '+koName(rm.length),`<div class="kbWrap scrKb">${koSvg(t,{dark:1,fit:1})}</div>`])}
  const pnl=panels.length?panels[SCR.panel%panels.length]:null;$('#scrPanel').innerHTML=pnl?`<h3>${esc(pnl[0])}</h3>${pnl[1]}`:''}
 /* diretta dei tornei in corso */
 const LVF=[['spin','Spin',1],['over','Over',2],['burst','Burst',2],['xtreme','Xtreme',3]],LVN={spin:'Spin finish',over:'Over finish',burst:'Burst finish',xtreme:'Xtreme finish',warn:'Ammonizione'};
