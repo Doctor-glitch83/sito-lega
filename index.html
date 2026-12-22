@@ -1177,7 +1177,9 @@ function drawLive(){const ts=lvTours(),selT=$('#lvT'),selA=$('#lvA'),box=$('#lvM
  selT.hidden=selA.hidden=false;$('#lvAllWrap').hidden=R.N<2;
  selT.innerHTML=ts.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');selT.value=t.id;
  selA.innerHTML=[...Array(R.N)].map((_,i)=>`<option value="${i+1}">Arena ${i+1}</option>`).join('');selA.value=String(LV.a);
- {const su=t.streams?.[LV.a]||t.streams?.[0]||null,key=su?su+'|'+LV.a:null;if(LV.su!==key){LV.su=key;sbx.innerHTML=su?streamBox(su,t.streams?.[LV.a]?'Arena '+LV.a:t.name):''}}
+ {const S=t.streams||{},both=S[0]&&S[LV.a],sala=!S[LV.a]||(both&&LV.vs==='sala'),su=sala?S[0]||null:S[LV.a],key=su?su+'|'+LV.a+'|'+sala+'|'+!!both:null;
+  if(LV.su!==key){LV.su=key;sbx.innerHTML=su?(both?`<div class="chips" style="margin-bottom:8px"><button class="chip${sala?'':' on'}" data-vs="arena">Video Arena ${LV.a}</button><button class="chip${sala?' on':''}" data-vs="sala">Video della sala</button></div>`:'')+streamBox(su,sala?t.name:'Arena '+LV.a):'';
+   sbx.querySelectorAll('[data-vs]').forEach(x=>x.onclick=()=>{LV.vs=x.dataset.vs;drawLive()})}}
  const cur=lvCur(R,LV.a),ga=R.list.filter(x=>x.arena===LV.a),giri=Math.max(1,...R.list.map(x=>x.giro));
  if(!cur){box.innerHTML=`<p class="card">${esc(R.name)}: nessun match in Arena ${LV.a}.</p>`}
  else{const m=cur.m,sc=lvScore(m),tgt=R.ko?7:4,can=lvCan(t,m),done=m.sa!=null,win=done?(m.sa>m.sb?m.a:m.b):null,coin=m.coin?pn(m.coin==='a'?m.a:m.b):null;
