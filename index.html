@@ -190,7 +190,7 @@ footer{background:radial-gradient(60% 120% at 50% 0,color-mix(in srgb,var(--bran
 .bey h3{margin:4px 0 10px;font-size:20px}.plist{list-style:none;margin:0;padding:0;display:grid;gap:6px}.plist li{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.plist .meta{font-size:13px}
 .pick{display:flex;gap:8px;align-items:center}.pick select{flex:1;min-width:0}.pprev{width:52px;height:52px;flex:none;object-fit:contain;border-radius:10px;background:rgba(127,127,127,.08)}.pimg{width:40px;height:40px;object-fit:contain;flex:none;vertical-align:middle}
 .bhead{display:flex;gap:24px;align-items:center;flex-wrap:wrap}.bstats{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.bstats span{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:14px;color:var(--soft)}.bstats b{display:block;font:700 22px "Chakra Petch",sans-serif;color:var(--ink)}
-a.plink{text-decoration:none}button.lnk{background:none;border:0;padding:0;min-height:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}.pcard{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit}.pcard h3{margin:0;overflow-wrap:anywhere}.pcard .mini3{display:flex;gap:4px;margin-top:8px}.pcard .mini3 img{width:30px;height:30px;object-fit:contain}a.plink:hover b{text-decoration:underline}
+a.plink{text-decoration:none}.bracket{display:flex;gap:16px;overflow-x:auto;padding-bottom:8px}.bcol{min-width:240px;flex:0 0 240px;display:flex;flex-direction:column;justify-content:space-around;gap:12px}.bcol h4{margin:0 0 4px;font-size:15px}.kbox{border:1px solid var(--line);border-radius:12px;padding:10px;background:rgba(127,127,127,.05)}.krow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0}.krow span{overflow-wrap:anywhere}.krow.win span{font-weight:700}.krow .sc{width:64px}button.lnk{background:none;border:0;padding:0;min-height:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}.pcard{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit}.pcard h3{margin:0;overflow-wrap:anywhere}.pcard .mini3{display:flex;gap:4px;margin-top:8px}.pcard .mini3 img{width:30px;height:30px;object-fit:contain}a.plink:hover b{text-decoration:underline}
 [data-view]{display:none}[data-view].show{display:block}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 14px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft)}.stack td:empty{display:none}.bar{grid-template-columns:6.5em minmax(0,1fr) 3em}}
 </style>
@@ -309,7 +309,9 @@ a.plink{text-decoration:none}button.lnk{background:none;border:0;padding:0;min-h
  </ul></details>
  <details><summary>Formato dei tornei</summary><ul>
   <li>Prima fase a <b>sistema svizzero</b>: ognuno gioca contro avversari con un punteggio simile al suo, senza rivincite.</li>
-  <li>Seconda fase a <b>eliminazione diretta</b> per i migliori classificati della svizzera, se il torneo la prevede.</li>
+  <li>Seconda fase a <b>eliminazione diretta</b>, se il torneo la prevede: l'organizzatore sceglie quanti passano (Top 4, 8, 16 o 32). Il tabellone mette il 1° della svizzera contro l'ultimo qualificato, il 2° contro il penultimo e così via, così i primi due si possono incontrare solo in finale.</li>
+  <li>Nella classifica finale conta il turno raggiunto nell'eliminazione diretta; a pari turno decide la posizione in svizzera. Chi non si qualifica resta nell'ordine della svizzera.</li>
+  <li>Ogni torneo può avere al massimo 200 blader; l'organizzatore può fissare un limite più basso.</li>
   <li>Ogni blader registra il suo deck prima dell'inizio e non può cambiarlo durante il torneo.</li>
  </ul></details>
  <details><summary>Componenti e deck</summary><ul>
@@ -419,7 +421,8 @@ a.plink{text-decoration:none}button.lnk{background:none;border:0;padding:0;min-h
     <label class="full">Luogo<input name="where" required placeholder="Locale, indirizzo, città"></label>
     <label>Tipo<select name="type"><option>Ranked</option><option>Amichevole</option><option>Underground</option><option>Masters</option></select></label>
     <label>Quota €<input type="number" name="fee" min="0" step="0.5" value="5"></label>
-    <label>Posti<input type="number" name="max" min="2" value="32"></label>
+    <label>Posti (massimo 200)<input type="number" name="max" min="2" max="200" value="32"></label>
+    <label>Eliminazione diretta<select name="top"><option value="0">Nessuna, solo svizzera</option><option value="4">Top 4</option><option value="8">Top 8</option><option value="16">Top 16</option><option value="32">Top 32</option></select></label>
     <label>Turni svizzera<input type="number" name="rounds" min="1" max="12" placeholder="Automatico"></label>
     <label>Arene disponibili<input type="number" name="arenas" min="1" max="50" placeholder="Una per match"></label>
     <label class="full">Club organizzatore<select name="club" class="clubSel"></select></label>
@@ -668,9 +671,9 @@ async function load(){if(!sb)return;
  const err=[c,p,t,r,m].find(x=>x.error);if(err){toast('Non riesco a leggere i dati della lega.');return}
  D.clubs=c.data.map(x=>({id:x.id,name:x.name,city:x.city,prov:x.prov,desc:x.descr,insta:x.insta,contact:x.contact,approved:x.approved,owner:x.owner}));
  D.players=p.data.map(x=>({id:x.id,nick:x.nick,city:x.city,club:x.club_id,user_id:x.user_id,avatar:/^https:\/\//.test(x.avatar_url||'')?x.avatar_url:null}));
- D.tours=t.data.map(x=>({id:x.id,name:x.name,date:x.starts_at,where:x.place,type:x.type,fee:+x.fee,max:x.max_players,rounds:x.rounds,arenas:x.arenas||null,club:x.club_id,status:x.status,round:x.round,final:x.final||[],
+ D.tours=t.data.map(x=>({id:x.id,name:x.name,date:x.starts_at,where:x.place,type:x.type,fee:+x.fee,max:x.max_players,rounds:x.rounds,arenas:x.arenas||null,top_cut:x.top_cut||0,ko_round:x.ko_round||0,club:x.club_id,status:x.status,round:x.round,final:x.final||[],
   entrants:r.data.filter(y=>y.tournament_id===x.id).map(y=>y.player_id),judges:(jg.data||[]).filter(y=>y.tournament_id===x.id).map(y=>y.player_id),
-  matches:m.data.filter(y=>y.tournament_id===x.id).map(y=>({id:y.id,r:y.round,a:y.a,b:y.b,sa:y.sa,sb:y.sb,coin:y.coin||null}))}));
+  matches:m.data.filter(y=>y.tournament_id===x.id).map(y=>({id:y.id,r:y.round,a:y.a,b:y.b,sa:y.sa,sb:y.sb,coin:y.coin||null,stage:y.stage||'swiss',slot:y.slot??null}))}));
  live=true;myPlayer=me?D.players.find(p=>p.user_id===me.id)||null:null;renderAll()}
 
 /* ---------- autenticazione ---------- */
@@ -752,7 +755,7 @@ function drawAccount(){const box=$('#accBox');if(!box)return;
 
 /* ---------- svizzera ---------- */
 function standings(t){const S={};(t.entrants||[]).forEach(id=>S[id]={id,w:0,l:0,pd:0,pf:0,opp:[],byes:0,bye:false,beat:new Set()});
- (t.matches||[]).forEach(m=>{if(m.sa==null)return;const A=S[m.a];if(!A)return;if(m.b==null){A.w++;A.byes++;A.bye=true;return}const B=S[m.b];if(!B)return;
+ swissM(t).forEach(m=>{if(m.sa==null)return;const A=S[m.a];if(!A)return;if(m.b==null){A.w++;A.byes++;A.bye=true;return}const B=S[m.b];if(!B)return;
   A.opp.push(m.b);B.opp.push(m.a);A.pd+=m.sa-m.sb;B.pd+=m.sb-m.sa;A.pf+=m.sa;B.pf+=m.sb;if(m.sa>m.sb){A.w++;B.l++;A.beat.add(m.b)}else{B.w++;A.l++;B.beat.add(m.a)}});
  // Buchholz: somma delle vittorie degli avversari; ogni turno di riposo vale come un avversario di forza media (la media degli avversari reali)
  const L=Object.values(S);L.forEach(s=>{const sum=s.opp.reduce((a,o)=>a+(S[o]?.w||0),0);s.bh=sum+(s.opp.length?s.byes*sum/s.opp.length:0)});
@@ -760,9 +763,25 @@ function standings(t){const S={};(t.entrants||[]).forEach(id=>S[id]={id,w:0,l:0,
 // vittorie, Buchholz, differenza punti, scontro diretto, punti fatti; se tutto è uguale è pari merito
 function stCmp(x,y){const bh=y.bh-x.bh;return y.w-x.w||(Math.abs(bh)>1e-9?bh:0)||y.pd-x.pd||(x.beat.has(y.id)&&!y.beat.has(x.id)?-1:y.beat.has(x.id)&&!x.beat.has(y.id)?1:0)||y.pf-x.pf}
 const fmtBh=v=>String(Math.round(v*10)/10).replace('.',',');
+const swissM=t=>(t.matches||[]).filter(m=>m.stage!=='ko'),koM=t=>(t.matches||[]).filter(m=>m.stage==='ko');
+// quanti passano davvero: il top cut scelto, ridotto se gli iscritti sono meno
+const koSize=t=>{let n=t.top_cut||0;const E=(t.entrants||[]).length;while(n>E)n/=2;return n>=2?n:0};
+// ordine classico del tabellone: 1 contro l'ultimo, e i primi due si incontrano solo in finale
+function seedOrder(n){let o=[1,2];while(o.length<n){const s=o.length*2;o=o.flatMap(x=>[x,s+1-x])}return o}
+const koName=c=>c===1?'Finale':c===2?'Semifinali':c===4?'Quarti di finale':c===8?'Ottavi di finale':'Sedicesimi di finale';
+const koWin=m=>m.sa>m.sb?m.a:m.b,koLose=m=>m.sa>m.sb?m.b:m.a;
+function koStart(t){const n=koSize(t),st=standings(t).slice(0,n).map(s=>s.id),o=seedOrder(n);
+ return[...Array(n/2)].map((_,i)=>({tournament_id:t.id,round:1,stage:'ko',slot:i,a:st[o[2*i]-1],b:st[o[2*i+1]-1],sa:null,sb:null}))}
+function koNext(t){const r=t.ko_round,prev=koM(t).filter(m=>m.r===r).sort((a,b)=>a.slot-b.slot);
+ return[...Array(prev.length/2)].map((_,k)=>({tournament_id:t.id,round:r+1,stage:'ko',slot:k,a:koWin(prev[2*k]),b:koWin(prev[2*k+1]),sa:null,sb:null}))}
+// posizioni del torneo: con l'eliminazione diretta contano i turni raggiunti, poi la svizzera
+function tourPositions(t){const st=standings(t),K=koM(t);if(!K.length)return st.map(s=>({id:s.id,pos:s.pos}));
+ const n=K.filter(m=>m.r===1).length*2,sw={},pos={};st.forEach((s,i)=>sw[s.id]=i);
+ K.forEach(m=>{if(m.sa==null)return;const left=K.filter(x=>x.r===m.r).length*2;pos[koLose(m)]=left/2+1;if(left===2)pos[koWin(m)]=1});
+ return st.map(s=>({id:s.id,pos:pos[s.id]??(sw[s.id]<n?1:Math.max(s.pos,n+1))})).sort((a,b)=>a.pos-b.pos||sw[a.id]-sw[b.id])}
 const plannedRounds=t=>t.rounds||Math.max(1,Math.ceil(Math.log2(Math.max(2,(t.entrants||[]).length))));
 function pairRound(t){let st=standings(t);if(!t.round)st=st.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
- const key=(a,b)=>[a,b].sort().join('|'),played=new Set((t.matches||[]).filter(m=>m.b!=null).map(m=>key(m.a,m.b)));
+ const key=(a,b)=>[a,b].sort().join('|'),played=new Set(swissM(t).filter(m=>m.b!=null).map(m=>key(m.a,m.b)));
  let bye=null;if(st.length%2){const c=[...st].reverse().find(s=>!s.bye)||st[st.length-1];bye=c.id}
  const pool=st.map(s=>s.id).filter(i=>i!==bye);let steps=0;
  const go=(list,allow)=>{if(!list.length)return[];if(++steps>40000)return null;const[a,...rest]=list;
@@ -772,7 +791,7 @@ function pairRound(t){let st=standings(t);if(!t.round)st=st.map(v=>[Math.random(
 
 /* ---------- classifica ---------- */
 function ranking(){if(demo())return demoRank;const R={};D.players.forEach(p=>R[p.id]={id:p.id,name:p.nick,avatar:p.avatar,club:p.club,t:0,w:0,p:0,mw:0,ml:0,pts:0});
- D.tours.filter(t=>t.status==='closed'&&COUNTS(t.type)).forEach(t=>{const P={};standings(t).forEach(s=>P[s.id]=s.pos);(t.final||[]).forEach((id,i)=>{const r=R[id];if(!r)return;const pos=P[id]||i+1;r.t++;r.pts+=PTS(pos);if(pos===1)r.w++;if(pos<=3)r.p++});
+ D.tours.filter(t=>t.status==='closed'&&COUNTS(t.type)).forEach(t=>{const P={};tourPositions(t).forEach(s=>P[s.id]=s.pos);(t.final||[]).forEach((id,i)=>{const r=R[id];if(!r)return;const pos=P[id]||i+1;r.t++;r.pts+=PTS(pos);if(pos===1)r.w++;if(pos<=3)r.p++});
   (t.matches||[]).forEach(m=>{if(m.b==null||m.sa==null)return;const aw=m.sa>m.sb,a=R[m.a],b=R[m.b];if(a)aw?a.mw++:a.ml++;if(b)aw?b.ml++:b.mw++})});
  return Object.values(R).map(r=>({...r,wr:r.mw+r.ml?Math.round(r.mw/(r.mw+r.ml)*100):0})).map(r=>({...r,ratio:(r.mw+1)/(r.mw+r.ml+2)})).sort((a,b)=>b.pts-a.pts||b.w-a.w||b.p-a.p||b.ratio-a.ratio||a.name.localeCompare(b.name)).map((r,i,A)=>{const q=A[i-1];r.pos=i&&q.pts===r.pts&&q.w===r.w&&q.p===r.p&&q.ratio===r.ratio?q.pos:i+1;return r})}
 
@@ -904,7 +923,7 @@ $('#fPlayer').onsubmit=async e=>{e.preventDefault();const v=fdata(e.target),nk=v
  if(D.players.some(p=>p.nick.toLowerCase()===nk.toLowerCase()))return toast('Esiste già un giocatore con questo nickname');
  if(await W(sb.from('players').insert({nick:nk,city:v.city.trim()||null,club_id:v.club||null}),'Giocatore iscritto'))e.target.reset()};
 $('#fTour').onsubmit=async e=>{e.preventDefault();const v=fdata(e.target);
- if(await W(sb.from('tournaments').insert({name:v.name.trim(),starts_at:new Date(v.date+'T'+v.time).toISOString(),place:v.where.trim(),type:v.type,fee:+v.fee||0,max_players:+v.max||32,rounds:+v.rounds||0,arenas:+v.arenas||null,club_id:v.club||null}),'Torneo creato'))e.target.reset()};
+ if(await W(sb.from('tournaments').insert({name:v.name.trim(),starts_at:new Date(v.date+'T'+v.time).toISOString(),place:v.where.trim(),type:v.type,fee:+v.fee||0,max_players:Math.min(200,+v.max||32),rounds:+v.rounds||0,arenas:+v.arenas||null,top_cut:+v.top||0,club_id:v.club||null}),'Torneo creato'))e.target.reset()};
 function drawG(){
  const cl=[...D.clubs].sort((a,b)=>(a.approved-b.approved)||a.name.localeCompare(b.name));
  $('#gClubs').innerHTML=cl.map(c=>`<div class="li"><div><b>${esc(c.name)}</b> ${c.approved?'':'<span class="tag">Da approvare</span>'}<div class="meta">${esc(c.city)} (${esc(c.prov)})${c.contact?' · '+esc(c.contact):''}${c.insta?' · '+esc(c.insta):''} · ${D.players.filter(p=>p.club===c.id).length} giocatori</div></div>${canW()?`<div style="display:flex;gap:6px">${c.approved?'':`<button class="mini btn" data-appc="${esc(c.id)}">Approva</button>`}<button class="mini del" data-delc="${esc(c.id)}">Elimina</button></div>`:''}</div>`).join('')||'<p class="note">Nessun club iscritto.</p>';
@@ -923,9 +942,9 @@ document.addEventListener('click',async e=>{const rm=e.target.closest('[data-rma
 
 function drawMgr(){const box=$('#tmgr'),t=D.tours.find(x=>x.id===selT);const keep={};box.querySelectorAll('.sc[data-dirty]').forEach(i=>keep[i.id]=i.value);
  $('#tlistWrap').hidden=!!t;if(!t){box.innerHTML='';return}
- const E=t.entrants||[],R=plannedRounds(t),cur=t.round||0,ms=t.matches||[],curDone=ms.filter(m=>m.r===cur).every(m=>m.sa!=null),dis=(canT(t)||canJ(t))&&t.status!=='closed'?'':' disabled';
+ const E=t.entrants||[],R=plannedRounds(t),cur=t.round||0,ms=swissM(t),K=koM(t),kr=t.ko_round||0,koOn=K.length>0,curDone=ms.filter(m=>m.r===cur).every(m=>m.sa!=null),dis=(canT(t)||canJ(t))&&t.status!=='closed'?'':' disabled',disS=koOn?' disabled':dis;
  let h=`<div class="card" style="margin-bottom:20px"><div class="head" style="margin-bottom:8px"><div><div style="display:flex;gap:6px">${stTag(t)}<span class="tag ${tCls(t.type)}">${esc(t.type)}</span></div><h2 style="margin-top:10px">${esc(t.name)}</h2>
-  <p class="meta">${dt(t.date).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})} · ${fmtT(dt(t.date))} · ${esc(t.where)} · ${E.length}/${esc(t.max)} iscritti · ${R} turni di svizzera${t.rounds?'':' (automatico)'} · ${t.arenas?(t.arenas===1?'1 arena':t.arenas+' arene'):'arene: una per match'}</p>${canT(t)&&t.status!=='closed'?`<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><label class="meta" for="mArenas">Arene disponibili</label><input id="mArenas" type="number" min="1" max="50" value="${t.arenas||''}" placeholder="Una per match" style="width:140px"><button class="mini btn" id="mArenasBtn">Salva</button></div>`:''}</div>
+  <p class="meta">${dt(t.date).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})} · ${fmtT(dt(t.date))} · ${esc(t.where)} · ${E.length}/${esc(t.max)} iscritti · ${R} turni di svizzera${t.rounds?'':' (automatico)'} · ${t.arenas?(t.arenas===1?'1 arena':t.arenas+' arene'):'arene: una per match'} · ${t.top_cut?`eliminazione diretta: Top ${t.top_cut}`:'solo svizzera'}</p>${canT(t)&&t.status!=='closed'?`<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><label class="meta" for="mArenas">Arene disponibili</label><input id="mArenas" type="number" min="1" max="50" value="${t.arenas||''}" placeholder="Una per match" style="width:140px"><button class="mini btn" id="mArenasBtn">Salva</button>${koOn?'':`<label class="meta" for="mTop" style="margin-left:8px">Eliminazione diretta</label><select id="mTop" style="width:auto">${[[0,'Nessuna'],[4,'Top 4'],[8,'Top 8'],[16,'Top 16'],[32,'Top 32']].map(([v,l])=>`<option value="${v}"${(t.top_cut||0)===v?' selected':''}>${l}</option>`).join('')}</select><button class="mini btn" id="mTopBtn">Salva</button>`}</div>`:''}</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="mBack">Tutti i tornei</button>${canT(t)?'<button class="btn del" id="mDel">Elimina torneo</button>':''}</div></div>`;
  const J=t.judges||[],jfree=D.players.filter(p=>p.user_id&&!J.includes(p.id)).sort((a,b)=>a.nick.localeCompare(b.nick));
  h+=`<h3>Giudici (VAR)</h3><div class="chips">${J.map(id=>`<span>${esc(pn(id))}${canT(t)&&t.status!=='closed'?`<button data-unjudge="${esc(id)}" aria-label="Togli ${esc(pn(id))} dai giudici">✕</button>`:''}</span>`).join('')||'<span class="note" style="background:none">Nessun giudice.</span>'}</div>`;
@@ -935,40 +954,65 @@ function drawMgr(){const box=$('#tmgr'),t=D.tours.find(x=>x.id===selT);const kee
   if(canT(t))h+=`<div class="tools"><select id="mAdd"><option value="">Aggiungi un giocatore…</option>${free.map(p=>`<option value="${esc(p.id)}">${esc(p.nick)} · ${esc(cn(p.club))}</option>`).join('')}</select><button class="btn" id="mAddBtn" style="flex:0 0 auto">Iscrivi</button><button class="btn dark" id="mStart" style="flex:0 0 auto"${E.length<2?' disabled':''}>Chiudi iscrizioni e genera turno 1</button></div>`}
  else{
   const coinOk=(canT(t)||canJ(t))&&t.status==='running';
+  const coinCell=m=>m.coin?`<span class="meta">Sceglie il lato:</span> <b>${esc(pn(m.coin==='a'?m.a:m.b))}</b>`:coinOk&&m.sa==null&&(m.stage!=='ko'?!koOn:m.r===kr)?`<button class="mini chip" data-coin="${esc(m.id)}">Lancia la moneta</button>`:'<span class="meta">—</span>';
   for(let r=cur;r>=1;r--){const rm=[...ms.filter(m=>m.r===r&&m.b!=null),...ms.filter(m=>m.r===r&&m.b==null)],N=t.arenas||0,nm=rm.filter(m=>m.b!=null).length,giri=N?Math.ceil(nm/N):1;
    const arenaOf=k=>N?`${k%N+1}${giri>1?`<div class="meta">${Math.floor(k/N)+1}° giro</div>`:''}`:k+1;
-   const coinCell=m=>m.coin?`<span class="meta">Sceglie il lato:</span> <b>${esc(pn(m.coin==='a'?m.a:m.b))}</b>`:coinOk&&m.sa==null?`<button class="mini chip" data-coin="${esc(m.id)}">Lancia la moneta</button>`:'<span class="meta">—</span>';
    h+=`<h3 style="margin-top:18px">Turno ${r}${r===cur&&t.status==='running'?' (in corso)':''}</h3>${giri>1?`<p class="note">${nm} match su ${N} arene: si giocano in ${giri} giri.</p>`:''}<div class="scroll"><table><thead><tr><th>Arena</th><th>Blader A</th><th class="n">Punti</th><th class="n">Punti</th><th>Blader B</th><th>Moneta</th><th></th></tr></thead><tbody>`+
    rm.map((m,k)=>m.b==null?`<tr><td>—</td><td><b>${esc(pn(m.a))}</b></td><td colspan="5" class="meta">Turno di riposo: vittoria assegnata 4-0</td></tr>`:
-    `<tr><td>${arenaOf(k)}</td><td${m.sa!=null&&m.sa>m.sb?' style="font-weight:700"':''}>${esc(pn(m.a))}</td><td class="n"><input class="sc" type="number" min="0" max="6" inputmode="numeric" id="sa_${esc(m.id)}" value="${m.sa??''}" aria-label="Punti ${esc(pn(m.a))}"${dis}></td><td class="n"><input class="sc" type="number" min="0" max="6" inputmode="numeric" id="sb_${esc(m.id)}" value="${m.sb??''}" aria-label="Punti ${esc(pn(m.b))}"${dis}></td><td${m.sb!=null&&m.sb>m.sa?' style="font-weight:700"':''}>${esc(pn(m.b))}</td><td>${coinCell(m)}</td><td>${dis?'':`<button class="mini btn" data-save="${esc(m.id)}">${m.sa==null?'Salva':'Aggiorna'}</button>`}</td></tr>`).join('')+'</tbody></table></div>'}
-  if(t.status==='running'&&canT(t)){h+='<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">';
-   if(!curDone)h+='<p class="note">Inserisci tutti i risultati del turno per andare avanti.</p>';
-   else if(cur<R)h+=`<button class="btn dark" id="mNext">Genera turno ${cur+1}</button>`;
-   if(curDone)h+=`<button class="btn" id="mClose">Chiudi torneo${COUNTS(t.type)?' e assegna i punti':''}</button>`;
+    `<tr><td>${arenaOf(k)}</td><td${m.sa!=null&&m.sa>m.sb?' style="font-weight:700"':''}>${esc(pn(m.a))}</td><td class="n"><input class="sc" type="number" min="0" max="6" inputmode="numeric" id="sa_${esc(m.id)}" value="${m.sa??''}" aria-label="Punti ${esc(pn(m.a))}"${disS}></td><td class="n"><input class="sc" type="number" min="0" max="6" inputmode="numeric" id="sb_${esc(m.id)}" value="${m.sb??''}" aria-label="Punti ${esc(pn(m.b))}"${disS}></td><td${m.sb!=null&&m.sb>m.sa?' style="font-weight:700"':''}>${esc(pn(m.b))}</td><td>${coinCell(m)}</td><td>${disS?'':`<button class="mini btn" data-save="${esc(m.id)}">${m.sa==null?'Salva':'Aggiorna'}</button>`}</td></tr>`).join('')+'</tbody></table></div>'}
+  if(koOn){const N=t.arenas||0,first=K.filter(m=>m.r===1).length;
+   h+=`<h3 style="margin-top:24px">Eliminazione diretta · Top ${first*2}</h3><p class="note">Match a 7 punti: si segna fino a 9, lo sconfitto ne ha al massimo 6.</p><div class="bracket">`;
+   for(let r=1;r<=kr;r++){const rm=K.filter(m=>m.r===r).sort((a,b)=>a.slot-b.slot),ed=(canT(t)||canJ(t))&&t.status==='running'&&r===kr;
+    h+=`<div class="bcol"><h4>${koName(rm.length)}</h4>${rm.map((m,k)=>{const d=ed?'':' disabled',wA=m.sa!=null&&m.sa>m.sb,wB=m.sb!=null&&m.sb>m.sa;
+     return`<div class="kbox"><div class="meta">${N?`Arena ${k%N+1}${rm.length>N?` · ${Math.floor(k/N)+1}° giro`:''}`:`Arena ${k+1}`}</div>
+      <div class="krow${wA?' win':''}"><span>${esc(pn(m.a))}</span><input class="sc" type="number" min="0" max="9" inputmode="numeric" id="sa_${esc(m.id)}" value="${m.sa??''}" aria-label="Punti ${esc(pn(m.a))}"${d}></div>
+      <div class="krow${wB?' win':''}"><span>${esc(pn(m.b))}</span><input class="sc" type="number" min="0" max="9" inputmode="numeric" id="sb_${esc(m.id)}" value="${m.sb??''}" aria-label="Punti ${esc(pn(m.b))}"${d}></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px">${coinCell(m)}${ed?`<button class="mini btn" data-save="${esc(m.id)}">${m.sa==null?'Salva':'Aggiorna'}</button>`:''}</div></div>`}).join('')}</div>`}
    h+='</div>'}
-  const st=t.status==='closed'&&t.final?.length?t.final.map(id=>standings(t).find(s=>s.id===id)).filter(Boolean):standings(t);
-  h+=`<h3 style="margin-top:22px">${t.status==='closed'?'Classifica finale':'Classifica provvisoria'}</h3><div class="scroll"><table class="stack"><thead><tr><th>Pos.</th><th>Blader</th><th class="n">V</th><th class="n">S</th><th class="n">Buchholz</th><th class="n">Diff.</th>${COUNTS(t.type)?'<th class="n">Punti lega</th>':''}</tr></thead><tbody>${st.map((s,i)=>`<tr><td class="pos">${s.pos<=3?`<span class="medal">${s.pos}</span>`:'#'+s.pos}</td><td><b>${esc(pn(s.id))}</b></td><td class="n">${s.w}</td><td class="n">${s.l}</td><td class="n">${fmtBh(s.bh)}</td><td class="n">${s.pd>0?'+':''}${s.pd}</td>${COUNTS(t.type)?`<td class="n">${PTS(s.pos)}</td>`:''}</tr>`).join('')}</tbody></table></div>
+  if(t.status==='running'&&canT(t)){h+='<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">';
+   if(!koOn){
+    if(!curDone)h+='<p class="note">Inserisci tutti i risultati del turno per andare avanti.</p>';
+    else if(cur<R)h+=`<button class="btn dark" id="mNext">Genera turno ${cur+1}</button>`;
+    if(curDone&&koSize(t))h+=`<button class="btn" id="mKo">${cur<R?`Passa subito all'eliminazione diretta`:`Genera l'eliminazione diretta`} (Top ${koSize(t)})</button>`;
+    else if(curDone)h+=`<button class="btn" id="mClose">Chiudi torneo${COUNTS(t.type)?' e assegna i punti':''}</button>`;
+    if(t.top_cut&&koSize(t)<t.top_cut)h+=`<p class="note">Con ${E.length} iscritti il Top ${t.top_cut} diventa ${koSize(t)?'Top '+koSize(t):'impossibile: servono almeno 2 giocatori'}.</p>`}
+   else{const cm=K.filter(m=>m.r===kr),done=cm.every(m=>m.sa!=null);
+    if(!done)h+=`<p class="note">Inserisci tutti i risultati di: ${koName(cm.length)}.</p>`;
+    else if(cm.length>1)h+=`<button class="btn dark" id="mKoNext">Genera: ${koName(cm.length/2)}</button>`;
+    else h+=`<button class="btn" id="mClose">Chiudi torneo${COUNTS(t.type)?' e assegna i punti':''}</button>`}
+   h+='</div>'}
+  if(t.status==='closed'&&koOn){const fp=tourPositions(t);
+   h+=`<h3 style="margin-top:22px">Classifica finale</h3><div class="scroll"><table class="stack"><thead><tr><th>Pos.</th><th>Blader</th>${COUNTS(t.type)?'<th class="n">Punti lega</th>':''}</tr></thead><tbody>${fp.map(s=>`<tr><td class="pos">${s.pos<=3?`<span class="medal">${s.pos}</span>`:'#'+s.pos}</td><td><b>${esc(pn(s.id))}</b></td>${COUNTS(t.type)?`<td class="n">${PTS(s.pos)}</td>`:''}</tr>`).join('')}</tbody></table></div><p class="note">Con l'eliminazione diretta la posizione dipende dal turno raggiunto (a pari turno decide la svizzera); chi non si è qualificato segue in base alla svizzera.</p>`}
+  const st=!koOn&&t.status==='closed'&&t.final?.length?t.final.map(id=>standings(t).find(s=>s.id===id)).filter(Boolean):standings(t),ptsCol=COUNTS(t.type)&&!koOn&&!t.top_cut;
+  h+=`<h3 style="margin-top:22px">${koOn||t.top_cut?'Classifica della svizzera':t.status==='closed'?'Classifica finale':'Classifica provvisoria'}</h3><div class="scroll"><table class="stack"><thead><tr><th>Pos.</th><th>Blader</th><th class="n">V</th><th class="n">S</th><th class="n">Buchholz</th><th class="n">Diff.</th>${ptsCol?'<th class="n">Punti lega</th>':''}</tr></thead><tbody>${st.map((s,i)=>`<tr><td class="pos">${s.pos<=3?`<span class="medal">${s.pos}</span>`:'#'+s.pos}</td><td><b>${esc(pn(s.id))}</b></td><td class="n">${s.w}</td><td class="n">${s.l}</td><td class="n">${fmtBh(s.bh)}</td><td class="n">${s.pd>0?'+':''}${s.pd}</td>${ptsCol?`<td class="n">${PTS(s.pos)}</td>`:''}</tr>`).join('')}</tbody></table></div>
   <p class="note">Ordinamento: vittorie, poi Buchholz (somma delle vittorie degli avversari; il turno di riposo conta come un avversario di forza media), poi differenza punti, scontro diretto e punti fatti. Se tutto è uguale è pari merito: stessa posizione e stessi punti lega.</p>`}
  box.innerHTML=h+'</div>';
  for(const[k,v]of Object.entries(keep)){const i=document.getElementById(k);if(i&&String(i.value)!==v){i.value=v;i.dataset.dirty=1}}
  box.querySelectorAll('.sc').forEach(i=>i.oninput=()=>i.dataset.dirty=1);
  $('#mBack').onclick=()=>{selT=null;drawMgr()};
  const del=$('#mDel');if(del)del.onclick=async()=>{if(del.textContent!=='Conferma eliminazione'){del.textContent='Conferma eliminazione';return}const id=t.id;selT=null;await W(sb.from('tournaments').delete().eq('id',id),'Torneo eliminato')};
- const ab=$('#mAddBtn');if(ab)ab.onclick=async()=>{const id=$('#mAdd').value;if(!id)return;if(E.length>=+t.max)return toast('Torneo al completo');await W(sb.from('registrations').insert({tournament_id:t.id,player_id:id}))};
+ const ab=$('#mAddBtn');if(ab)ab.onclick=async()=>{const id=$('#mAdd').value;if(!id)return;if(E.length>=Math.min(200,+t.max))return toast('Torneo al completo');await W(sb.from('registrations').insert({tournament_id:t.id,player_id:id}))};
  box.querySelectorAll('[data-unreg]').forEach(b=>b.onclick=()=>W(sb.from('registrations').delete().eq('tournament_id',t.id).eq('player_id',b.dataset.unreg)));
  const sbtn=$('#mStart');if(sbtn)sbtn.onclick=async()=>{sbtn.disabled=true;const m=ms.some(x=>x.r===1)?[]:pairRound({...t,round:0,matches:[]});
   const r1=m.length?await sb.from('matches').insert(m):{};if(r1.error){sbtn.disabled=false;return toast(errMsg(r1.error))}
   await W(sb.from('tournaments').update({status:'running',round:1}).eq('id',t.id),'Turno 1 generato')};
  box.querySelectorAll('[data-save]').forEach(b=>b.onclick=async()=>{const id=b.dataset.save,a=$('#sa_'+id).value,c=$('#sb_'+id).value;
-  if(a===''||c==='')return toast('Inserisci i punti di entrambi');if(+a===+c)return toast('Il match non può finire in parità');if(Math.max(+a,+c)<4)return toast('Chi vince deve arrivare almeno a 4 punti');if(Math.max(+a,+c)>6||Math.min(+a,+c)>3)return toast('In fase svizzera il vincitore segna da 4 a 6 punti e lo sconfitto al massimo 3');
+  if(a===''||c==='')return toast('Inserisci i punti di entrambi');if(+a===+c)return toast('Il match non può finire in parità');const mm=(t.matches||[]).find(x=>x.id===id),ko=mm?.stage==='ko',w=Math.max(+a,+c),l=Math.min(+a,+c);
+  if(ko&&(w<7||w>9||l>6))return toast('In eliminazione diretta chi vince segna da 7 a 9 punti e lo sconfitto al massimo 6');
+  if(!ko&&(w<4||w>6||l>3))return toast('In svizzera chi vince segna da 4 a 6 punti e lo sconfitto al massimo 3');
   b.disabled=true;$('#sa_'+id).removeAttribute('data-dirty');$('#sb_'+id).removeAttribute('data-dirty');await W(canT(t)?sb.from('matches').update({sa:+a,sb:+c}).eq('id',id):sb.rpc('judge_save_result',{mid:id,a_score:+a,b_score:+c}),'Risultato salvato')});
- box.querySelectorAll('[data-coin]').forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent='Testa o croce…';const r=await sb.rpc('match_coin',{mid:b.dataset.coin});if(r.error){b.disabled=false;b.textContent='Lancia la moneta';return toast(errMsg(r.error))}const m=ms.find(x=>x.id===b.dataset.coin);if(m){m.coin=r.data;toast(`${pn(r.data==='a'?m.a:m.b)} sceglie il lato dell'arena`)}drawMgr()});
+ box.querySelectorAll('[data-coin]').forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent='Testa o croce…';const r=await sb.rpc('match_coin',{mid:b.dataset.coin});if(r.error){b.disabled=false;b.textContent='Lancia la moneta';return toast(errMsg(r.error))}const m=(t.matches||[]).find(x=>x.id===b.dataset.coin);if(m){m.coin=r.data;toast(`${pn(r.data==='a'?m.a:m.b)} sceglie il lato dell'arena`)}drawMgr()});
  const ab2=$('#mArenasBtn');if(ab2)ab2.onclick=()=>{const v=$('#mArenas').value;if(v&&(+v<1||+v>50))return toast('Da 1 a 50 arene');W(sb.from('tournaments').update({arenas:v?+v:null}).eq('id',t.id),'Arene salvate')};
  const jb=$('#mJudgeBtn');if(jb)jb.onclick=async()=>{const id=$('#mJudge').value;if(!id)return toast('Scegli un giocatore');await W(sb.from('tournament_judges').insert({tournament_id:t.id,player_id:id}),'Giudice aggiunto')};
  box.querySelectorAll('[data-unjudge]').forEach(b=>b.onclick=()=>W(sb.from('tournament_judges').delete().eq('tournament_id',t.id).eq('player_id',b.dataset.unjudge),'Giudice tolto'));
  const nb=$('#mNext');if(nb)nb.onclick=async()=>{nb.disabled=true;const m=ms.some(x=>x.r===cur+1)?[]:pairRound(t);const r1=m.length?await sb.from('matches').insert(m):{};if(r1.error){nb.disabled=false;return toast(errMsg(r1.error))}
   await W(sb.from('tournaments').update({round:cur+1}).eq('id',t.id),`Turno ${cur+1} generato`)};
- const cb=$('#mClose');if(cb)cb.onclick=async()=>{if(cb.textContent.indexOf('Conferma')<0){cb.textContent='Conferma chiusura'+(cur<R?` (mancano ${R-cur} turni)`:'');return}await W(sb.from('tournaments').update({status:'closed',final:standings(t).map(s=>s.id)}).eq('id',t.id),'Torneo chiuso: punti assegnati')}}
+ const cb=$('#mClose');if(cb)cb.onclick=async()=>{if(cb.textContent.indexOf('Conferma')<0){cb.textContent='Conferma chiusura'+(cur<R?` (mancano ${R-cur} turni)`:'');return}await W(sb.from('tournaments').update({status:'closed',final:tourPositions(t).map(s=>s.id)}).eq('id',t.id),'Torneo chiuso: punti assegnati')};
+ const kb=$('#mKo');if(kb)kb.onclick=async()=>{if(cur<R&&kb.textContent.indexOf('Conferma')<0){kb.textContent=`Conferma: salta ${R-cur} turni di svizzera`;return}kb.disabled=true;const m=K.length?[]:koStart(t);const r1=m.length?await sb.from('matches').insert(m):{};if(r1.error){kb.disabled=false;return toast(errMsg(r1.error))}
+  await W(sb.from('tournaments').update({ko_round:1}).eq('id',t.id),`Eliminazione diretta generata: ${koName(koSize(t)/2)}`)};
+ const kn=$('#mKoNext');if(kn)kn.onclick=async()=>{kn.disabled=true;const m=K.some(x=>x.r===kr+1)?[]:koNext(t);const r1=m.length?await sb.from('matches').insert(m):{};if(r1.error){kn.disabled=false;return toast(errMsg(r1.error))}
+  await W(sb.from('tournaments').update({ko_round:kr+1}).eq('id',t.id),`${koName(m.length||1)} generat${m.length===1?'a':'i'}`)};
+ const tb=$('#mTopBtn');if(tb)tb.onclick=()=>W(sb.from('tournaments').update({top_cut:+$('#mTop').value}).eq('id',t.id),'Eliminazione diretta salvata')}
 
 /* ---------- ruoli ---------- */
 async function loadRoles(){if(!sb||!isOrgUser)return;const [o,l,w]=await Promise.all([sb.from('organizers').select('*'),sb.from('club_leaders').select('*'),sb.from('site_owner').select('user_id').maybeSingle()]);

@@ -52,7 +52,7 @@ create table if not exists public.tournaments (
   place       text not null check (char_length(place) <= 150),
   type        text not null default 'Ranked' check (type in ('Ranked','Amichevole','Underground','Masters')),
   fee         numeric(6,2) not null default 0 check (fee >= 0),
-  max_players int not null default 32 check (max_players between 2 and 256),
+  max_players int not null default 32 check (max_players between 2 and 200),
   rounds      int not null default 0 check (rounds between 0 and 15),
   club_id     uuid references public.clubs on delete set null,
   status      text not null default 'open' check (status in ('open','running','closed')),

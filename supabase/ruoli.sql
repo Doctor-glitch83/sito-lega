@@ -179,6 +179,41 @@ begin
   return coalesce(res, (select coin from public.matches where id = mid));
 end $$;
 
+-- ---------- Eliminazione diretta (top cut) e limite di 200 giocatori ----------
+-- top_cut: quanti passano dalla svizzera all'eliminazione diretta (0 = nessuna). ko_round: turno a eliminazione in corso.
+-- stage: 'swiss' o 'ko'; slot: posizione del match nel tabellone.
+alter table public.tournaments add column if not exists top_cut  int not null default 0 check (top_cut in (0,4,8,16,32));
+alter table public.tournaments add column if not exists ko_round int not null default 0 check (ko_round between 0 and 5);
+alter table public.matches     add column if not exists stage    text not null default 'swiss' check (stage in ('swiss','ko'));
+alter table public.matches     add column if not exists slot     int check (slot between 0 and 15);
+create unique index if not exists matches_ko_slot on public.matches (tournament_id, round, slot) where stage = 'ko';
+
+update public.tournaments set max_players = 200 where max_players > 200;
+alter table public.tournaments drop constraint if exists tournaments_max_players_check;
+alter table public.tournaments add constraint tournaments_max_players_check check (max_players between 2 and 200);
+
+-- Punteggi validi (regolamento PBI): in svizzera vince chi arriva a 4 (si segna fino a 6) e lo sconfitto
+-- ha al massimo 3; in eliminazione diretta vince chi arriva a 7 (si segna fino a 9) e lo sconfitto ha al massimo 6.
+create or replace function public.match_score_check() returns trigger
+language plpgsql as $$
+declare w int; l int;
+begin
+  if new.b is null or (new.sa is null and new.sb is null) then return new; end if;
+  if new.sa is null or new.sb is null then raise exception 'Inserisci i punti di entrambi i blader'; end if;
+  if new.sa = new.sb then raise exception 'Il match non può finire in parità'; end if;
+  w := greatest(new.sa, new.sb); l := least(new.sa, new.sb);
+  if new.stage = 'ko' then
+    if w not between 7 and 9 or l > 6 then
+      raise exception 'In eliminazione diretta vince chi arriva a 7 punti (si segna fino a 9) e lo sconfitto ne ha al massimo 6'; end if;
+  elsif w not between 4 and 6 or l > 3 then
+    raise exception 'In svizzera vince chi arriva a 4 punti (si segna fino a 6) e lo sconfitto ne ha al massimo 3';
+  end if;
+  return new;
+end $$;
+drop trigger if exists matches_score_check on public.matches;
+create trigger matches_score_check before insert or update of sa, sb on public.matches
+for each row execute function public.match_score_check();
+
 -- ---------- Permessi per l'API del sito ----------
 grant select on public.club_leaders to anon, authenticated;
 grant insert, delete on public.club_leaders to authenticated;
