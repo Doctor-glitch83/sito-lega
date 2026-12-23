@@ -1197,7 +1197,7 @@ function coinShow(o){/* o: {a,b,res (promise o lettera), label} */clearTimeout(C
  el.innerHTML=`<div class="cnBox">${o.label?`<div class="cnLab">${esc(o.label)}</div>`:''}<div class="cnStage"><div class="cnSh"></div><div class="cnLift"><div class="cnTilt"><div class="cnCoin">${Array.from({length:15},(_,k)=>`<i class="cnE" style="--k:${k}"></i>`).join('')}${coinFace('a',o.a)}${coinFace('b',o.b)}</div></div></div></div><div class="cnRes" aria-live="polite">Testa o croce…</div><button class="btn ghost cnX" type="button">Chiudi</button></div>`;
  document.body.appendChild(el);COIN.el=el;const coin=el.querySelector('.cnCoin'),lift=el.querySelector('.cnLift'),sh=el.querySelector('.cnSh'),res=el.querySelector('.cnRes');
  const close=()=>{clearTimeout(COIN.t);el.remove();if(COIN.el===el)COIN.el=null};el.querySelector('.cnX').onclick=close;el.onclick=e=>{if(e.target===el)close()};
- const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;coin.classList.add('wob');
+ const reduce=false;coin.classList.add('wob');
  Promise.resolve(o.res).then(r=>{if(r!=='a'&&r!=='b'){close();return}
   const base=COIN.rot-(COIN.rot%360),target=base+360*(reduce?1:6)+(r==='b'?180:0);COIN.rot=target;coin.classList.remove('wob');
   const fin=()=>{res.innerHTML=`<div class="cnPop"><small>Sceglie il lato dello stadio</small><b>${esc(r==='a'?o.a:o.b)}</b></div>`;COIN.t=setTimeout(close,o.stay||4500)};
