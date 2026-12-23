@@ -43,9 +43,9 @@ header{position:fixed;top:0;left:0;right:0;z-index:20;background:color-mix(in sr
 .menu a.on{background:var(--gold);color:var(--black)}.menu a:hover:not(.on){background:var(--line)}
 .menu a.ug{color:var(--red)}
 #burger{display:none;background:var(--line);color:var(--ink);margin-left:auto}
-@media(max-width:1280px){.nav{justify-content:flex-start;gap:12px}#burger{display:inline-flex}.menu{display:none;border:0;position:absolute;top:100%;left:0;right:0;background:var(--bg);flex-direction:column;padding:8px 16px 16px;border-bottom:1px solid var(--line)}.menu.open{display:flex}.menu a{padding:12px}}
+@media(max-width:1280px){.nav{justify-content:flex-start;gap:12px}#burger{display:inline-flex}.menu{display:none;border:0;position:absolute;top:100%;left:0;right:0;background:var(--bg);flex-direction:column;padding:8px 16px 16px;border-bottom:1px solid var(--line)}.menu.open{display:flex;max-height:calc(100dvh - var(--hdrH,90px));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.menu a{padding:12px}}
 /* menu a tendina anche su schermi larghi quando le voci non entrano */
-html.narrow .nav{justify-content:flex-start;gap:12px}html.narrow #burger{display:inline-flex}html.narrow .menu{display:none;border:0;position:absolute;top:100%;left:0;right:0;background:var(--bg);flex-direction:column;padding:8px 16px 16px;border-bottom:1px solid var(--line)}html.narrow .menu.open{display:flex}html.narrow .menu a{padding:12px}
+html.narrow .nav{justify-content:flex-start;gap:12px}html.narrow #burger{display:inline-flex}html.narrow .menu{display:none;border:0;position:absolute;top:100%;left:0;right:0;background:var(--bg);flex-direction:column;padding:8px 16px 16px;border-bottom:1px solid var(--line)}html.narrow .menu.open{display:flex;max-height:calc(100dvh - var(--hdrH,90px));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}html.narrow .menu a{padding:12px}
 /* hero */
 .hero,:root[data-theme=dark] .hero{background:radial-gradient(70% 80% at 72% 45%,color-mix(in srgb,var(--gold) 22%,transparent) 0,transparent 60%),radial-gradient(120% 100% at 30% 0%,color-mix(in srgb,var(--brand) 70%,#000) 0,color-mix(in srgb,var(--brand) 30%,#000) 55%,var(--black) 100%);color:#f3eefb;position:relative;overflow:hidden;isolation:isolate}
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.09;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0l28 16v32L28 64 0 48V16zM28 64v33' fill='none' stroke='%23ffffff' stroke-width='1.4'/%3E%3C/svg%3E");background-size:56px 97px;mask-image:radial-gradient(90% 90% at 70% 50%,#000,transparent)}
@@ -1128,7 +1128,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-rmro
  if(r.error)return toast(/almeno un amministratore/.test(r.error.message)?'Deve restare almeno un amministratore':/titolare/.test(r.error.message)?r.error.message:errMsg(r.error));toast('Ruolo tolto');loadRoles()});
 
 /* ---------- menu: passa alla tendina se le voci non entrano ---------- */
-function fitNav(){const h=document.documentElement,n=$('.nav');if(!n)return;h.classList.remove('narrow');const m=$('#menu');if(innerWidth>1280&&(n.scrollWidth>n.clientWidth+1||m.scrollWidth>m.clientWidth+1))h.classList.add('narrow')}
+function fitNav(){const h=document.documentElement,n=$('.nav');if(!n)return;const hd=$('header');if(hd)h.style.setProperty('--hdrH',Math.ceil(hd.getBoundingClientRect().bottom)+'px');h.classList.remove('narrow');const m=$('#menu');if(innerWidth>1280&&(n.scrollWidth>n.clientWidth+1||m.scrollWidth>m.clientWidth+1))h.classList.add('narrow')}
 addEventListener('resize',fitNav);document.fonts?.ready.then(fitNav);new MutationObserver(fitNav).observe($('#menu'),{subtree:true,attributes:true,attributeFilter:['hidden'],childList:true});
 new MutationObserver(fitNav).observe($('#loginBtn'),{childList:true,subtree:true,characterData:true});fitNav();
 
@@ -1199,9 +1199,9 @@ function coinShow(o){/* o: {a,b,res (promise o lettera), label} */clearTimeout(C
  const close=()=>{clearTimeout(COIN.t);el.remove();if(COIN.el===el)COIN.el=null};el.querySelector('.cnX').onclick=close;el.onclick=e=>{if(e.target===el)close()};
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;coin.classList.add('wob');
  Promise.resolve(o.res).then(r=>{if(r!=='a'&&r!=='b'){close();return}
-  const base=COIN.rot-(COIN.rot%360),target=base+360*(reduce?0:6)+(r==='b'?180:0);COIN.rot=target;coin.classList.remove('wob');
+  const base=COIN.rot-(COIN.rot%360),target=base+360*(reduce?1:6)+(r==='b'?180:0);COIN.rot=target;coin.classList.remove('wob');
   const fin=()=>{res.innerHTML=`<div class="cnPop"><small>Sceglie il lato dello stadio</small><b>${esc(r==='a'?o.a:o.b)}</b></div>`;COIN.t=setTimeout(close,o.stay||4500)};
-  if(reduce){coin.style.transition='none';coin.style.transform=`rotateX(${target}deg)`;fin();return}
+  if(reduce){coin.style.transition='transform .9s ease-out';requestAnimationFrame(()=>{coin.style.transform=`rotateX(${target}deg)`});setTimeout(fin,950);return}
   lift.style.transform='translateY(-34%)';sh.classList.add('far');requestAnimationFrame(()=>{coin.style.transform=`rotateX(${target}deg)`});
   setTimeout(()=>{lift.style.transform='';sh.classList.remove('far')},950);setTimeout(fin,1950)}).catch(()=>close())}
 // lancia la moneta di un match del torneo: chiede il risultato al database e intanto anima la moneta
