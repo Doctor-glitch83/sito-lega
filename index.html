@@ -194,7 +194,7 @@ a.plink{text-decoration:none}.cnOv{position:fixed;inset:0;z-index:90;background:
 .cnBox{background:var(--card,#fff);border-radius:22px;padding:22px 26px 18px;text-align:center;width:min(380px,100%);box-shadow:0 20px 60px #0006}
 body.kiosk .cnBox{background:#1c1130;color:#fff;width:min(620px,90vw)}.cnLab{font-weight:800;color:var(--brand);font-size:15px}body.kiosk .cnLab{color:var(--gold);font-size:clamp(20px,2vw,34px)}
 .cnStage{perspective:900px;height:clamp(220px,34vh,420px);display:flex;align-items:flex-end;justify-content:center;position:relative;padding-bottom:14px}
-.cnLift{transition:transform .95s cubic-bezier(.3,.9,.4,1)}.cnCoin{--cw:clamp(150px,22vh,300px);width:var(--cw);aspect-ratio:1;position:relative;transform-style:preserve-3d;transition:transform 1.9s cubic-bezier(.2,.65,.25,1)}
+.cnLift{transform-style:preserve-3d}.cnCoin{--cw:clamp(150px,22vh,300px);width:var(--cw);height:var(--cw);position:relative;transform-style:preserve-3d}
 .cnCoin.wob{animation:cnWob .5s ease-in-out infinite alternate}@keyframes cnWob{from{transform:rotateX(-12deg)}to{transform:rotateX(12deg)}}
 .cnTilt{transform-style:preserve-3d;transform:rotateX(22deg) rotateY(-16deg)}.cnCoin{--th:calc(var(--cw) * .09)}
 .cnF{position:absolute;inset:0;backface-visibility:hidden;transform:translateZ(calc(var(--th) / 2))}.cnF svg{width:100%;height:100%;display:block}.cnF.b{transform:rotateX(180deg) translateZ(calc(var(--th) / 2))}
@@ -1201,9 +1201,13 @@ function coinShow(o){/* o: {a,b,res (promise o lettera), label} */clearTimeout(C
  Promise.resolve(o.res).then(r=>{if(r!=='a'&&r!=='b'){close();return}
   const base=COIN.rot-(COIN.rot%360),target=base+360*(reduce?1:6)+(r==='b'?180:0);COIN.rot=target;coin.classList.remove('wob');
   const fin=()=>{res.innerHTML=`<div class="cnPop"><small>Sceglie il lato dello stadio</small><b>${esc(r==='a'?o.a:o.b)}</b></div>`;COIN.t=setTimeout(close,o.stay||4500)};
-  if(reduce){coin.style.transition='transform .9s ease-out';requestAnimationFrame(()=>{coin.style.transform=`rotateX(${target}deg)`});setTimeout(fin,950);return}
-  lift.style.transform='translateY(-34%)';sh.classList.add('far');requestAnimationFrame(()=>{coin.style.transform=`rotateX(${target}deg)`});
-  setTimeout(()=>{lift.style.transform='';sh.classList.remove('far')},950);setTimeout(fin,1950)}).catch(()=>close())}
+  // animazione con fotogrammi espliciti (Web Animations): più affidabile delle transizioni sui browser dei telefoni
+  coin.style.transition='none';lift.style.transition='none';
+  if(!coin.animate){coin.style.transform=`rotateX(${target}deg)`;fin();return}
+  const from=target-360*6-(r==='b'?180:0);
+  coin.animate([{transform:`rotateX(${from}deg)`},{transform:`rotateX(${target}deg)`}],{duration:1900,easing:'cubic-bezier(.2,.65,.25,1)',fill:'forwards'});
+  lift.animate([{transform:'translateY(0)'},{transform:'translateY(-34%)',offset:.48,easing:'cubic-bezier(.3,.9,.4,1)'},{transform:'translateY(0)'}],{duration:1900,easing:'ease-in'});
+  sh.classList.add('far');setTimeout(()=>sh.classList.remove('far'),950);setTimeout(fin,1950)}).catch(()=>close())}
 // lancia la moneta di un match del torneo: chiede il risultato al database e intanto anima la moneta
 function coinMatch(m,label){LV.selfCoin=m.id;const p=sb.rpc('match_coin',{mid:m.id}).then(r=>{if(r.error){toast(errMsg(r.error));return null}m.coin=r.data;return r.data});
  coinShow({a:pn(m.a),b:pn(m.b),res:p,label});return p}
