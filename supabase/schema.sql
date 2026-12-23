@@ -129,7 +129,11 @@ create policy players_delete on public.players for delete to authenticated using
 drop policy if exists tournaments_read on public.tournaments;
 drop policy if exists tournaments_write on public.tournaments;
 create policy tournaments_read  on public.tournaments for select using (true);
-create policy tournaments_write on public.tournaments for all to authenticated
+-- gli organizzatori creano e modificano i tornei; eliminarli può solo il proprietario del sito (ruoli.sql)
+drop policy if exists tournaments_insert on public.tournaments;
+drop policy if exists tournaments_update on public.tournaments;
+create policy tournaments_insert on public.tournaments for insert to authenticated with check (public.is_org());
+create policy tournaments_update on public.tournaments for update to authenticated
   using (public.is_org()) with check (public.is_org());
 
 drop policy if exists reg_read on public.registrations;

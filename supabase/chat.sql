@@ -224,8 +224,9 @@ create policy chc_read on public.chat_channels for select to authenticated
   using (public.chat_can_read(id) or (kind = 'group' and (created_by = auth.uid() or public.is_org())));
 create policy chc_update on public.chat_channels for update to authenticated
   using (public.is_org() and kind = 'group') with check (public.is_org() and kind = 'group');
+-- un organizzatore può solo rifiutare un gruppo ancora da approvare; eliminare le chat può il proprietario (ruoli.sql)
 create policy chc_delete on public.chat_channels for delete to authenticated
-  using (kind = 'group' and (created_by = auth.uid() or public.is_org()));
+  using (kind = 'group' and not approved and public.is_org());
 
 drop policy if exists chm_read   on public.chat_members;
 drop policy if exists chm_delete on public.chat_members;
